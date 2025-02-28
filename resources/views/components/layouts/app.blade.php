@@ -25,7 +25,7 @@
     ])
 </head>
 <body>
-
+    
     <div class="wrapper">
         <div class="blackout"></div>
         <header class="header">
@@ -131,138 +131,25 @@
                 </div>
                 <div class="footer__bottom">
                     <p class="footer__bottom-left">
-                        2024 Все права защищены
+                        {{date('Y')}} Все права защищены
                     </p>
                     <div class="footer__bottom-right">
                         <p>
                             Разработано в <a href="https://web-ra.com/" target="_blank">Web-ra.com</a>
                         </p>
-                        <img src="img/icons/webra.svg" alt="webra">
+                        <img src="{{Vite::image('icons/webra.svg')}}" alt="webra">
                     </div>
                 </div>
             </div>
         </footer>
     </div>
 
-    <div id="sign-in" aria-hidden="true" class="popup">
-        <div class="popup__wrapper">
-            <div class="popup__content">
-                <button data-close type="button" class="popup__close"></button>
-                <div class="popup__text">
-                    <h2>Вход в личный кабинет</h2>
-                    <form action="#" class="popup__form">
-                        <div class="popup__form-input-block icon-mail">
-                            <input autocomplete="off" type="email" data-required="email" data-validate name="form[]" data-error placeholder="Введите ваш e-mail" class="popup__form-input">
-                        </div>
-                        <div class="popup__form-input-block icon-lock">
-                            <input autocomplete="off" type="password" data-required data-validate name="form[]" data-error placeholder="Введите пароль" class="popup__form-input">
-                        </div>
-                        <div class="popup__captcha"></div>
-                        <button class="popup__form-btn icon-user">Войти</button>
-                    </form>
-                </div>
-                <div class="popup__bottom">
-                    <a href="#" data-popup="#password-restore" class="popup__bottom-btn icon-lock-question">
-                        Забыли пароль?
-                    </a>
-                    <a href="#" data-popup="#sign-up" class="popup__bottom-btn icon-user-plus">
-                        Регистрация
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="sign-up" aria-hidden="true" class="popup">
-        <div class="popup__wrapper">
-            <div class="popup__content">
-                <button data-close type="button" class="popup__close"></button>
-                <div class="popup__text">
-                    <h2>Регистрация</h2>
-                    <form action="#" class="popup__form">
-                        <div class="popup__form-input-block icon-mail">
-                            <input autocomplete="off" type="email" data-required="email" data-validate name="form[]" data-error placeholder="Введите ваш e-mail" class="popup__form-input">
-                        </div>
-                        <div class="popup__form-input-block icon-lock">
-                            <input autocomplete="off" type="password" data-required data-validate name="form[]" data-error placeholder="Придумайте пароль" class="popup__form-input">
-                        </div>
-                        <div class="popup__form-input-block icon-lock">
-                            <input autocomplete="off" type="password" data-required data-validate name="form[]" data-error placeholder="Повторите пароль" class="popup__form-input">
-                        </div>
-                        <div class="popup__captcha"></div>
-                        <button class="popup__form-btn icon-user-plus">Зарегистрироваться</button>
-                    </form>
-                </div>
-                <div class="popup__bottom popup__bottom--single">
-                    <p>
-                        Уже есть аккаунт? <a href="#" data-popup="#sign-in">Войти</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="password-restore" aria-hidden="true" class="popup">
-        <div class="popup__wrapper">
-            <div class="popup__content">
-                <button data-close type="button" class="popup__close"></button>
-                <div class="popup__text">
-                    <h2>Восстановление пароля</h2>
-                    <form action="#" class="popup__form">
-                        <div class="popup__form-input-block icon-mail">
-                            <input autocomplete="off" type="email" data-required="email" data-validate name="form[]" data-error placeholder="Введите ваш e-mail" class="popup__form-input">
-                        </div>
-                        <div class="popup__captcha"></div>
-                        <button class="popup__form-btn icon-lock">Восстановить</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="rent" aria-hidden="true" class="popup">
-        <div class="popup__wrapper">
-            <div class="popup__content">
-                <button data-close type="button" class="popup__close"></button>
-                <div class="popup__text">
-                    <h2>Заказать автобус</h2>
-                    <form action="#" class="popup__form">
-                        <div class="popup__form-input-block icon-user">
-                            <input autocomplete="off" type="text" data-required data-validate name="form[]" data-error placeholder="Ваше имя" class="popup__form-input">
-                        </div>
-                        <div class="popup__form-input-block icon-phone">
-                            <input autocomplete="off" type="text" data-required data-validate name="form[]" data-error placeholder="Ваш телефон" class="popup__form-input phone-input">
-                        </div>
-                        <button class="popup__form-btn">Оставить заявку</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="message" aria-hidden="true" class="popup">
-        <div class="popup__wrapper">
-            <div class="popup__content">
-                <button data-close type="button" class="popup__close"></button>
-                <div class="popup__text">
-                    <h2>Оставить сообщение</h2>
-                    <form action="#" class="popup__form">
-                        <div class="popup__form-input-block icon-user">
-                            <input autocomplete="off" type="text" data-required data-validate name="form[]" data-error placeholder="Ваше имя" class="popup__form-input">
-                        </div>
-                        <div class="popup__form-input-block icon-phone">
-                            <input autocomplete="off" type="text" data-required data-validate name="form[]" data-error placeholder="Ваш телефон" class="popup__form-input phone-input">
-                        </div>
-                        <div class="popup__form-input-block icon-message">
-                            <textarea autocomplete="off" name="form[]" placeholder="Ваше сообщение" data-required data-validate data-error class="popup__form-input"></textarea>
-                        </div>
-                        <button class="popup__form-btn">Отправить</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <livewire:pop-ups.log-in lazy="on-load">
+    <livewire:pop-ups.sign-up lazy="on-load">
+    <livewire:pop-ups.recover-password lazy="on-load">
+    <livewire:pop-ups.bus-rental lazy="on-load">
+    <livewire:pop-ups.leave-message lazy="on-load">
+    
     @livewireScripts
 </body>
 </html>
