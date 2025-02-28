@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\NewsResource\Pages;
+use App\Filament\Resources\NewsResource\RelationManagers;
+use App\Models\News;
+use Filament\Forms;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class NewsResource extends Resource
+{
+    protected static ?string $model = News::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->columns(1)
+            ->schema([
+
+                TextInput::make('title')->required(),
+                DatePicker::make('news_date')->required()->default(date('d.m.Y')),
+                MarkdownEditor::make('content')->required(),
+
+                Forms\Components\FileUpload::make('images')->required()
+                    ->multiple()
+                    ->maxWidth(300)
+                    ->reorderable()
+                    ->appendFiles()
+                    ->minFiles(1)
+                    ->panelLayout('grid'),
+
+                Section::make('SEO')
+                    // ->description('Prevent abuse by limiting the number of requests per period')
+                    ->schema([
+                        TextInput::make('seo_title')->required(),
+                        Textarea::make('seo_description')->required(),
+                    ]),
+
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\ImageColumn::make('images')->width(120)
+                    ->height(120)
+                    ->stacked()
+                    ->limit(1)
+                    ->limitedRemainingText()
+                    ->square(),
+                Tables\Columns\TextColumn::make('title'),
+                
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListNews::route('/'),
+            'create' => Pages\CreateNews::route('/create'),
+            'edit' => Pages\EditNews::route('/{record}/edit'),
+        ];
+    }
+}
