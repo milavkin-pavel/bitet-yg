@@ -21,9 +21,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class PopularBusRouteResource extends Resource
 {
     protected static ?string $model = PopularBusRoute::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-
+    protected static ?string $label = 'Популярные направления';
+    protected static ?string $modelLabel = 'Популярные направления';
+    protected static ?string $navigationLabel = 'Популярные направления';
+    protected static ?string $pluralLabel = 'Популярные направления';
+    protected static ?string $pluralModelLabel = 'Популярные направления';
+    
     public static function form(Form $form): Form
     {
         return $form

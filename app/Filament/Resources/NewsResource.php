@@ -46,8 +46,12 @@ class NewsResource extends Resource
                 Section::make('SEO')
                     // ->description('Prevent abuse by limiting the number of requests per period')
                     ->schema([
-                        TextInput::make('seo_title')->required(),
-                        Textarea::make('seo_description')->required(),
+                        TextInput::make('seo_title')
+                            ->label('SEO заголовок')
+                            ->required(),
+                        Textarea::make('seo_description')
+                            ->label('SEO описание')
+                            ->required(),
                     ]),
 
             ]);
