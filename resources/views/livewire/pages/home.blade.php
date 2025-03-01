@@ -161,7 +161,7 @@
         <section class="benefits">
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="img/icons/1.svg" alt="Покупка онлайн">
+                    <img src="{{Vite::image('icons/1.svg')}}" alt="Покупка онлайн">
                 </div>
                 <div class="benefits__text-wrapper">
                     <h4>Покупка онлайн</h4>
@@ -172,7 +172,7 @@
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="img/icons/2.svg" alt="Безопасная оплата">
+                    <img src="{{Vite::image('icons/2.svg')}}" alt="Безопасная оплата">
                 </div>
                 <div class="benefits__text-wrapper">
                     <h4>Безопасная оплата</h4>
@@ -183,7 +183,7 @@
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="img/icons/3.svg" alt="Более 800 направлений по югу России">
+                    <img src="{{Vite::image('icons/3.svg')}}" alt="Более 800 направлений по югу России">
                 </div>
                 <div class="benefits__text-wrapper">
                     <h4>Более 800 направлений по югу России</h4>
@@ -194,7 +194,7 @@
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="img/icons/4.svg" alt="Страхование">
+                    <img src="{{Vite::image('icons/4.svg')}}" alt="Страхование">
                 </div>
                 <div class="benefits__text-wrapper">
                     <h4>Страхование</h4>
