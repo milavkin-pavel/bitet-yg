@@ -22,8 +22,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class NewsResource extends Resource
 {
     protected static ?string $model = News::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    protected static ?string $label = 'Новости';
+    protected static ?string $modelLabel = 'Новости';
+    protected static ?string $navigationLabel = 'Новости';
+    protected static ?string $pluralLabel = 'Новости';
+    protected static ?string $pluralModelLabel = 'Новости';
 
     public static function form(Form $form): Form
     {

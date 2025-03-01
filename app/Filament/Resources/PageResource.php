@@ -19,8 +19,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class PageResource extends Resource
 {
     protected static ?string $model = Page::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    protected static ?string $label = 'Страницы';
+    protected static ?string $modelLabel = 'Страницы';
+    protected static ?string $navigationLabel = 'Страницы';
+    protected static ?string $pluralLabel = 'Страницы';
+    protected static ?string $pluralModelLabel = 'Страницы';
 
     public static function form(Form $form): Form
     {
