@@ -2,15 +2,25 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Arr;
 
 class Reference extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasFactory;
 
     protected $fillable = [
         'title',
         'content',
     ];
+
+    public function getWrappedContent()
+    {
+        $contentArr = explode("\n", $this->content);
+        $contentArr = Arr::map($contentArr, fn ($v, $k) => "<p>{$v}</p>" );
+        return implode("", $contentArr);
+    }
+
 }
