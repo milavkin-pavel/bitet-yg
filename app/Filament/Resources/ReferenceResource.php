@@ -32,8 +32,12 @@ class ReferenceResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-                TextInput::make('title')->required(),
-                Textarea::make('content')->required(),
+                TextInput::make('title')
+                    ->label('Название')
+                    ->required(),
+                Textarea::make('content')
+                    ->label('Содержимое')
+                    ->required(),
             ]);
     }
 
@@ -41,7 +45,8 @@ class ReferenceResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('title'),
+                TextColumn::make('title')
+                    ->label('Название'),
             ])
             ->filters([
                 //

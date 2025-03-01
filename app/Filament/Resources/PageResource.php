@@ -7,7 +7,9 @@ use App\Filament\Resources\PageResource\RelationManagers;
 use App\Models\Page;
 use Filament\Forms;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -32,9 +34,25 @@ class PageResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-                TextInput::make('title')->required(),
-                TextInput::make('slug')->required(),
-                MarkdownEditor::make('content')->required(),
+                TextInput::make('title')
+                    ->label('Название')
+                    ->required(),
+                TextInput::make('slug')
+                    ->label('URL')
+                    ->required(),
+                MarkdownEditor::make('content')
+                    ->label('Содержимое страницы')
+                    ->required(),
+
+                Section::make('SEO')
+                    ->schema([
+                        TextInput::make('seo_title')
+                            ->label('SEO заголовок')
+                            ->required(),
+                        Textarea::make('seo_description')
+                            ->label('SEO описание')
+                            ->required(),
+                    ]),
             ]);
     }
 
@@ -42,7 +60,8 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('title'),
+                TextColumn::make('title')
+                    ->label('Название'),
             ])
             ->filters([
                 //

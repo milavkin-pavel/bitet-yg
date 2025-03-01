@@ -29,7 +29,9 @@ class LocationResource extends Resource
     {
         return $form
             ->schema([
-                TextInput::make('title'),
+                TextInput::make('title')
+                    ->required()
+                    ->label('Локация'),
             ]);
     }
 
@@ -37,7 +39,8 @@ class LocationResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('title'),
+                TextColumn::make('title')
+                    ->label('Локация'),
             ])
             ->filters([
                 //

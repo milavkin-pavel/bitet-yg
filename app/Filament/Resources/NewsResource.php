@@ -36,11 +36,18 @@ class NewsResource extends Resource
             ->columns(1)
             ->schema([
 
-                TextInput::make('title')->required(),
-                DatePicker::make('news_date')->required()->default(date('d.m.Y')),
+                TextInput::make('title')
+                    ->label('Название')
+                    ->required(),
+                DatePicker::make('news_date')
+                    ->label('Дата')
+                    ->required()
+                    ->default(date('d.m.Y')),
                 MarkdownEditor::make('content')->required(),
 
-                Forms\Components\FileUpload::make('images')->required()
+                Forms\Components\FileUpload::make('images')
+                    ->label('Изображение')
+                    ->required()
                     ->multiple()
                     ->maxWidth(300)
                     ->reorderable()
@@ -49,7 +56,6 @@ class NewsResource extends Resource
                     ->panelLayout('grid'),
 
                 Section::make('SEO')
-                    // ->description('Prevent abuse by limiting the number of requests per period')
                     ->schema([
                         TextInput::make('seo_title')
                             ->label('SEO заголовок')
@@ -66,13 +72,16 @@ class NewsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('images')->width(120)
+                Tables\Columns\ImageColumn::make('images')
+                    ->label('Изображение')
+                    ->width(120)
                     ->height(120)
                     ->stacked()
                     ->limit(1)
                     ->limitedRemainingText()
                     ->square(),
-                Tables\Columns\TextColumn::make('title'),
+                Tables\Columns\TextColumn::make('title')
+                    ->label('Название'),
                 
             ])
             ->filters([
