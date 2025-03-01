@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ReferenceSeeder::class,
+            LocationSeeder::class,
+            PopularBusRouteSeeder::class,
         ]);
         
     }
