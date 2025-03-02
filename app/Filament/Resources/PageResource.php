@@ -7,6 +7,7 @@ use App\Filament\Resources\PageResource\RelationManagers;
 use App\Models\Page;
 use Filament\Forms;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -40,7 +41,7 @@ class PageResource extends Resource
                 TextInput::make('slug')
                     ->label('URL')
                     ->required(),
-                MarkdownEditor::make('content')
+                RichEditor::make('content')
                     ->label('Содержимое страницы')
                     ->required(),
 

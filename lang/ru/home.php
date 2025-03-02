@@ -1,0 +1,6 @@
+<?php
+	return [
+		"about_company" => " Lorem ipsum dolor sit amet, consectetur adipiscing elit. In feugiat porta ex a porttitor. Pellentesque accumsan sem cursus erat accumsan, id iaculis felis consectetur. Integer at nibh odio. Nullam in posuere odio. Nullam posuere ullamcorper elit sit amet pretium. Fusce porta velit tortor, a aliquet metus sollicitudin porta. Nam cursus, massa ut cursus accumsan, lectus dui scelerisque velit, eu placerat leo est sed libero.
+
+Nam finibus ipsum at enim aliquam vehicula eget at lacus. Etiam interdum massa tempus rutrum vehicula. Ut finibus velit vitae vestibulum molestie. Aenean in placerat metus, vitae auctor enim. Integer vel dignissim metus. Morbi arcu dui, porta vitae dolor nec, finibus lobortis ante. Morbi imperdiet, ex sit amet auctor semper, sapien nibh ornare metus, ut commodo felis justo at enim. Morbi molestie mollis elit. Cras accumsan tincidunt est id convallis. Suspendisse potenti. Nunc tortor ante, tincidunt ac ornare vel, dignissim a mauris. Sed vel vestibulum mi. ",
+	];

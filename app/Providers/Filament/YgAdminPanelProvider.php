@@ -44,6 +44,9 @@ class YgAdminPanelProvider extends PanelProvider
                 Widgets\AccountWidget::class,
                 // Widgets\FilamentInfoWidget::class,
             ])
+            ->plugins([
+                \Statikbe\FilamentTranslationManager\FilamentChainedTranslationManagerPlugin::make(),
+            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
