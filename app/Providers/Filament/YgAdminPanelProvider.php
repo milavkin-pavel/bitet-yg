@@ -29,7 +29,7 @@ class YgAdminPanelProvider extends PanelProvider
             ->path('yg-admin')
             ->brandLogo(Vite::asset('resources/img/logo.svg'))
             ->brandLogoHeight("50px")
-            ->brandName('')
+            ->brandName('Билет ЮГ')
             ->login()
             ->colors([
                 'primary' => Color::Sky,
