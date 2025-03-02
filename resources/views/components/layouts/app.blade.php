@@ -36,7 +36,7 @@
                     </a>
                     <ul>
                         <li><a href="{{route('home')}}">Купить билет</a></li>
-                        <li><a href="#">Аренда автобуса</a></li>
+                        <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                         <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
                         <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
                     </ul>
@@ -125,7 +125,7 @@
                             <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                             <li><a href="#">Статьи</a></li>
                             <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О компании</a></li>
-                            <li><a href="#">Новости</a></li>
+                            <li><a href="{{route('news')}}">Новости</a></li>
                         </ul>
                     </div>
                 </div>
