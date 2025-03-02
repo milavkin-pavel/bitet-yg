@@ -28,6 +28,7 @@ class PopularBusRouteFactory extends Factory
             'from_location_id' => Location::all()->random()->id,
             'to_location_id' => Location::all()->random()->id,
             'price' => fake()->numberBetween(500, 10000),
+            'order_column' => 0,
         ];
     }
 }

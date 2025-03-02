@@ -13,6 +13,13 @@ class Page extends Model
         'title',
         'slug',
         'content',
+        'images',
+        'seo_title',
+        'seo_description',
+    ];
+
+    protected $casts = [
+        'images' => 'array',
     ];
 
 }

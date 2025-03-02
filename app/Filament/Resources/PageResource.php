@@ -41,6 +41,17 @@ class PageResource extends Resource
                 TextInput::make('slug')
                     ->label('URL')
                     ->required(),
+
+                Forms\Components\FileUpload::make('images')
+                    ->label('Изображение')
+                    ->required()
+                    ->multiple()
+                    ->maxWidth(300)
+                    ->reorderable()
+                    ->appendFiles()
+                    ->minFiles(1)
+                    ->panelLayout('grid'),
+
                 RichEditor::make('content')
                     ->label('Содержимое страницы')
                     ->required(),
@@ -61,6 +72,15 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('images')
+                    ->label('Изображение')
+                    ->width(120)
+                    ->height(120)
+                    ->stacked()
+                    ->limit(1)
+                    ->limitedRemainingText()
+                    ->square(),
+                    
                 TextColumn::make('title')
                     ->label('Название'),
             ])

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ReferenceSeeder::class,
             LocationSeeder::class,
             PopularBusRouteSeeder::class,
+            PageSeeder::class,
         ]);
         
     }

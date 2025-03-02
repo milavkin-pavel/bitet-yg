@@ -69,22 +69,22 @@
             <div class="footer__container">
                 <div data-spollers="700, max" class="footer__top">
                     <div class="footer__item">
-                        <button type="button" data-spoller class="footer__title">Заголовок спойлера</button>
+                        <button type="button" data-spoller class="footer__title">{{__('footer.block.title')}}</button>
                         <ul class="footer__body">
                             <li>
-                                Общество с ограниченной ответственностью «111»
+                                {{__('footer.block.row1')}}
                             </li>
                             <li>
-                                355017, Россия, Ростов-на-Дону
+                                {{__('footer.block.row2')}}
                             </li>
                             <li>
-                                ИНН 2634065555
+                                {{__('footer.block.row3')}}
                             </li>
                             <li>
-                                КПП 263401555
+                                {{__('footer.block.row4')}}
                             </li>
                             <li>
-                                ОГРН 1052600305555
+                                {{__('footer.block.row5')}}
                             </li>
                         </ul>
                     </div>
@@ -92,10 +92,10 @@
                         <button type="button" data-spoller class="footer__title">Как с нами связаться</button>
                         <ul class="footer__body">
                             <li>
-                                <a href="mailto:upport@vvvv.ru">upport@vvvv.ru</a>
+                                <a href="mailto:{{__('footer.contacts.email')}}">{{__('footer.contacts.email')}}</a>
                             </li>
                             <li>
-                                <a href="tel:+79383333333">+7(938)333-33-33</a>
+                                <a href="tel:{{__('footer.contacts.phone')}}">{{__('footer.contacts.phone_formated')}}</a>
                             </li>
                             <li>
                                 <div class="footer__info-block">
@@ -108,7 +108,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="#" class="footer__underline">
+                                <a href="{{route('page', ['slug' => 'privacy-policy'])}}" class="footer__underline">
                                     Политика конфиденциальности
                                 </a>
                             </li>
@@ -117,14 +117,14 @@
                     <div class="footer__item">
                         <button type="button" data-spoller class="footer__title">Дополнительно</button>
                         <ul class="footer__body">
-                            <li><a href="#">Пассажирам</a></li>
-                            <li><a href="#">Справочная</a></li>
-                            <li><a href="#">Сотрудничество</a></li>
-                            <li><a href="#">Публичная оферта</a></li>
-                            <li><a href="#">Заявление о возврате</a></li>
-                            <li><a href="#">Аренда автобуса</a></li>
+                            <li><a href="{{route('page', ['slug' => 'for-passengers'])}}">Пассажирам</a></li>
+                            <li><a href="{{route('page', ['slug' => 'reference'])}}">Справочная</a></li>
+                            <li><a href="{{route('page', ['slug' => 'cooperation'])}}">Сотрудничество</a></li>
+                            <li><a href="{{route('page', ['slug' => 'public-offer'])}}">Публичная оферта</a></li>
+                            <li><a href="{{route('page', ['slug' => 'refund-request'])}}">Заявление о возврате</a></li>
+                            <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                             <li><a href="#">Статьи</a></li>
-                            <li><a href="#">О компании</a></li>
+                            <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О компании</a></li>
                             <li><a href="#">Новости</a></li>
                         </ul>
                     </div>

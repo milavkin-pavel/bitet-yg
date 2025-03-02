@@ -22,6 +22,7 @@ class ReferenceFactory extends Factory
         return [
             "title" => fake()->text(rand(24, 99)),
             "content" => fake()->paragraphs(rand(1, 5), true),
+            "order_column" => 0,
         ];
     }
 }
