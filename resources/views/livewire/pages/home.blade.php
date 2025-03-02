@@ -169,7 +169,7 @@
                 <div class="slide-block__swiper">
                     @foreach($partnerBusStations as $partnerBusStation)
                     <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
+                        <a href="{{route('partner-station', ['id' => $partnerBusStation->id])}}" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>
                                     <img src="{{Storage::url($partnerBusStation->images[0])}}" alt="placeholder image">
