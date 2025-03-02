@@ -1,3 +1,4 @@
+@section('title', 'Главная')
 <main class="page">
     <div class="page__container">
         <section class="tickets">
@@ -135,7 +136,7 @@
                     О компании
                 </h2>
                 <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. In feugiat porta ex a porttitor. Pellentesque accumsan sem cursus erat accumsan, id iaculis felis consectetur. Integer at nibh odio. Nullam in posuere odio. Nullam posuere ullamcorper elit sit amet pretium. Fusce porta velit tortor, a aliquet metus sollicitudin porta. Nam cursus, massa ut cursus accumsan, lectus dui scelerisque velit, eu placerat leo est sed libero.
+                    {{__('home.about_company')}}
                 </p>
                 <a href="{{route('page', ['slug' => 'about-the-company'])}}">Подробнее</a>
             </div>

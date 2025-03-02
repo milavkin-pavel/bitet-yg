@@ -52,6 +52,10 @@ class PageSeeder extends Seeder
                 "title" => "Статья на главной странице",
                 "slug" => "home-article",
             ],
+            [
+                "title" => "Контакты",
+                "slug" => "contacts",
+            ],
         ];
 
         foreach ($pages as $page) {

@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="{{\Illuminate\Support\Facades\Vite::asset('resources/images/AK-icon.png')}}"/>
-    <link rel="apple-touch-icon" href="{{\Illuminate\Support\Facades\Vite::asset('resources/images/AK-icon.png')}}">
-    <title>@yield('title', 'Page') - Билет ЮГ</title>
+    <link rel="shortcut icon" href="{{\Illuminate\Support\Facades\Vite::asset('resources/img/logo.png')}}"/>
+    <link rel="apple-touch-icon" href="{{\Illuminate\Support\Facades\Vite::asset('resources/img/logo.png')}}">
+    <title>@yield('title', 'Page title') — Билет ЮГ</title>
     <meta property="og:image"
-          content="@yield('og-image', \Illuminate\Support\Facades\Vite::asset('resources/images/AK-icon.png') )"/>
+          content="@yield('og-image', \Illuminate\Support\Facades\Vite::asset('resources/img/logo.png') )"/>
     <meta property="og:image:secure_url"
-          content="@yield('og-image', \Illuminate\Support\Facades\Vite::asset('resources/images/AK-icon.png') )"/>
+          content="@yield('og-image', \Illuminate\Support\Facades\Vite::asset('resources/img/logo.png') )"/>
     {{--    <meta property="og:image:width" content="1590"/>--}}
     {{--    <meta property="og:image:height" content="400"/>--}}
-    <meta property="og:title" content="@yield('title') - Билет ЮГ"/>
-    <meta property="og:description" content="@yield('og-description')"/>
+    <meta property="og:title" content="@yield('seo_title') — Билет ЮГ"/>
+    <meta property="og:description" content="@yield('seo_description')"/>
     <meta property="og:url" content="{{\Illuminate\Support\Facades\URL::current()}}"/>
     <meta property="og:site_name" content="Билет ЮГ"/>
     <meta property="og:type" content="website"/>
@@ -35,10 +35,10 @@
                         <img src="{{Vite::image('logo.svg')}}" alt="logo">
                     </a>
                     <ul>
-                        <li><a href="#">Купить билет</a></li>
+                        <li><a href="{{route('home')}}">Купить билет</a></li>
                         <li><a href="#">Аренда автобуса</a></li>
-                        <li><a href="#">О нас</a></li>
-                        <li><a href="#">Контакты</a></li>
+                        <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
+                        <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
                     </ul>
                     <div class="header__user-buttons">
                         <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
