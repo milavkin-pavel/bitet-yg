@@ -50,110 +50,25 @@
                     <div class="slide-block__next-btn icon-arrow"></div>
                 </div>
                 <div class="slide-block__swiper">
+
+                    @foreach($popularBusRoutes as $popularBusRoute)
                     <div class="slide-block__slide">
                         <a href="#" class="slide-block__block">
                             <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
+                                <picture>
+                                    <img src="{{Storage::url($popularBusRoute->images[0])}}" alt="placeholder image">
+                                </picture>
                             </div>
                             <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
+                                <p>{{$popularBusRoute->fromLocation->title}} - {{$popularBusRoute->toLocation->title}}</p>
                             </div>
                             <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
+                                <p>@money($popularBusRoute->price) руб.</p>
                             </div>
                         </a>
                     </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>Симферополь - Ставрополь</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>2049.96 руб.</p>
-                            </div>
-                        </a>
-                    </div>
+                    @endforeach
+
                 </div>
                 <div class="slide-block__pagination"></div>
             </div>
@@ -266,106 +181,24 @@
                     <div class="slide-block__prev-btn icon-arrow"></div>
                     <div class="slide-block__next-btn icon-arrow"></div>
                 </div>
+
                 <div class="slide-block__swiper">
+                    @foreach($partnerBusStations as $partnerBusStation)
                     <div class="slide-block__slide">
                         <a href="#" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>
-                                    <source srcset="{{Vite::image("placeholder-img.webp")}}" type="image/webp">
-                                    <img src="{{Vite::image("placeholder-img.png")}}" alt="placeholder image">
+                                    <img src="{{Storage::url($partnerBusStation->images[0])}}" alt="placeholder image">
                                 </picture>
                             </div>
                             <div class="slide-block__title">
                                 <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
+                                    {{$partnerBusStation->title}}
                                 </p>
                             </div>
                         </a>
                     </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="slide-block__slide">
-                        <a href="#" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture><source srcset="img/placeholder-img.webp" type="image/webp"><img src="img/placeholder-img.png" alt="placeholder image"></picture>
-                            </div>
-                            <div class="slide-block__title">
-                                <p>
-                                    г. Ессентуки, автовокзал «Название автовокзала»
-                                </p>
-                            </div>
-                        </a>
-                    </div>
+                    @endforeach
                 </div>
                 <div class="slide-block__pagination"></div>
             </div>

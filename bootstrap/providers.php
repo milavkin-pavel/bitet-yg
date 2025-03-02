@@ -5,4 +5,5 @@ return [
     App\Providers\Filament\YgAdminPanelProvider::class,
     App\Providers\FolioServiceProvider::class,
     App\Providers\VoltServiceProvider::class,
+    Spatie\EloquentSortable\EloquentSortableServiceProvider::class,
 ];

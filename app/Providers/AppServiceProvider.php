@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,5 +22,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::macro('image', fn(string $asset) => $this->asset("resources/img/{$asset}"));
+        Blade::directive('money', function($value){
+            return "<?php echo number_format($value, 0, '', ' ');?>";
+        });
     }
 }
