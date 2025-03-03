@@ -123,7 +123,7 @@
                             <li><a href="{{route('page', ['slug' => 'public-offer'])}}">Публичная оферта</a></li>
                             <li><a href="{{route('page', ['slug' => 'refund-request'])}}">Заявление о возврате</a></li>
                             <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
-                            <li><a href="#">Статьи</a></li>
+                            <li><a href="{{route('articles')}}">Статьи</a></li>
                             <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О компании</a></li>
                             <li><a href="{{route('news')}}">Новости</a></li>
                         </ul>

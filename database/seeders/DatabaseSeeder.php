@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             PopularBusRouteSeeder::class,
             PageSeeder::class,
+            ArticleSeeder::class,
         ]);
         
     }

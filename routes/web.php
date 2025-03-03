@@ -5,6 +5,8 @@ use App\Livewire\Pages\Page;
 use App\Livewire\Pages\PartnerBusStations\PartnerBusStationsItem;
 use App\Livewire\Pages\News\NewsList;
 use App\Livewire\Pages\News\NewsItem;
+use App\Livewire\Pages\Articles\ArticlesList;
+use App\Livewire\Pages\Articles\ArticlesItem;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', Home::class)->name('home');
@@ -17,3 +19,8 @@ Route::get('/news', NewsList::class)->name('news');
 Route::get('/news/{id}', NewsItem::class)
 	->whereNumber('id')
 	->name('news-item');
+
+Route::get('/articles', ArticlesList::class)->name('articles');
+Route::get('/article/{id}', ArticlesItem::class)
+	->whereNumber('id')
+	->name('article');

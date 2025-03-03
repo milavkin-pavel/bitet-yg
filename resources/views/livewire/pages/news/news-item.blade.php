@@ -19,7 +19,7 @@
             <div class="article__img-block">
                 <picture><img src="{{Storage::url($news->images[0])}}" alt="placeholder-img"></picture>
                 <h1>
-                    {{$news->title}}
+                    {{$news->news_date}} {{$news->title}}
                 </h1>
             </div>
             <div class="article__wrapper">
