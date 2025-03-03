@@ -46,6 +46,7 @@ class YgAdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 \Statikbe\FilamentTranslationManager\FilamentChainedTranslationManagerPlugin::make(),
+                \TomatoPHP\FilamentUsers\FilamentUsersPlugin::make(),
             ])
             ->middleware([
                 EncryptCookies::class,
