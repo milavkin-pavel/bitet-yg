@@ -17,6 +17,7 @@
         "statikbe/laravel-filament-chained-translation-manager": "^3.2"
     },
     "require-dev": {
+        "deployer/deployer": "^7.5",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.18",
         "laravel/sail": "^1.41",
