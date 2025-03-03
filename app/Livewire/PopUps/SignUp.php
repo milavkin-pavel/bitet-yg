@@ -3,6 +3,7 @@
 namespace App\Livewire\PopUps;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -50,6 +51,13 @@ class SignUp extends Component
             'password' => Hash::make($validatedData['password'])
         ]);
 
+
+        Auth::attempt([
+            'email' => $validatedData['email'],
+            'password' => $validatedData['password'],
+        ]);
+        
+        request()->session()->regenerate();
         $this->redirectRoute('orders');
         
     }

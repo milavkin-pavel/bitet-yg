@@ -26,4 +26,6 @@ Route::get('/article/{id}', ArticlesItem::class)
 	->whereNumber('id')
 	->name('article');
 
-Route::get('/orders', Orders::class)->name('orders');
+Route::group(['middleware' => ['auth']], function () { 
+	Route::get('/orders', Orders::class)->name('orders');
+});

@@ -41,8 +41,17 @@
                         <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
                     </ul>
                     <div class="header__user-buttons">
-                        <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
-                        <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a>
+
+                        @guest
+                            <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
+                            <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a>
+                        @endguest
+
+                        @auth
+                            <a href="{{route('orders')}}" class="header__tickets-btn">Мои билеты</a>
+                            <a href="#" class="header__return-btn">Вернуть билет</a>
+                        @endauth
+
                     </div>
                     <div class="header__menu menu">
                         <button type="button" class="menu__icon icon-menu"><span></span></button>
