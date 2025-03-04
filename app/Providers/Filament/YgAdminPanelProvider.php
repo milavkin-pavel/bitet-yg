@@ -6,7 +6,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -47,6 +46,7 @@ class YgAdminPanelProvider extends PanelProvider
             ->plugins([
                 \Statikbe\FilamentTranslationManager\FilamentChainedTranslationManagerPlugin::make(),
                 \TomatoPHP\FilamentUsers\FilamentUsersPlugin::make(),
+                // \Visualbuilder\EmailTemplates\EmailTemplatesPlugin::make(),
             ])
             ->middleware([
                 EncryptCookies::class,

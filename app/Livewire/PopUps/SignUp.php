@@ -2,9 +2,11 @@
 
 namespace App\Livewire\PopUps;
 
+use App\Mail\SignUpEmail;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -56,10 +58,12 @@ class SignUp extends Component
             'email' => $validatedData['email'],
             'password' => $validatedData['password'],
         ]);
+
+        Mail::to($validatedData['email'])
+            ->send(new SignUpEmail());
         
         request()->session()->regenerate();
         $this->redirectRoute('orders');
-        
     }
 
 
