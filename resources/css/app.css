@@ -587,7 +587,8 @@ body::after {
 }
 
 .popup__captcha > img{
-
+  width: 220px;
+  height: 60px;
 }
 
 .popup__captcha > input{
