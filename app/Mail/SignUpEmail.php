@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\EmailTemplate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -27,7 +28,7 @@ class SignUpEmail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Успешная регистрация на БилетЮГ',
+            subject: 'БилетЮГ: Регистрация',
         );
     }
 
@@ -38,6 +39,9 @@ class SignUpEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.sign-up',
+            with: [
+                "emailTemplate" => EmailTemplate::query()->where('code', '=', 'reg')->first(),
+            ],
         );
     }
 

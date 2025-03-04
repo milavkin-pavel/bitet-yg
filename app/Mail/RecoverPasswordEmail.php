@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\EmailTemplate;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,6 +44,7 @@ class RecoverPasswordEmail extends Mailable implements ShouldQueue
             with: [
                 "newPassword" => $this->newPassword,
                 "user" => $this->user,
+                "emailTemplate" => EmailTemplate::query()->where('code', '=', 'recover')->first(),
             ],
         );
     }
