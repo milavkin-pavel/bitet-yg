@@ -15,6 +15,10 @@ class RecoverPassword extends Component
 
     #[Validate('required|email|exists:users')]
     public $email;
+
+    #[Validate('required')]
+    public $captcha;
+
     public $recoverStatus = false;
 
     protected function messages() 
@@ -23,6 +27,8 @@ class RecoverPassword extends Component
             'email.required' => 'Введите почту',
             'email.email' => 'Неверная почта',
             'email.exists' => 'Пользователь не найден',
+
+            'captcha.required' => 'Введите код с картинки',
         ];
     }
 
@@ -34,6 +40,11 @@ class RecoverPassword extends Component
     public function recover(){
 
         $validatedData = $this->validate();
+
+        if (!captcha_check($this->captcha)) {
+            $this->addError('captcha.captcha', 'Неверный код с картинки');
+            return;
+        }
 
         $user = User::query()->where('email', 'like', $validatedData['email'])->first();
 

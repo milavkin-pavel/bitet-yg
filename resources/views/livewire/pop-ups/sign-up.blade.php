@@ -17,7 +17,7 @@
                         <input wire:model="passwordRepeat" autocomplete="off" type="password" data-required placeholder="Повторите пароль" @class(['popup__form-input', '_form-error' => $errors->has('passwordRepeat') || $errors->has('password_not_quals') ])>
                     </div>
 
-                    <div class="popup__captcha">{{captcha_img()}}</div>
+                    <livewire:captcha wire:model="captcha" />
 
                     @if ($errors->any())
                         <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">

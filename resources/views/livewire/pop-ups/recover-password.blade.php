@@ -10,7 +10,7 @@
                         <input wire:model="email" autocomplete="off" type="text" placeholder="Введите ваш e-mail" class="popup__form-input">
                     </div>
                     
-                    {{-- <div class="popup__captcha"></div> --}}
+                    <livewire:captcha wire:model="captcha" />
 
                     @if ($errors->any())
                         <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">

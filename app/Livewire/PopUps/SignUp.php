@@ -21,6 +21,9 @@ class SignUp extends Component
     #[Validate('required|min:6')]
     public $passwordRepeat;
 
+    #[Validate('required')]
+    public $captcha;
+
     protected function messages() 
     {
         return [
@@ -32,6 +35,8 @@ class SignUp extends Component
             'password.min' => 'Минимум 6 символов',
             'passwordRepeat.required' => 'Введите повторный пароль',
             'passwordRepeat.min' => 'Минимум 6 символов',
+
+            'captcha.required' => 'Введите код с картинки',
         ];
     }
 
@@ -48,12 +53,16 @@ class SignUp extends Component
             return;
         }
 
+        if (!captcha_check($this->captcha)) {
+            $this->addError('captcha.captcha', 'Неверный код с картинки');
+            return;
+        }
+
         User::create([
             'name' => $validatedData['email'],
             'email' => $validatedData['email'],
             'password' => Hash::make($validatedData['password'])
         ]);
-
 
         Auth::attempt([
             'email' => $validatedData['email'],
