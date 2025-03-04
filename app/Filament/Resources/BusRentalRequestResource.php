@@ -22,11 +22,11 @@ class BusRentalRequestResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $label = 'Запросы на аренду автобуса';
-    protected static ?string $modelLabel = 'Запросы на аренду автобуса';
-    protected static ?string $navigationLabel = 'Запросы на аренду автобуса';
-    protected static ?string $pluralLabel = 'Запросы на аренду автобуса';
-    protected static ?string $pluralModelLabel = 'Запросы на аренду автобуса';
+    protected static ?string $label = 'Аренда автобуса';
+    protected static ?string $modelLabel = 'Аренда автобуса';
+    protected static ?string $navigationLabel = 'Аренда автобуса';
+    protected static ?string $pluralLabel = 'Аренда автобуса';
+    protected static ?string $pluralModelLabel = 'Аренда автобуса';
 
     protected static ?string $navigationGroup = 'Запросы с сайта';
 

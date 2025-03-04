@@ -26,6 +26,7 @@ class BusRental extends Component
         $validatedData = $this->validate();
         BusRentalRequest::query()->create($validatedData);
         $this->createStatus = true;
+        $this->reset(['name', 'phone']);
     }
 
 }
