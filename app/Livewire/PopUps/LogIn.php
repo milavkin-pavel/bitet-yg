@@ -18,6 +18,7 @@ class LogIn extends Component
     {
         return [
             'email.required' => 'Введите почту',
+            'email.email' => 'Неверная почта',
             'email.unique' => 'Пользователь с такой почтой уже зарегестрирован',
 
             'password.required' => 'Введите пароль',
