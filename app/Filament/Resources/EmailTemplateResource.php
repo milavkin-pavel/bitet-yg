@@ -40,6 +40,7 @@ class EmailTemplateResource extends Resource
                     ->required(),
 
                 TextInput::make('code')
+                    ->disabledOn('edit')
                     ->label('Уникальный код')
                     ->required(),
 
