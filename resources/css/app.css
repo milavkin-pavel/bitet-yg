@@ -580,7 +580,22 @@ body::after {
 }
 
 .popup__captcha {
-  height: 3.125rem;
+  display: flex;
+  border: 1px solid #e6e6e6;
+  border-radius: 4.5625rem;
+  overflow: hidden;
+}
+
+.popup__captcha > img{
+
+}
+
+.popup__captcha > input{
+  width: 100%;
+  border-radius: 4.5625rem;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-weight: bold;
 }
 
 .popup__form-btn {

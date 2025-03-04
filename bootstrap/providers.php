@@ -6,4 +6,5 @@ return [
     App\Providers\FolioServiceProvider::class,
     App\Providers\VoltServiceProvider::class,
     Spatie\EloquentSortable\EloquentSortableServiceProvider::class,
+    Mews\Captcha\CaptchaServiceProvider::class,
 ];

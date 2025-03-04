@@ -14,6 +14,9 @@ class LogIn extends Component
     #[Validate('required|min:6')]
     public $password;
 
+    #[Validate('required')]
+    public $captcha;
+
     protected function messages() 
     {
         return [
@@ -23,6 +26,9 @@ class LogIn extends Component
 
             'password.required' => 'Введите пароль',
             'password.min' => 'Минимум 6 символов',
+
+            'captcha.required' => 'Введите код с картинки',
+
         ];
     }
 
@@ -35,7 +41,12 @@ class LogIn extends Component
     {
         $credentials = $this->validate();
 
-        if (Auth::attempt($credentials)) {
+        if (!captcha_check($this->captcha)) {
+            $this->addError('captcha.captcha', 'Неверный код с картинки');
+            return;
+        }
+
+        if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
             request()->session()->regenerate();
             $this->redirectRoute('orders');
             return;
