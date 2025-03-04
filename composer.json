@@ -15,7 +15,8 @@
         "livewire/volt": "^1.6.7",
         "spatie/eloquent-sortable": "^4.4",
         "statikbe/laravel-filament-chained-translation-manager": "^3.2",
-        "tomatophp/filament-users": "^2.0"
+        "tomatophp/filament-users": "^2.0",
+        "visualbuilder/email-templates": "^3.1"
     },
     "require-dev": {
         "deployer/deployer": "^7.5",
