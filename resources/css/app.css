@@ -597,6 +597,7 @@ body::after {
   box-sizing: border-box;
   padding: 0 10px;
   font-weight: bold;
+  outline: none !important;
 }
 
 .popup__form-btn {
