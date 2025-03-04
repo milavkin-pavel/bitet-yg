@@ -22,8 +22,8 @@ task('npm:build', function () {
 });
 
 // Hosts
-host('8cbd5b106bc5.vps.myjino.ru')
-    ->set('port', 49272)
+host('xn--90aeflp7b6e.xn--p1ai')
+    ->set('port', 22)
     ->set('remote_user', 'deployer')
     ->set('deploy_path', '~/BELET-YG');
 
