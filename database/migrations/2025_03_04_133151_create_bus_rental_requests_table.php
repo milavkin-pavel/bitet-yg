@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::create('bus_rental_requests', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+            $table->string('name');
+            $table->string('phone');
+            $table->enum('status', ['Новая заявка', 'Обработана'])->default('Новая заявка');
+            $table->softDeletes();
         });
     }
 
