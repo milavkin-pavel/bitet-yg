@@ -2,6 +2,7 @@
 namespace App\Services\BiletAPI;
 
 use Illuminate\Support\Facades\Http;
+use function PHPUnit\Framework\returnArgument;
 
 /**
  * BiletAPI
@@ -30,17 +31,52 @@ class BiletAPI
 	{
 		$mergeData = array_merge([ "login" => $this->login, "password" => $this->password ],$data);
 			
-		return Http::withoutVerifying()
+		$response = Http::withoutVerifying()
         ->withBody(json_encode($mergeData))
         ->get($this->baseURL . "/" . $method)
         ->json();
+        
+        if (isset($response['body'])) {
+        	return $response['body'];
+        }
+
+        return [];
 	}
+    
     /**
      * @return array
      */
-    public function from()
+    public function from(): array
 	{
 		return $this->sendRequest('from');
+	}
+
+	/**
+     * @return array
+     * @param int $idDepartPlace
+     */
+    public function to($idDepartPlace = null): array
+	{
+		$data = [];
+		if ($idDepartPlace) {
+			$data['idDepartPlace'] = $idDepartPlace;
+		}
+		return $this->sendRequest('to', $data);
+	}
+
+	/**
+     * @return array
+     * @param mixed $idDepartPlace
+     * @param mixed $idArrivePlace
+     * @param mixed $departDate In format 2019-02-02
+     */
+    public function gettrip(int $idDepartPlace, int $idArrivePlace, string $departDate): array
+	{
+		return $this->sendRequest('gettrip', [
+			"idDepartPlace" => $idDepartPlace,
+			"idArrivePlace" => $idArrivePlace,
+			"departDate" => $departDate,
+		]);
 	}
 
 

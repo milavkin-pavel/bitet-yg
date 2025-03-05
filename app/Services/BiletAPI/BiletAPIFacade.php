@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Facade;
  * BiletAPIFacade
  *
  * @method static array from() Get from locations
+ * @method static array to() Get to locations
  */
 class BiletAPIFacade  extends Facade{
 

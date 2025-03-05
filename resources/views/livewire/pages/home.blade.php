@@ -1,51 +1,9 @@
 @section('title', 'Главная')
 <main class="page">
     <div class="page__container">
-        <section class="tickets">
-            <div class="tickets__bg">
-                <picture>
-                    <source srcset="{{Vite::image('mainBg.webp')}}" type="image/webp">
-                    <img src="{{Vite::image('mainBg.png')}}" alt="Купить билеты на автобус">
-                </picture>
-            </div>
-            <h1>Купить билеты на автобус</h1>
-            <form action="#" class="tickets__main-block">
-                <div class="tickets__selects">
-                    <select data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
-                        <option value="" selected>Откуда</option>
-                        <option value="Ростов-на-Дону">Ростов-на-Дону</option>
-                        <option value="Москва">Москва</option>
-                        <option value="Волгодонск">Волгодонск</option>
-                        <option value="Волгодонск2">Волгодонск2</option>
-                        <option value="Волгодонс3к">Волгодонск3</option>
-                        <option value="Волгодонск4">Волгодонск4</option>
-                        <option value="Волгодонск5">Волгодонск5</option>
-                        <option value="Волгодонск6">Волгодонск6</option>
-                        <option value="Волгодонск7">Волгодонск7</option>
-                        <option value="Волгодонск8">Волгодонск8</option>
-                    </select>
-                    <div class="tickets__switch-btn icon-two-arrows"></div>
-                    <select data-search data-show-selected data-scroll id="toCity" name="toCity" class="tickets__select">
-                        <option value="" selected>Куда</option>
-                        <option value="Ростов-на-Дону">Ростов-на-Дону</option>
-                        <option value="Москва">Москва</option>
-                        <option value="Волгодонск">Волгодонск</option>
-                        <option value="Волгодонск2">Волгодонск2</option>
-                        <option value="Волгодонс3к">Волгодонск3</option>
-                        <option value="Волгодонск4">Волгодонск4</option>
-                        <option value="Волгодонск5">Волгодонск5</option>
-                        <option value="Волгодонск6">Волгодонск6</option>
-                        <option value="Волгодонск7">Волгодонск7</option>
-                        <option value="Волгодонск8">Волгодонск8</option>
-                    </select>
-                </div>
-                <div class="tickets__calendar-wrapper">
-                    <input id="calendarInput" class="tickets__calendar" data-placeholder-nohide placeholder="Когда">
-                    <i class="icon-arrow"></i>
-                </div>
-                <button class="tickets__btn icon-search">Найти</button>
-            </form>
-        </section>
+
+        <livewire:modules.search-trip />
+
         <section class="slide-block">
             <h2>Популярные рейсы</h2>
             <div class="slide-block__slider">
