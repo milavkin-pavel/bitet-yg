@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\BiletAPI\BiletAPI;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -25,5 +26,10 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('money', function($value){
             return "<?php echo number_format($value, 0, '', ' ');?>";
         });
+
+        $this->app->bind('bilet_api', function () {
+            return new BiletAPI();
+        });
+
     }
 }
