@@ -4,7 +4,7 @@
             <button data-close type="button" class="popup__close"></button>
             <div class="popup__text">
                 <h2>Вход в личный кабинет</h2>
-                <form wire:submit="login" action="#" class="popup__form">
+                <form wire:recaptcha wire:submit="login" action="#" class="popup__form">
                     <div class="popup__form-input-block icon-mail">
                         <input wire:model="email" autocomplete="off" type="email" placeholder="Введите ваш e-mail" class="popup__form-input">
                     </div>
@@ -12,8 +12,6 @@
                         <input wire:model="password" autocomplete="off" type="password" placeholder="Введите пароль" class="popup__form-input">
                     </div>
                     
-                    <livewire:captcha wire:model="captcha" />
-
                     @if ($errors->any())
                         <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
                         @foreach ($errors->all() as $error)

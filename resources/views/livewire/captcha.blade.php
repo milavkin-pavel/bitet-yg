@@ -1,4 +1,4 @@
 <div class="popup__captcha">
-    {!!captcha_img()!!}
+    <img src="{{captcha_src()}}">
     <input type="text" wire:model="captcha" placeholder="Код с картинки">
 </div>

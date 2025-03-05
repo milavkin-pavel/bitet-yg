@@ -5,6 +5,7 @@ namespace App\Livewire\PopUps;
 use App\Models\BusRentalRequest;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
 
 class BusRental extends Component
 {
@@ -17,11 +18,14 @@ class BusRental extends Component
 
     public $createStatus = false;
 
+    public string $gRecaptchaResponse;
+
     public function render()
     {
         return view('livewire.pop-ups.bus-rental');
     }
 
+    #[ValidatesRecaptcha]
     public function createRental(){
         $validatedData = $this->validate();
         BusRentalRequest::query()->create($validatedData);

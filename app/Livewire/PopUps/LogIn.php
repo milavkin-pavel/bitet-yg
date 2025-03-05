@@ -5,6 +5,7 @@ namespace App\Livewire\PopUps;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
 
 class LogIn extends Component
 {
@@ -14,8 +15,7 @@ class LogIn extends Component
     #[Validate('required|min:6')]
     public $password;
 
-    #[Validate('required')]
-    public $captcha;
+    public string $gRecaptchaResponse;
 
     protected function messages() 
     {
@@ -37,14 +37,10 @@ class LogIn extends Component
         return view('livewire.pop-ups.log-in');
     }
 
+    #[ValidatesRecaptcha]
     public function login()
     {
         $credentials = $this->validate();
-
-        if (!captcha_check($this->captcha)) {
-            $this->addError('captcha.captcha', 'Неверный код с картинки');
-            return;
-        }
 
         if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
             request()->session()->regenerate();

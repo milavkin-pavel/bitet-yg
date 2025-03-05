@@ -3,7 +3,10 @@
     <div class="page__container">
         <section class="tickets">
             <div class="tickets__bg">
-                <picture><source srcset="{{Vite::image('mainBg.webp')}}" type="image/webp"><img src="{{Vite::image('mainBg.png')}}" alt="Купить билеты на автобус"></picture>
+                <picture>
+                    <source srcset="{{Vite::image('mainBg.webp')}}" type="image/webp">
+                    <img src="{{Vite::image('mainBg.png')}}" alt="Купить билеты на автобус">
+                </picture>
             </div>
             <h1>Купить билеты на автобус</h1>
             <form action="#" class="tickets__main-block">

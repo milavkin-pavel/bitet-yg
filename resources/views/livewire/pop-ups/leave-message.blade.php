@@ -4,7 +4,7 @@
             <button data-close type="button" class="popup__close"></button>
             <div class="popup__text">
                 <h2>Оставить сообщение</h2>
-                <form wire:submit="leaveMessage" action="#" class="popup__form">
+                <form wire:recaptcha wire:submit="leaveMessage" action="#" class="popup__form">
                     <div class="popup__form-input-block icon-user">
                         <input wire:model="name" autocomplete="off" type="text" placeholder="Ваше имя" @class(['popup__form-input', '_form-error' => $errors->has('name') ])>
                     </div>
@@ -14,6 +14,12 @@
                     <div class="popup__form-input-block icon-message">
                         <textarea wire:model="message" autocomplete="off" placeholder="Ваше сообщение" @class(['popup__form-input', '_form-error' => $errors->has('message') ])></textarea>
                     </div>
+
+                    @if($errors->has('gRecaptchaResponse'))
+                        <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
+                            Неверная капча
+                        </div>
+                    @endif
 
                     @if($createStatus)
                         <div style="color: green; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid green;">

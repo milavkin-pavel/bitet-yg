@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "dutchcodingcompany/livewire-recaptcha": "^1.0",
         "fakerphp/faker": "^1.24",
         "filament/filament": "^3.2",
         "laravel/framework": "^11.0",

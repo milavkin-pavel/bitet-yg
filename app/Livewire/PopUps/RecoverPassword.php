@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
 
 class RecoverPassword extends Component
 {
@@ -16,10 +17,9 @@ class RecoverPassword extends Component
     #[Validate('required|email|exists:users')]
     public $email;
 
-    #[Validate('required')]
-    public $captcha;
-
     public $recoverStatus = false;
+
+    public string $gRecaptchaResponse;
 
     protected function messages() 
     {
@@ -37,14 +37,10 @@ class RecoverPassword extends Component
         return view('livewire.pop-ups.recover-password');
     }
 
+    #[ValidatesRecaptcha]
     public function recover(){
 
         $validatedData = $this->validate();
-
-        if (!captcha_check($this->captcha)) {
-            $this->addError('captcha.captcha', 'Неверный код с картинки');
-            return;
-        }
 
         $user = User::query()->where('email', 'like', $validatedData['email'])->first();
 

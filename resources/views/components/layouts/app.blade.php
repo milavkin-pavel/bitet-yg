@@ -160,5 +160,6 @@
     <livewire:pop-ups.leave-message lazy="on-load">
     
     @livewireScripts
+    @livewireRecaptcha
 </body>
 </html>

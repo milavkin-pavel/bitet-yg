@@ -5,6 +5,7 @@ namespace App\Livewire\PopUps;
 use App\Models\LeftMessage;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
 
 class LeaveMessage extends Component
 {
@@ -20,11 +21,14 @@ class LeaveMessage extends Component
 
     public $createStatus = false;
 
+    public string $gRecaptchaResponse;
+
     public function render()
     {
         return view('livewire.pop-ups.leave-message');
     }
 
+    #[ValidatesRecaptcha]
     public function leaveMessage(){
         $validatedData = $this->validate();
         LeftMessage::query()->create($validatedData);

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
 
 class SignUp extends Component
 {
@@ -21,8 +22,7 @@ class SignUp extends Component
     #[Validate('required|min:6')]
     public $passwordRepeat;
 
-    #[Validate('required')]
-    public $captcha;
+    public string $gRecaptchaResponse;
 
     protected function messages() 
     {
@@ -45,16 +45,12 @@ class SignUp extends Component
         return view('livewire.pop-ups.sign-up');
     }
 
+    #[ValidatesRecaptcha]
     public function signUp(){
         $validatedData = $this->validate();
 
         if ($validatedData['password'] != $validatedData['passwordRepeat']) {
             $this->addError('password_not_quals', 'Пароли не совпадают');
-            return;
-        }
-
-        if (!captcha_check($this->captcha)) {
-            $this->addError('captcha.captcha', 'Неверный код с картинки');
             return;
         }
 

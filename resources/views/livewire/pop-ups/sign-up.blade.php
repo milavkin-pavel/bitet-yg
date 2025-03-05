@@ -6,7 +6,7 @@
             <div class="popup__text">
                 <h2>Регистрация</h2>
                 
-                <form wire:submit="signUp" action="#" class="popup__form">
+                <form wire:recaptcha wire:submit="signUp" action="#" class="popup__form">
                     <div class="popup__form-input-block icon-mail">
                         <input wire:model="email" autocomplete="off" type="email" data-required="email" placeholder="Введите ваш e-mail" @class(['popup__form-input', '_form-error' => $errors->has('email') ])>
                     </div>
@@ -16,8 +16,6 @@
                     <div class="popup__form-input-block icon-lock">
                         <input wire:model="passwordRepeat" autocomplete="off" type="password" data-required placeholder="Повторите пароль" @class(['popup__form-input', '_form-error' => $errors->has('passwordRepeat') || $errors->has('password_not_quals') ])>
                     </div>
-
-                    <livewire:captcha wire:model="captcha" />
 
                     @if ($errors->any())
                         <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
