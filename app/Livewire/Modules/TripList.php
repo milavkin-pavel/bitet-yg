@@ -2,11 +2,15 @@
 
 namespace App\Livewire\Modules;
 
+use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class TripList extends Component
 {
+    public $trips;
+
     public function render()
     {
         return view('livewire.modules.trip-list');
@@ -15,6 +19,29 @@ class TripList extends Component
     #[On(event: 'show-trip-list')]
     public function showTripList($fromId, $toId, $tripDate)
     {
+
+        Validator::make(
+            [
+                "fromId" => $fromId,
+                "toId" => $toId,
+                "tripDate" => $tripDate,
+            ],
+            [
+                "fromId" => "required|int",
+                "toId" => "required|int",
+                "tripDate" => "required",
+            ],
+            [
+                "fromId" => "Выберите пункт отправления",
+                "toId" => "Выберите пункт назначения",
+                "tripDate" => "Выберите дату отправления",
+            ]
+
+        )->validate();
+
+        $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
+
+        $this->trips = BiletAPIFacade::gettrip($fromId, $toId, $tripDateSecondFormat);
         
     }
 

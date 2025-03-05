@@ -3,6 +3,7 @@
 namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class SearchTrip extends Component
@@ -22,8 +23,15 @@ class SearchTrip extends Component
 
     public function mount()
     {
-        $this->from = BiletAPIFacade::from();
-        $this->to = BiletAPIFacade::to();
+
+        $this->from = Cache::flexible("search_from_locations", [5, 600], function(){
+            return BiletAPIFacade::from();
+        });
+
+        $this->to = Cache::flexible("search_to_locations", [5, 600], function(){
+            return BiletAPIFacade::to();
+        });
+
     }
 
     // public function updatedFromSelected($value){

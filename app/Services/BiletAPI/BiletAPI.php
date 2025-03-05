@@ -35,6 +35,10 @@ class BiletAPI
         ->withBody(json_encode($mergeData))
         ->get($this->baseURL . "/" . $method)
         ->json();
+
+        if(!isset($response['status']) || $response['status'] != 'success'){
+        	throw new \Exception("sendRequest error: " . var_export($response, true), 1);
+        }
         
         if (isset($response['body'])) {
         	return $response['body'];
