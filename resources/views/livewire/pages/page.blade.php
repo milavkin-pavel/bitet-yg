@@ -9,8 +9,13 @@
                 <h1>
                     {{$page->title}}
                 </h1>
+                @if($page->slug == 'bus-rental')
+                    <a href="#" data-popup="#rent" class="rent__btn">Заказать автобус</a>
+                @endif
             </div>
             <div class="article__wrapper">
+
+
                 {!! str($page->content)->sanitizeHtml() !!}
             </div>
         </section>
