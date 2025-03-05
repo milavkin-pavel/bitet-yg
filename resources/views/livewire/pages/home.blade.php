@@ -3,6 +3,7 @@
     <div class="page__container">
 
         <livewire:modules.search-trip />
+        <livewire:modules.trip-list />
 
         <section class="slide-block">
             <h2>Популярные рейсы</h2>

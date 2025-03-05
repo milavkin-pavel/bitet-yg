@@ -1,4 +1,4 @@
-<section class="tickets">
+<section id="sectionSearchTrip" class="tickets">
     <div class="tickets__bg">
         <picture>
             <source srcset="{{Vite::image('mainBg.webp')}}" type="image/webp">

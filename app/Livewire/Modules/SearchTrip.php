@@ -26,13 +26,19 @@ class SearchTrip extends Component
         $this->to = BiletAPIFacade::to();
     }
 
+    // public function updatedFromSelected($value){
+    //     $this->to = BiletAPIFacade::to($value);
+    // }
+
     public function search()
     {
-        dd([
-            $this->fromSelected,
-            $this->toSelected,
-            $this->tripDateSelected
-        ]);
+        // dd([
+        //     $this->fromSelected,
+        //     $this->toSelected,
+        //     $this->tripDateSelected
+        // ]);
+
+        $this->dispatch('show-trip-list', $this->fromSelected, $this->toSelected, $this->tripDateSelected);
     }
 
 }
