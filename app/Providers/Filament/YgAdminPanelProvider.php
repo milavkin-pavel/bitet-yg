@@ -45,7 +45,7 @@ class YgAdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 \Statikbe\FilamentTranslationManager\FilamentChainedTranslationManagerPlugin::make(),
-                \TomatoPHP\FilamentUsers\FilamentUsersPlugin::make(),
+                // \TomatoPHP\FilamentUsers\FilamentUsersPlugin::make(),
                 // \Visualbuilder\EmailTemplates\EmailTemplatesPlugin::make(),
             ])
             ->middleware([
