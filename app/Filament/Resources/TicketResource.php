@@ -117,4 +117,9 @@ class TicketResource extends Resource
         );
     }
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return true;
+    }
+
 }
