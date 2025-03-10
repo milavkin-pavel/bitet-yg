@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\TicketResource\Pages;
+use App\Filament\Resources\TicketResource\RelationManagers;
+use App\Models\Ticket;
+use Filament\Forms;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Livewire;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Support\Enums\MaxWidth;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class TicketResource extends Resource
+{
+    protected static ?string $model = Ticket::class;
+    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    protected static ?string $label = 'Билеты';
+    protected static ?string $modelLabel = 'Билеты';
+    protected static ?string $navigationLabel = 'Билеты';
+    protected static ?string $pluralLabel = 'Билеты';
+    protected static ?string $pluralModelLabel = 'Билеты';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->columns(1)
+            ->schema([
+
+                Livewire::make(\App\Livewire\Admin\Ticket::class),
+
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('idVedomost')
+                    ->searchable()
+                    ->label('№ Билета'),
+                TextColumn::make('user.name')
+                    ->searchable()
+                    ->sortable()
+                    ->label('ФИО'),
+                TextColumn::make('created_at')
+                    ->sortable()
+                    ->label('Дата'),
+
+
+                TextColumn::make('status')
+                    ->label('Статус')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'Черновик' => 'gray',
+                        'Создан' => 'gray',
+                        'Оплачен' => 'success',
+                        'Возвращен' => 'danger',
+                        'Отменен' => 'danger',
+                    })
+
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make()
+                    ->modal()
+                    ->modalWidth(MaxWidth::SevenExtraLarge)
+                    ->label('Смотреть'),
+            ])
+            ->bulkActions([
+                // Tables\Actions\BulkActionGroup::make([
+                //     Tables\Actions\DeleteBulkAction::make(),
+                // ]),
+            ])
+            ->defaultSort('id', 'desc');
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListTickets::route('/'),
+            // 'create' => Pages\CreateTicket::route('/create'),
+            // 'edit' => Pages\EditTicket::route('/{record}/edit'),
+        ];
+    }
+}
