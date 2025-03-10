@@ -1727,6 +1727,7 @@ ol li {
 }
 
 .tickets__btn {
+  position: relative;
   padding: 1.125rem 0;
   max-width: 22.4375rem;
   width: 100%;
@@ -1748,6 +1749,25 @@ ol li {
   line-height: 1.2222222222;
   -webkit-transition: .1s;
   transition: .1s;
+}
+
+.tickets__btn > span{
+  display: none;
+}
+
+.tickets__btn:disabled > span{
+  display: block;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="%23FFA1A1" stroke="%23FFA1A1" stroke-width="15" r="15" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="%23FFA1A1" stroke="%23FFA1A1" stroke-width="15" r="15" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="%23FFA1A1" stroke="%23FFA1A1" stroke-width="15" r="15" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>');
+  background-repeat: no-repeat;
+  background-size: 100px;
+  background-position: center;
+  background-color: #dd2a1b;
+  border-radius: 4.5rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .article {

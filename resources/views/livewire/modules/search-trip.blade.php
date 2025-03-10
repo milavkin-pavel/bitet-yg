@@ -27,6 +27,8 @@
             <input wire:model="tripDateSelected" id="calendarInput" class="tickets__calendar" data-placeholder-nohide placeholder="Когда">
             <i class="icon-arrow"></i>
         </div>
-        <button type="submit" class="tickets__btn icon-search">Найти</button>
+
+        <button @disabled($inSearchState) type="submit" class="tickets__btn icon-search">Найти <span></span> </button>
+
     </form>
 </section>

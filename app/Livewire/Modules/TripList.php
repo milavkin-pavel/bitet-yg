@@ -20,6 +20,7 @@ class TripList extends Component
     #[On(event: 'show-trip-list')]
     public function showTripList($fromId, $toId, $tripDate)
     {
+        $this->dispatch('done-search-trip');
 
         Validator::make(
             [
@@ -53,7 +54,6 @@ class TripList extends Component
         $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
 
         $this->trips = BiletAPIFacade::gettrip($fromId, $toId, $tripDateSecondFormat);
-        
     }
 
 }
