@@ -3,6 +3,7 @@
 namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -38,6 +39,16 @@ class TripList extends Component
             ]
 
         )->validate();
+
+        if (empty(Auth::user())) {
+            $this->addError('not-auth', 'Авторизуйтесь для поиска билетов');
+            return;
+        }
+
+        if (Auth::user()->canBuyTickets == 'Нет') {
+            $this->addError('canBuyTickets', 'Вы не можете покупать билеты');
+            return;
+        }
 
         $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
 
