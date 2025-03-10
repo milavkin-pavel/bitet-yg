@@ -4,6 +4,7 @@ namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Support\Facades\Cache;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class SearchTrip extends Component
@@ -38,14 +39,17 @@ class SearchTrip extends Component
     //     $this->to = BiletAPIFacade::to($value);
     // }
 
+    #[On('start-search-trip')]
+    public function searchByParams($fromId, $toId, $tripDate)
+    {
+        $this->fromSelected = $fromId;
+        $this->toSelected = $toId;
+        $this->tripDateSelected = $tripDate;
+        $this->search();
+    }
+
     public function search()
     {
-        // dd([
-        //     $this->fromSelected,
-        //     $this->toSelected,
-        //     $this->tripDateSelected
-        // ]);
-
         $this->dispatch('show-trip-list', $this->fromSelected, $this->toSelected, $this->tripDateSelected);
     }
 
