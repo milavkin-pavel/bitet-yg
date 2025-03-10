@@ -16,9 +16,9 @@ class BiletAPI
 
 	function __construct()
 	{
-		$this->baseURL = env('BILET_API_BASE_URL');
-		$this->login = env('BILET_API_LOGIN');
-		$this->password = env('BILET_API_PASSWORD');
+		$this->baseURL = config('app.BILET_API_BASE_URL');
+		$this->login = config('app.BILET_API_LOGIN');
+		$this->password = config('app.BILET_API_PASSWORD');
 
 		if (empty($this->baseURL)) {
 			throw new \Exception("Empty baseURL", 1);
