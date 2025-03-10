@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ReferenceResource extends Resource
 {
     protected static ?string $model = Reference::class;
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-question-mark-circle';
 
     protected static ?string $label = 'Справочная';
     protected static ?string $modelLabel = 'Справочная';
