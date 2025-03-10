@@ -1,5 +1,4 @@
-<div>
-    {{-- Knowing others is intelligence; knowing yourself is true wisdom. --}}
+<div style="background: #fff;box-sizing: border-box;padding: 20px;">
 
     <div class="flex w-full">
         <div class="w-1/3" style="width: 33.3%;">
@@ -47,11 +46,9 @@
             </div>
         </div>
     </div>
-
-    <div style="width: 100%; height: 1px; background: #eee;margin: 15px 0;"></div>
-
+    
     @foreach($record->passengers as $passengerIndex => $passenger)
-        <div style="display: flex; position: relative;">
+        <div style="display: flex; position: relative; border-top: 1px solid #eee; margin-top: 15px;padding-top: 10px;">
 
             <div style="width: 33.3%;">
                 

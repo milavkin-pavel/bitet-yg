@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Location;
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -23,11 +24,27 @@ class BiletAPIUpdateLocation implements ShouldQueue
      */
     public function handle(): void
     {
-        // var_dump(BiletAPIFacade::from());
-        // var_dump(BiletAPIFacade::to(12));
+        $locations = BiletAPIFacade::from();
+        foreach($locations as $location){
 
-        // from 12 to 433
-        var_dump(BiletAPIFacade::gettrip(12, 443, "2025-03-06"));
+            Location::query()->firstOrCreate([
+                "title" => $location['name'],
+            ], [
+                "api_location_id" => $location['id']
+            ]);
+
+        }
+
+        $locations = BiletAPIFacade::to();
+        foreach($locations as $location){
+
+            Location::query()->firstOrCreate([
+                "title" => $location['name'],
+            ], [
+                "api_location_id" => $location['id']
+            ]);
+
+        }
 
     }
 }

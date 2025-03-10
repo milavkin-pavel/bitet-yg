@@ -44,7 +44,7 @@ class UserResource extends Resource
                     ->label('ФИО'),
                 TextInput::make('email')
                     ->disabled()
-                    ->label('ФИО'),
+                    ->label('Email'),
 
                 Select::make('canBuyTickets')
                     ->label('Может покупать билеты?')
