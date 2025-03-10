@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Filament\Resources\UserResource\RelationManagers;
+
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Guava\FilamentNestedResources\Concerns\NestedRelationManager;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class TicketsRelationManager extends RelationManager
+{
+    use NestedRelationManager;
+    
+    protected static string $relationship = 'tickets';
+    protected static ?string $label = 'Билеты';
+    protected static ?string $pluralLabel = 'Билеты';
+    protected static ?string $modelLabel = 'Билеты';
+    protected static ?string $pluralModelLabel = 'Билеты';
+    protected static ?string $title = 'Билеты';
+
+    public function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('idVedomost')
+                    ->required()
+                    ->maxLength(255),
+            ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('idVedomost')
+            ->columns([
+                Tables\Columns\TextColumn::make('idVedomost')
+                    ->label('№ Билета'),
+
+                TextColumn::make('created_at')
+                    ->sortable()
+                    ->label('Дата'),
+
+                TextColumn::make('status')
+                    ->label('Статус')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'Черновик' => 'gray',
+                        'Создан' => 'gray',
+                        'Оплачен' => 'success',
+                        'Возвращен' => 'danger',
+                        'Отменен' => 'danger',
+                    })
+            ])
+            ->filters([
+                //
+            ])
+            ->headerActions([
+                // Tables\Actions\CreateAction::make(),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make()
+                    ->modal()
+                    ->label('Смотреть'),
+                // Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                // Tables\Actions\BulkActionGroup::make([
+                //     Tables\Actions\DeleteBulkAction::make(),
+                // ]),
+            ]);
+    }
+}

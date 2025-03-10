@@ -17,12 +17,16 @@ use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Guava\FilamentNestedResources\Ancestor;
+use Guava\FilamentNestedResources\Concerns\NestedResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class TicketResource extends Resource
 {
+    use NestedResource;
+
     protected static ?string $model = Ticket::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
@@ -100,7 +104,17 @@ class TicketResource extends Resource
         return [
             'index' => Pages\ListTickets::route('/'),
             // 'create' => Pages\CreateTicket::route('/create'),
-            // 'edit' => Pages\EditTicket::route('/{record}/edit'),
+            'edit' => Pages\EditTicket::route('/{record}/edit'),
         ];
     }
+
+    public static function getAncestor() : ?Ancestor
+    {
+        // Configure the ancestor (parent) relationship here
+        return Ancestor::make(
+            'tickets', // Relationship name
+            'user', // Inverse relationship name
+        );
+    }
+
 }
