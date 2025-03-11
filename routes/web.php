@@ -9,6 +9,7 @@ use App\Livewire\Pages\Articles\ArticlesList;
 use App\Livewire\Pages\Articles\ArticlesItem;
 use App\Livewire\Pages\Orders;
 use App\Livewire\Pages\Tickets\CreateTicket;
+use App\Livewire\Pages\Tickets\PayTicket;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', Home::class)->name('home');
@@ -28,6 +29,7 @@ Route::get('/article/{id}', ArticlesItem::class)
 	->name('article');
 
 Route::get('/buy-ticket', CreateTicket::class)->name('buy-ticket');
+Route::get('/pay-ticket/{id}', PayTicket::class)->name('pay-ticket');
 
 Route::group(['middleware' => ['auth']], function () { 
 	Route::get('/orders', Orders::class)->name('orders');

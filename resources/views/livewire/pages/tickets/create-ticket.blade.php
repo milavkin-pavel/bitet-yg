@@ -89,6 +89,16 @@
             <button wire:click="pay" style="background: red; color: #fff; padding: 15px 35px;font-weight: bold;text-transform: uppercase;">Оплатить</button>
         </div>
 
+        @if ($errors->any())
+            <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
+            @foreach ($errors->all() as $error)
+                 <div>{{$error}}</div>
+                 @break
+            @endforeach
+            </div>
+        @endif
+
+
     </div>
 
     <style type="text/css">

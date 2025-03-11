@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Pages\Tickets;
 
+use App\Models\Ticket;
+use App\Services\BiletAPI\BiletAPIFacade;
+use BiletAPIException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class CreateTicket extends Component
@@ -131,7 +135,57 @@ class CreateTicket extends Component
     }
 
     public function pay(): void{
-        dd($this->passengers);
+        // dd($this->trip);
+
+        $idDepartPlace = session('idDepartPlace');
+        $listSeats = [];
+        foreach ($this->passengers as $passenger) {
+            $listSeats[] = ['numberSeat' => $passenger['numberSeat']];
+        }
+
+        try {
+
+            $bookingResponse = BiletAPIFacade::bookingtickets(
+                $this->trip['uidVedomost'], 
+                $idDepartPlace, 
+                $this->trip['idArrivePlace'], 
+                $listSeats
+            );
+            
+        } catch (\App\Services\BiletAPI\BiletAPIException $e) {
+            $this->addError('err', $e->getMessage());
+            return;
+        }
+
+        $bookingResponse = current($bookingResponse);
+
+        $ticket = Ticket::query()->create([
+            "user_id" => Auth::user()->id,
+            "idVedomost" => $this->trip['idVedomost'],
+            "uidVedomost" => $this->trip['uidVedomost'],
+            "idArrivePlace" => $this->trip['idArrivePlace'],
+            "idDepartPlace" => $idDepartPlace,
+            "listSeats" => json_encode($listSeats),
+            "idReservation" => $bookingResponse['idReservation'],
+            "uidReservation" => $bookingResponse['uidReservation'],
+            "status" => "Создан",
+            "departDate" => $this->trip['departDate'],
+            "departTime" => $this->trip['departTime'],
+            "arriveDate" => $this->trip['arriveDate'],
+            "arriveTime" => $this->trip['arriveTime'],
+            "nameRoute" => $this->trip['nameRoute'],
+            "markaBus" => $this->trip['markaBus'],
+            "price" => $this->totalTicketPrice,
+            "travelTime" => $this->trip['travelTime'],
+            "idRoute" => $this->trip['idRoute'],
+            "departName" => "",
+            "departAddress" => "",
+            "arrivalName" => "",
+            "arrivalAddress" => "",
+        ]);
+
+        $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
+
     }
 
     public function render(): View

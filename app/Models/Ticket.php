@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ticket extends Model
 {
+    protected $guarded = [];
+    
+    protected $attributes = [
+        "flagAirConditioner" => 0,
+        "flagTV" => 0,
+        "flagSeatsShiftedSide" => 0,
+        "flagSteward" => 0,
+        "flagWC" => 0,
+    ];
+
     /**
      * @return HasMany<TicketPassenger,Ticket>
      */

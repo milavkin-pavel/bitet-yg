@@ -42,7 +42,7 @@ class BiletAPI
         ->json();
 
         if(!isset($response['status']) || $response['status'] != 'success'){
-        	throw new \Exception("sendRequest error: " . var_export($response, true), 1);
+        	throw new BiletAPIException($response['errorText'], 1);
         }
         
         if (isset($response['body'])) {
@@ -85,6 +85,16 @@ class BiletAPI
 			"idDepartPlace" => $idDepartPlace,
 			"idArrivePlace" => $idArrivePlace,
 			"departDate" => $departDate,
+		]);
+	}
+
+	public function bookingtickets($uidVedomost, $idDepartPlace, $idArrivePlace, $listSeats)
+	{
+		return $this->sendRequest('bookingtickets', [
+			"idDepartPlace" => $idDepartPlace,
+			"idArrivePlace" => $idArrivePlace,
+			"uidVedomost" => $uidVedomost,
+			"listSeats" => $listSeats,
 		]);
 	}
 

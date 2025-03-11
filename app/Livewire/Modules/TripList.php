@@ -54,6 +54,9 @@ class TripList extends Component
         $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
 
         $this->trips = BiletAPIFacade::gettrip($fromId, $toId, $tripDateSecondFormat);
+
+        session()->put('idDepartPlace', $fromId);
+
     }
 
 }
