@@ -17,7 +17,7 @@
 
                 <div style="display: flex;">
 
-                    <div style="width: 25%">
+                    <div style="width: 25%;padding: 0 10px;">
                         
                         <input wire:model="passengers.{{$k}}.family" class="tmpin" type="text">
 
@@ -42,7 +42,7 @@
                         </select>
 
                     </div>
-                    <div style="width: 25%">
+                    <div style="width: 25%;padding: 0 10px;">
                         <input wire:model="passengers.{{$k}}.name" class="tmpin" type="text">
 
                         <input wire:model="passengers.{{$k}}.birthday" class="tmpin" type="text">
@@ -52,6 +52,12 @@
                                 <option value="{{$tt_key}}">{{$tt_name}}</option>
                             @endforeach
                         </select>
+
+                        <div style="padding: 20px 0;">
+                            <label>{{$trip['priceBaggage']}} руб. за багаж</label>
+                            <input wire:model.live="passengers.{{$k}}.numberBaggage" class="tmpin" type="text">
+
+                        </div>
 
                     </div>
                     <div style="width: 25%">

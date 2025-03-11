@@ -26,7 +26,7 @@ class CreateTicket extends Component
             'passengers.*.family' => 'required|min:3',
         ];
     }
-    
+
     /**
      * @return array<string,string>
      */
@@ -120,6 +120,11 @@ class CreateTicket extends Component
             $passenger['priceServiceCharge'] = 0;
         }
 
+        if (is_numeric($passenger['numberBaggage'])) {
+            $totalPrice += $passenger['numberBaggage'] * $this->trip['priceBaggage'];
+            $passenger['price'] += $passenger['numberBaggage'] * $this->trip['priceBaggage'];
+        }
+
         $totalPrice += $passenger['priceServiceCharge'];
 
         return $totalPrice;
@@ -160,17 +165,29 @@ class CreateTicket extends Component
         // dd($this->trip);
 
         $idDepartPlace = session('idDepartPlace');
+        $idArrivePlace = $this->trip['idArrivePlace'];
+
         $listSeats = [];
         foreach ($this->passengers as $passenger) {
             $listSeats[] = ['numberSeat' => $passenger['numberSeat']];
         }
+
+        $fromLocations = BiletAPIFacade::from();
+        $fromLocation = Arr::first($fromLocations, function ($value) use($idDepartPlace){
+            return $value['id'] == $idDepartPlace;
+        });
+
+        $toLocations = BiletAPIFacade::to();
+        $toLocation = Arr::first($toLocations, function ($value) use($idArrivePlace){
+            return $value['id'] == $idArrivePlace;
+        });
 
         try {
 
             $bookingResponse = BiletAPIFacade::bookingtickets(
                 $this->trip['uidVedomost'], 
                 $idDepartPlace, 
-                $this->trip['idArrivePlace'], 
+                $idArrivePlace, 
                 $listSeats
             );
             
@@ -185,7 +202,7 @@ class CreateTicket extends Component
             "user_id" => Auth::user()->id,
             "idVedomost" => $this->trip['idVedomost'],
             "uidVedomost" => $this->trip['uidVedomost'],
-            "idArrivePlace" => $this->trip['idArrivePlace'],
+            "idArrivePlace" => $idArrivePlace,
             "idDepartPlace" => $idDepartPlace,
             "listSeats" => json_encode($listSeats),
             "idReservation" => $bookingResponse['idReservation'],
@@ -200,10 +217,10 @@ class CreateTicket extends Component
             "price" => $this->totalTicketPrice,
             "travelTime" => $this->trip['travelTime'],
             "idRoute" => $this->trip['idRoute'],
-            "departName" => "",
-            "departAddress" => "",
-            "arrivalName" => "",
-            "arrivalAddress" => "",
+            "departName" => $fromLocation['name'],
+            "departAddress" => $fromLocation['address'],
+            "arrivalName" => $toLocation['name'],
+            "arrivalAddress" => $toLocation['address'],
         ]);
 
         foreach ($this->passengers as $passenger) {
