@@ -11,7 +11,7 @@
 
         @foreach($passengers as $k => $passenger)
             <div style="padding: 20px 10px; padding-top: 0; border: 2px solid green;margin: 20px 0;">
-                <div style="width: 100%; background: green; color: #fff; font-weight: bold;">
+                <div style="width: 100%; background: green; color: #fff; font-weight: bold;padding: 5px;">
                     {{$k + 1}} Проездной документ
                 </div>
 

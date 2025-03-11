@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Tickets;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Livewire\Component;
 
 class CreateTicket extends Component
@@ -16,7 +17,17 @@ class CreateTicket extends Component
         $mapBus = $this->trip['mapBus'];
         shuffle($mapBus);
 
-        return current($mapBus)['numberSeat'];
+        $occupiedSeats = Arr::pluck($this->passengers, 'numberSeat');
+
+        $freeSeat = Arr::first($mapBus, function($seat, $key) use ($occupiedSeats){
+            return !in_array($seat['numberSeat'], $occupiedSeats);
+        });
+
+        if (empty($freeSeat)) {
+            return false;
+        }
+        
+        return (int) $freeSeat['numberSeat'];
     }
 
 
@@ -28,6 +39,10 @@ class CreateTicket extends Component
         // getting freedom numberSeat
 
         $numberSeat = $this->getFreeSeat();
+
+        if (empty($numberSeat)) {
+            return false;
+        }
 
         return [
             "family" =>"Иванов",
@@ -56,6 +71,7 @@ class CreateTicket extends Component
             $this->totalTicketPrice += $this->getPriceForPassenger($this->passengers[$k]);
         }
     }
+
     /**
      * @param mixed $passenger
      */
@@ -84,17 +100,27 @@ class CreateTicket extends Component
         return $totalPrice;
     }
 
-    public function updatedPassengers(){
+    public function updatedPassengers(): void{
         $this->calculateTotalPrice();
     }
 
-    public function addPassenger()
+    public function addPassenger(): void
     {
-        $this->passengers[] = $this->getNewPassangerData();
+        if (count($this->passengers) >= 3) {
+            return;
+        }
+
+        $passenger = $this->getNewPassangerData();
+
+        if(!$passenger){
+            return;
+        }
+
+        $this->passengers[] = $passenger;
         $this->calculateTotalPrice();
     }
 
-    public function removePassenger()
+    public function removePassenger(): void
     {
         if (count($this->passengers) <= 1) {
             return;
