@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Tickets;
 
 use App\Models\Ticket;
+use App\Models\TicketPassenger;
 use App\Services\BiletAPI\BiletAPIFacade;
 use BiletAPIException;
 use Illuminate\Contracts\View\View;
@@ -16,7 +17,27 @@ class CreateTicket extends Component
     public $totalTicketPrice;
     public $passengers = [];
 
-    public function getFreeSeat()
+    /**
+     * @return array<string,string>
+     */
+    protected function rules(): array
+    {
+        return [
+            'passengers.*.family' => 'required|min:3',
+        ];
+    }
+    
+    /**
+     * @return array<string,string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'passengers.*.family' => 'Неверная фамилия',
+        ];
+    }
+
+    public function getFreeSeat(): bool|int
     {
         $mapBus = $this->trip['mapBus'];
         shuffle($mapBus);
@@ -49,7 +70,7 @@ class CreateTicket extends Component
         }
 
         return [
-            "family" =>"Иванов",
+            "family" =>"",
             "name" =>"Игорь",
             "otchestvo" =>"Иванович",
             "gender" =>"М",
@@ -135,6 +156,7 @@ class CreateTicket extends Component
     }
 
     public function pay(): void{
+        $this->validate();
         // dd($this->trip);
 
         $idDepartPlace = session('idDepartPlace');
@@ -184,8 +206,33 @@ class CreateTicket extends Component
             "arrivalAddress" => "",
         ]);
 
-        $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
+        foreach ($this->passengers as $passenger) {
+            
+            TicketPassenger::query()->create([
+                "ticket_id" => $ticket->id,
+                "family" => $passenger['family'],
+                "name" => $passenger['name'],
+                "otchestvo" => $passenger['otchestvo'],
+                "gender" => $passenger['gender'],
+                "type" => $passenger['type'],
+                "birthday" => $passenger['birthday'],
+                "idCitizen" => $passenger['idCitizen'],
+                "typeDocument" => $passenger['typeDocument'],
+                "numberDocument" => $passenger['numberDocument'],
+                "numberSeat" =>  $passenger['numberSeat'],
+                "price" => $passenger['price'],
+                "priceBaggage" => $passenger['priceBaggage'],
+                "priceServiceCharge" => $passenger['priceServiceCharge'],
+                "telefon" => Auth::user()->email,
+                "status" => "Создан",
+                "uidTicket" => "Пусто",
+                "numberTicket" => "Пусто",
+                "listBaggage" => [],
+            ]);
 
+        }
+
+        $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
     }
 
     public function render(): View
