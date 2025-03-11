@@ -27,13 +27,16 @@ class YooNotification extends Controller
                 abort(400);
             }
 
+            Log::debug( '!!!!!!!!!! isNotificationIPTrusted !!!!!!!!!!!!!!!' );
+
             if ($notificationObject->getEvent() === NotificationEventType::PAYMENT_SUCCEEDED) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
-                // Специфичная логика
-                // ...
+                
+                Log::debug( '!!!!!!!!!! PAYMENT_SUCCEEDED !!!!!!!!!!!!!!!' );
+                
             } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
