@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use YooKassa\Model\Notification\NotificationEventType;
@@ -63,8 +64,19 @@ class YooNotification extends Controller
 
                 $paymentStatus = $paymentInfo->getStatus();
                 $ticketId = $paymentInfo->getMetadata()->orderNumber;
-                
-                Log::debug( "$paymentStatus :: $ticketId" );
+
+                if($paymentStatus == 'succeeded'){
+
+                    $ticket = Ticket::query()->findOrFail($ticketId);
+                    $ticket->status = 'Оплачен';
+                    $ticket->save();
+
+                    foreach ($ticket->passengers as $passenger) {
+                        $passenger->status = 'Оплачен';
+                        $passenger->save();
+                    }
+
+                }
                 
             } else {
                 abort(400);
