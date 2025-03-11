@@ -145,4 +145,9 @@ return [
         1 => "Паспорт гражданина Российской Федерации",
     ],
 
+    'yookassa' => [
+        'shopId' => 1050017,
+        'secretKey' => 'test_wrUkXVdqpLYhiwlE28dOzGuq2Eg8jE0-wrOOWWWiKbs',
+    ],
+
 ];

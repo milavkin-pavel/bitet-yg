@@ -6,6 +6,7 @@ use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use App\Services\BiletAPI\BiletAPIFacade;
 use BiletAPIException;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -160,6 +161,11 @@ class CreateTicket extends Component
         $this->calculateTotalPrice();
     }
 
+    private function getUser(): ?Authenticatable
+    {
+        return Auth::user();
+    }
+
     public function pay(): void{
         $this->validate();
         // dd($this->trip);
@@ -199,7 +205,7 @@ class CreateTicket extends Component
         $bookingResponse = current($bookingResponse);
 
         $ticket = Ticket::query()->create([
-            "user_id" => Auth::user()->id,
+            "user_id" => $this->getUser()->id,
             "idVedomost" => $this->trip['idVedomost'],
             "uidVedomost" => $this->trip['uidVedomost'],
             "idArrivePlace" => $idArrivePlace,
@@ -240,13 +246,78 @@ class CreateTicket extends Component
                 "price" => $passenger['price'],
                 "priceBaggage" => $passenger['priceBaggage'],
                 "priceServiceCharge" => $passenger['priceServiceCharge'],
-                "telefon" => Auth::user()->email,
+                "telefon" => $this->getUser()->email,
                 "status" => "Создан",
                 "uidTicket" => "Пусто",
                 "numberTicket" => "Пусто",
                 "listBaggage" => [],
             ]);
 
+        }
+
+        $yooClient = new \YooKassa\Client();
+        $yooClient->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+
+        try {
+            $idempotenceKey = uniqid('', true);
+            $response = $yooClient->createPayment(
+                array(
+                    'amount' => array(
+                        'value' => $this->totalTicketPrice,
+                        'currency' => 'RUB',
+                    ),
+                    'confirmation' => array(
+                        'type' => 'redirect',
+                        'locale' => 'ru_RU',
+                        'return_url' => 'https://билетюг.рф/orders',
+                    ),
+                    'capture' => true,
+                    'description' => 'Заказ №' . $ticket->id,
+                    'metadata' => array(
+                        'orderNumber' => $ticket->id
+                    ),
+                    'receipt' => array(
+                        'customer' => array(
+                            'full_name' => $this->getUser()->name,
+                            'email' => $this->getUser()->email,
+                            // 'phone' => '79211234567',
+                            // 'inn' => '6321341814'
+                        ),
+                        'items' => array(
+                            array(
+                                'description' => 'Билет на автобус №' . $ticket->id,
+                                'quantity' => '1.00',
+                                'amount' => array(
+                                    'value' => $this->totalTicketPrice,
+                                    'currency' => 'RUB'
+                                ),
+                                'vat_code' => '2',
+                                'payment_mode' => 'full_payment',
+                                'payment_subject' => 'commodity',
+                                // 'country_of_origin_code' => 'CN',
+                                // 'product_code' => '44 4D 01 00 21 FA 41 00 23 05 41 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 AB 00',
+                                // 'customs_declaration_number' => '10714040/140917/0090376',
+                                // 'excise' => '20.00',
+                                // 'supplier' => array(
+                                //     'name' => 'string',
+                                //     'phone' => 'string',
+                                //     'inn' => 'string'
+                                // )
+                            ),
+                        )
+                    )
+                ),
+                $idempotenceKey
+            );
+            
+            $confirmationUrl = $response->getConfirmation()->getConfirmationUrl();
+
+            $ticket->yoo_url = $confirmationUrl;
+            $ticket->save();
+
+        } catch (\Exception $e) {
+            $this->addError('yoo', 'Ошибка создания платежа для оплаты');
+            return;
         }
 
         $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);

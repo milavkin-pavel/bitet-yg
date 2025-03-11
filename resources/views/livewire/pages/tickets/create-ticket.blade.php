@@ -87,6 +87,12 @@
             <button wire:click="addPassenger"  style="padding: 10px 15px; border: 1px solid black;">Добавить поссажира</button>
         </div>
 
+        <div style="margin: 20px 0;display: flex;">
+            <input wire:model="email" class="tmpin" type="text" placeholder="email">
+            <input wire:model="password" class="tmpin" type="password" placeholder="password">
+            <input wire:model="phone" class="tmpin" type="text" placeholder="phone">
+        </div>
+
         <div style="padding: 20px 0;margin-top: 20px;text-align: center; text-transform: uppercase;font-size: 32px;">
             Всего к оплате: @money($totalTicketPrice) рублей
         </div>
@@ -103,7 +109,6 @@
             @endforeach
             </div>
         @endif
-
 
     </div>
 
