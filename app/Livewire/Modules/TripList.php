@@ -41,12 +41,12 @@ class TripList extends Component
 
         )->validate();
 
-        if (empty(Auth::user())) {
-            $this->addError('not-auth', 'Авторизуйтесь для поиска билетов');
-            return;
-        }
+        // if (empty(Auth::user())) {
+        //     $this->addError('not-auth', 'Авторизуйтесь для поиска билетов');
+        //     return;
+        // }
 
-        if (Auth::user()->canBuyTickets == 'Нет') {
+        if (Auth::check() && Auth::user()->canBuyTickets == 'Нет') {
             $this->addError('canBuyTickets', 'Вы не можете покупать билеты');
             return;
         }

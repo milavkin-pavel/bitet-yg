@@ -4,12 +4,13 @@ namespace App\Livewire\Pages\Tickets;
 
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
+use App\Models\User;
 use App\Services\BiletAPI\BiletAPIFacade;
-use BiletAPIException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
 class CreateTicket extends Component
@@ -18,12 +19,29 @@ class CreateTicket extends Component
     public $totalTicketPrice;
     public $passengers = [];
 
+    public $email;
+    public $password;
+    public $phone = "+7 ";
+
     /**
      * @return array<string,string>
      */
     protected function rules(): array
     {
+
+        if(Auth::check()){
+
+            return [
+                'phone' => 'required|size:18',
+                'passengers.*.family' => 'required|min:3',
+            ];
+
+        }
+
         return [
+            'email' => 'required|email',
+            'password' => 'required|min:3',
+            'phone' => 'required|size:18',
             'passengers.*.family' => 'required|min:3',
         ];
     }
@@ -34,18 +52,21 @@ class CreateTicket extends Component
     protected function messages(): array
     {
         return [
+            'email' => 'Неверная почта',
+            'password' => 'Неверный пароль',
+            'phone' => 'Неверный телефон',
             'passengers.*.family' => 'Неверная фамилия',
         ];
     }
 
     public function getFreeSeat(): bool|int
     {
-        $mapBus = $this->trip['mapBus'];
-        shuffle($mapBus);
+        $mapSeats = $this->trip['mapSeats'];
+        shuffle($mapSeats);
 
         $occupiedSeats = Arr::pluck($this->passengers, 'numberSeat');
 
-        $freeSeat = Arr::first($mapBus, function($seat, $key) use ($occupiedSeats){
+        $freeSeat = Arr::first($mapSeats, function($seat, $key) use ($occupiedSeats){
             return !in_array($seat['numberSeat'], $occupiedSeats);
         });
 
@@ -123,7 +144,8 @@ class CreateTicket extends Component
 
         if (is_numeric($passenger['numberBaggage'])) {
             $totalPrice += $passenger['numberBaggage'] * $this->trip['priceBaggage'];
-            $passenger['price'] += $passenger['numberBaggage'] * $this->trip['priceBaggage'];
+            // $passenger['price'] += $passenger['numberBaggage'] * $this->trip['priceBaggage'];
+            $passenger['priceBaggage'] = $this->trip['priceBaggage'];
         }
 
         $totalPrice += $passenger['priceServiceCharge'];
@@ -166,8 +188,57 @@ class CreateTicket extends Component
         return Auth::user();
     }
 
+    private function authUser(): bool
+    {
+
+        $passanger = current($this->passengers);
+
+        if(Auth::check()){
+            $user = User::query()->findOrFail(Auth::id());
+            $user->phone = $this->phone;
+            $user->save();
+        }else{
+
+            $user = User::query()->where('email', '=', $this->email)->first();
+
+            if ($user === null) {
+                User::query()->create([
+                    'name' => "{$passanger['family']} {$passanger['name']} {$passanger['otchestvo']}",
+                    'email' => $this->email,
+                    'password' => Hash::make($this->password),
+                    "phone" => $this->phone,
+                ]);
+            }else{
+
+                $b = Auth::attempt([
+                    'email' => $this->email,
+                    'password' => $this->password,
+                ]);
+
+                $user->phone = $this->phone;
+                $user->save();
+
+                if(!$b){
+                    return false;
+                }
+
+                request()->session()->regenerate();
+            }
+
+        }
+
+        return true;
+    }
+
+
     public function pay(): void{
         $this->validate();
+        
+        if( !$this->authUser() ){
+            $this->addError('auth-error', 'Ошибка авторизации');
+            return;
+        }
+
         // dd($this->trip);
 
         $idDepartPlace = session('idDepartPlace');
@@ -243,10 +314,11 @@ class CreateTicket extends Component
                 "typeDocument" => $passenger['typeDocument'],
                 "numberDocument" => $passenger['numberDocument'],
                 "numberSeat" =>  $passenger['numberSeat'],
+                "numberBaggage" =>  $passenger['numberBaggage'],
                 "price" => $passenger['price'],
                 "priceBaggage" => $passenger['priceBaggage'],
                 "priceServiceCharge" => $passenger['priceServiceCharge'],
-                "telefon" => $this->getUser()->email,
+                "telefon" => $this->getPhoneOnlyNumbers(),
                 "status" => "Создан",
                 "uidTicket" => "Пусто",
                 "numberTicket" => "Пусто",
@@ -323,6 +395,13 @@ class CreateTicket extends Component
         $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
     }
 
+    private function getPhoneOnlyNumbers()
+    {
+        preg_match_all('!\d+!', $this->phone, $matches);
+        $phone = implode('', $matches[0]);
+        return "8" . substr($phone, 1);
+    }
+
     public function render(): View
     {
         return view('livewire.pages.tickets.create-ticket');
@@ -333,6 +412,10 @@ class CreateTicket extends Component
         $this->trip = session('new-trip');
         $this->passengers[] = $this->getNewPassangerData();
         $this->calculateTotalPrice();
+
+        if (Auth::check()) {
+            $this->phone = Auth::user()->phone;
+        }
 
         // dd($this->trip);
 

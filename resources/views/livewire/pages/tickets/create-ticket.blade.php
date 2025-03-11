@@ -36,7 +36,7 @@
                         <input wire:model="passengers.{{$k}}.numberDocument" class="tmpin" type="text">
 
                         <select wire:model="passengers.{{$k}}.numberSeat" data-no-js class="tmpin">
-                            @foreach( $trip['mapBus'] as $seat )
+                            @foreach( $trip['mapSeats'] as $seat )
                                 <option value="{{$seat['numberSeat']}}">{{$seat['numberSeat']}}</option>
                             @endforeach
                         </select>
@@ -83,14 +83,23 @@
         @endforeach
 
         <div>
+
+            @if(count($this->passengers) > 1)
             <button wire:click="removePassenger" style="padding: 10px 15px; border: 1px solid black;">Удалить поссажира</button>
+            @endif
+
             <button wire:click="addPassenger"  style="padding: 10px 15px; border: 1px solid black;">Добавить поссажира</button>
         </div>
 
         <div style="margin: 20px 0;display: flex;">
-            <input wire:model="email" class="tmpin" type="text" placeholder="email">
-            <input wire:model="password" class="tmpin" type="password" placeholder="password">
-            <input wire:model="phone" class="tmpin" type="text" placeholder="phone">
+
+            @guest
+                <input wire:model="email" class="tmpin" type="text" placeholder="email">
+                <input wire:model="password" class="tmpin" type="password" placeholder="password">
+            @endguest
+
+            <input wire:model="phone" x-mask="+7 (999) 999-99-99" class="tmpin" type="text" placeholder="phone">
+
         </div>
 
         <div style="padding: 20px 0;margin-top: 20px;text-align: center; text-transform: uppercase;font-size: 32px;">

@@ -44,10 +44,7 @@
                                 </p>
                                 <div class="ticket__double-block">
                                     <p>
-                                        Билетов: <span>1</span>
-                                    </p>
-                                    <p>
-                                        Багажа: <span>1</span>
+                                        Билетов: <span>{{count($passengers)}}</span>
                                     </p>
                                 </div>
                             </div>
@@ -55,9 +52,11 @@
                                 <p>
                                     Статус заказа: <span class="ticket__green">{{$ticket->status}}</span>
                                 </p>
+                                @if($ticket->status == 'Оплачен')
                                 <p>
                                     Оплачено: <span class="ticket__red">@money($ticket->price) &nbsp;Р</span>
                                 </p>
+                                @endif
                             </div>
                         </div>
                         <div class="ticket__middle">

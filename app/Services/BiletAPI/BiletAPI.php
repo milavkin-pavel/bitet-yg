@@ -98,5 +98,14 @@ class BiletAPI
 		]);
 	}
 
+	public function payment($uidReservation, $paySystem, $listPassengers, $try = 0)
+	{
+		return $this->sendRequest('payment', [
+			"uidReservation" => $uidReservation,
+			"paySystem" => $paySystem,
+			"listPassengers" => $listPassengers,
+			"try" => $try,
+		]);
+	}
 
 }

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ticket;
+use App\Models\TicketPassenger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use YooKassa\Model\Notification\NotificationEventType;
+use App\Services\BiletAPI\BiletAPIFacade;
 
 class YooNotification extends Controller
 {
@@ -14,75 +16,112 @@ class YooNotification extends Controller
     {
         // Log::debug( var_export(request()->post(), true) );
 
-        try {
-            $source = file_get_contents('php://input');
-            $data = json_decode($source, true);
+        $source = file_get_contents('php://input');
+        $data = json_decode($source, true);
 
-            $factory = new \YooKassa\Model\Notification\NotificationFactory();
-            $notificationObject = $factory->factory($data);
-            $responseObject = $notificationObject->getObject();
+        $factory = new \YooKassa\Model\Notification\NotificationFactory();
+        $notificationObject = $factory->factory($data);
+        $responseObject = $notificationObject->getObject();
+        
+        $client = new \YooKassa\Client();
+
+        if (!$client->isNotificationIPTrusted($_SERVER['REMOTE_ADDR'])) {
+            abort(400);
+        }
+
+        if ($notificationObject->getEvent() === NotificationEventType::PAYMENT_SUCCEEDED) {
+            $someData = array(
+                'paymentId' => $responseObject->getId(),
+                'paymentStatus' => $responseObject->getStatus(),
+            );
             
-            $client = new \YooKassa\Client();
-
-            if (!$client->isNotificationIPTrusted($_SERVER['REMOTE_ADDR'])) {
-                abort(400);
-            }
-
-            if ($notificationObject->getEvent() === NotificationEventType::PAYMENT_SUCCEEDED) {
-                $someData = array(
-                    'paymentId' => $responseObject->getId(),
-                    'paymentStatus' => $responseObject->getStatus(),
-                );
-                
-            } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
-                $someData = array(
-                    'paymentId' => $responseObject->getId(),
-                    'paymentStatus' => $responseObject->getStatus(),
-                );
-                
-            } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_CANCELED) {
-                $someData = array(
-                    'paymentId' => $responseObject->getId(),
-                    'paymentStatus' => $responseObject->getStatus(),
-                );
-                
-            } elseif ($notificationObject->getEvent() === NotificationEventType::REFUND_SUCCEEDED) {
-                $someData = array(
-                    'refundId' => $responseObject->getId(),
-                    'refundStatus' => $responseObject->getStatus(),
-                    'paymentId' => $responseObject->getPaymentId(),
-                );
-                
-            } else {
-                abort(400);
-            }
-
-            $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+        } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
+            $someData = array(
+                'paymentId' => $responseObject->getId(),
+                'paymentStatus' => $responseObject->getStatus(),
+            );
             
-            // Получим актуальную информацию о платеже
-            if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
+        } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_CANCELED) {
+            $someData = array(
+                'paymentId' => $responseObject->getId(),
+                'paymentStatus' => $responseObject->getStatus(),
+            );
+            
+        } elseif ($notificationObject->getEvent() === NotificationEventType::REFUND_SUCCEEDED) {
+            $someData = array(
+                'refundId' => $responseObject->getId(),
+                'refundStatus' => $responseObject->getStatus(),
+                'paymentId' => $responseObject->getPaymentId(),
+            );
+            
+        } else {
+            abort(400);
+        }
 
-                $paymentStatus = $paymentInfo->getStatus();
-                $ticketId = $paymentInfo->getMetadata()->orderNumber;
+        $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+        
+        // Получим актуальную информацию о платеже
+        if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
 
-                if($paymentStatus == 'succeeded'){
+            $paymentStatus = $paymentInfo->getStatus();
+            $ticketId = $paymentInfo->getMetadata()->orderNumber;
 
-                    $ticket = Ticket::query()->findOrFail($ticketId);
-                    $ticket->status = 'Оплачен';
-                    $ticket->save();
+            if($paymentStatus == 'succeeded'){
 
-                    foreach ($ticket->passengers as $passenger) {
-                        $passenger->status = 'Оплачен';
-                        $passenger->save();
+                $ticket = Ticket::query()->findOrFail($ticketId);
+
+                $listPassengers = [];
+                $listPassengersIds = [];
+                foreach ($ticket->passengers as $passenger) {
+                    $listPassengersIds[] = $passenger->id;
+                    $listPassengers[] = [
+                        "family" => $passenger->family,
+                        "name" => $passenger->name,
+                        "otchestvo" => $passenger->otchestvo,
+                        "gender" => $passenger->gender,
+                        "type" => $passenger->type,
+                        "birthday" => $passenger->birthday,
+                        "idCitizen" => $passenger->idCitizen,
+                        "numberBaggage" => $passenger->numberBaggage,
+                        "typeDocument" => $passenger->typeDocument,
+                        "numberDocument" => $passenger->numberDocument,
+                        "numberSeat" => $passenger->numberSeat,
+                        "price" => $passenger->price,
+                        "priceBaggage" => $passenger->priceBaggage,
+                        "priceServiceCharge" => $passenger->priceServiceCharge,
+                        "telefon" => $passenger->telefon,
+                    ];
+                }
+
+                $apiResponse = BiletAPIFacade::payment(
+                    $ticket->uidReservation,
+                    "ukassa",
+                    $listPassengers
+                );
+
+                foreach ($apiResponse as $key => $apiResponseItem) {
+                    $passengerId = $listPassengersIds[$key];
+
+                    $ticketPassenger = TicketPassenger::query()->findOrFail($passengerId);
+
+                    $ticketPassenger->numberTicket = $apiResponseItem['numberTicket'];
+                    $ticketPassenger->uidTicket = $apiResponseItem['uidTicket'];
+
+                    if(!empty($apiResponseItem['listBaggage'])){
+                        $ticketPassenger->listBaggage = $apiResponseItem['listBaggage'];
                     }
 
-                }
-                
-            } else {
-                abort(400);
-            }
+                    $ticketPassenger->status = 'Оплачен';
+                    $ticketPassenger->save();
 
-        } catch (\Exception $e) {
+                }
+
+                $ticket->status = 'Оплачен';
+                $ticket->save();
+
+            }
+            
+        } else {
             abort(400);
         }
 
