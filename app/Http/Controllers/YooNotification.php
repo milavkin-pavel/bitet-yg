@@ -68,6 +68,8 @@ class YooNotification extends Controller
 
             $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
 
+            Log::debug( '!!!!!!!!!! getting paymentInfo !!!!!!!!!!!!!!!' );
+
             // Получим актуальную информацию о платеже
             if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
 
@@ -84,6 +86,8 @@ class YooNotification extends Controller
         } catch (\Exception $e) {
             abort(400);
         }
+
+        Log::debug( '!!!!!!!!!! ENDDDDDDDDDDDD YOO !!!!!!!!!!!!!!!' );
 
         return response()->json(["status" => "ok"]);
     }
