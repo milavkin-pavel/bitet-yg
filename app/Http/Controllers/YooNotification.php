@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use YooKassa\Model\Notification\NotificationEventType;
 
 class YooNotification extends Controller
 {
@@ -26,28 +27,28 @@ class YooNotification extends Controller
                 abort(400);
             }
 
-            if ($notificationObject->getEvent() === \YooKassa\Model\NotificationEventType::PAYMENT_SUCCEEDED) {
+            if ($notificationObject->getEvent() === NotificationEventType::PAYMENT_SUCCEEDED) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
                 // Специфичная логика
                 // ...
-            } elseif ($notificationObject->getEvent() === \YooKassa\Model\NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
+            } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
                 // Специфичная логика
                 // ...
-            } elseif ($notificationObject->getEvent() === \YooKassa\Model\NotificationEventType::PAYMENT_CANCELED) {
+            } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_CANCELED) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
                 // Специфичная логика
                 // ...
-            } elseif ($notificationObject->getEvent() === \YooKassa\Model\NotificationEventType::REFUND_SUCCEEDED) {
+            } elseif ($notificationObject->getEvent() === NotificationEventType::REFUND_SUCCEEDED) {
                 $someData = array(
                     'refundId' => $responseObject->getId(),
                     'refundStatus' => $responseObject->getStatus(),
