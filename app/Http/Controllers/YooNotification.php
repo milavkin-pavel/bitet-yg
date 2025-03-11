@@ -11,7 +11,7 @@ class YooNotification extends Controller
     
     public function __invoke()
     {
-        Log::debug( var_export(request()->post(), true) );
+        // Log::debug( var_export(request()->post(), true) );
 
         try {
             $source = file_get_contents('php://input');
@@ -27,58 +27,45 @@ class YooNotification extends Controller
                 abort(400);
             }
 
-            Log::debug( '!!!!!!!!!! isNotificationIPTrusted !!!!!!!!!!!!!!!' );
-
             if ($notificationObject->getEvent() === NotificationEventType::PAYMENT_SUCCEEDED) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
                 
-                Log::debug( '!!!!!!!!!! PAYMENT_SUCCEEDED !!!!!!!!!!!!!!!' );
-                
             } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_WAITING_FOR_CAPTURE) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
-                // Специфичная логика
-                // ...
+                
             } elseif ($notificationObject->getEvent() === NotificationEventType::PAYMENT_CANCELED) {
                 $someData = array(
                     'paymentId' => $responseObject->getId(),
                     'paymentStatus' => $responseObject->getStatus(),
                 );
-                // Специфичная логика
-                // ...
+                
             } elseif ($notificationObject->getEvent() === NotificationEventType::REFUND_SUCCEEDED) {
                 $someData = array(
                     'refundId' => $responseObject->getId(),
                     'refundStatus' => $responseObject->getStatus(),
                     'paymentId' => $responseObject->getPaymentId(),
                 );
-                // ...
-                // Специфичная логика
+                
             } else {
                 abort(400);
             }
 
-            // Специфичная логика
-            // ...
-
             $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
-
-            Log::debug( '!!!!!!!!!! getting paymentInfo !!!!!!!!!!!!!!!' );
-
+            
             // Получим актуальную информацию о платеже
             if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
 
-                Log::debug( var_export($paymentInfo->getMetadata()->orderNumber, true) );
-
                 $paymentStatus = $paymentInfo->getStatus();
+                $ticketId = $paymentInfo->getMetadata()->orderNumber;
                 
-                // Специфичная логика
-                // ...
+                Log::debug( "$paymentStatus :: $ticketId" );
+                
             } else {
                 abort(400);
             }
@@ -86,8 +73,6 @@ class YooNotification extends Controller
         } catch (\Exception $e) {
             abort(400);
         }
-
-        Log::debug( '!!!!!!!!!! ENDDDDDDDDDDDD YOO !!!!!!!!!!!!!!!' );
 
         return response()->json(["status" => "ok"]);
     }
