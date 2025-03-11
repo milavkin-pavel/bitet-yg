@@ -73,7 +73,7 @@ class YooNotification extends Controller
             // Получим актуальную информацию о платеже
             if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
 
-                Log::debug( var_export($paymentInfo->getMetadata(), true) );
+                Log::debug( var_export($paymentInfo->getMetadata()->orderNumber, true) );
 
                 $paymentStatus = $paymentInfo->getStatus();
                 
