@@ -44,6 +44,13 @@
             <div>
                 <strong>Оплачено:</strong> @money($record->price) руб.
             </div>
+
+            @if(!empty($record->yoo_payment_id))
+                <div>
+                    <strong>YooKassa ID:</strong> {{$record->yoo_payment_id}}
+                </div>
+            @endif
+
         </div>
     </div>
     

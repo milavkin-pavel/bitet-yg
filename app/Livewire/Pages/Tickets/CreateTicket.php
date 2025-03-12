@@ -208,23 +208,22 @@ class CreateTicket extends Component
                     'password' => Hash::make($this->password),
                     "phone" => $this->phone,
                 ]);
+
             }else{
-
-                $b = Auth::attempt([
-                    'email' => $this->email,
-                    'password' => $this->password,
-                ]);
-
                 $user->phone = $this->phone;
                 $user->save();
-
-                if(!$b){
-                    return false;
-                }
-
-                request()->session()->regenerate();
             }
 
+            $b = Auth::attempt([
+                'email' => $this->email,
+                'password' => $this->password,
+            ]);
+
+            if(!$b){
+                return false;
+            }
+
+            request()->session()->regenerate();
         }
 
         return true;
