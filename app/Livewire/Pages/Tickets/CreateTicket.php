@@ -91,10 +91,19 @@ class CreateTicket extends Component
             return false;
         }
 
+        $family = $name = $otchestvo = "";
+        if (Auth::check()) {
+            $nameArr = explode(' ', Auth::user()->name, 3);
+            if (count($nameArr) == 3) {
+                [$family, $name, $otchestvo] = $nameArr;
+            }
+        }
+
+
         return [
-            "family" =>"",
-            "name" =>"Игорь",
-            "otchestvo" =>"Иванович",
+            "family" => $family,
+            "name" => $name,
+            "otchestvo" => $otchestvo,
             "gender" =>"М",
             "type" =>"ПОЛНЫЙ",
             "birthday" =>"2000-06-08",
@@ -195,23 +204,17 @@ class CreateTicket extends Component
 
         if(Auth::check()){
             $user = User::query()->findOrFail(Auth::id());
-            $user->phone = $this->phone;
-            $user->save();
         }else{
 
             $user = User::query()->where('email', '=', $this->email)->first();
 
             if ($user === null) {
-                User::query()->create([
+                $user = User::query()->create([
                     'name' => "{$passanger['family']} {$passanger['name']} {$passanger['otchestvo']}",
                     'email' => $this->email,
                     'password' => Hash::make($this->password),
                     "phone" => $this->phone,
                 ]);
-
-            }else{
-                $user->phone = $this->phone;
-                $user->save();
             }
 
             $b = Auth::attempt([
@@ -225,6 +228,10 @@ class CreateTicket extends Component
 
             request()->session()->regenerate();
         }
+
+        $user->phone = $this->phone;
+        $user->name = "{$passanger['family']} {$passanger['name']} {$passanger['otchestvo']}";
+        $user->save();
 
         return true;
     }
