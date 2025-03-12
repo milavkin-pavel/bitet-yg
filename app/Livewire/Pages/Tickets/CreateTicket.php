@@ -11,11 +11,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class CreateTicket extends Component
 {
+    #[Locked]
     public $trip;
+    
     public $totalTicketPrice;
     public $passengers = [];
 

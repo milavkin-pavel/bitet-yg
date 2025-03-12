@@ -3,22 +3,25 @@
 namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class TripList extends Component
 {
+    #[Locked]
     public $trips;
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.modules.trip-list');
     }
 
     #[On(event: 'show-trip-list')]
-    public function showTripList($fromId, $toId, $tripDate)
+    public function showTripList($fromId, $toId, $tripDate): void
     {
         $this->dispatch('done-search-trip');
 
