@@ -6,7 +6,7 @@
         </picture>
     </div>
     <h1>Купить билеты на автобус</h1>
-    <form wire:submit="search" action="#" class="tickets__main-block">
+    <form id="sectionSearchTripMainBlock" wire:submit="search" action="#" class="tickets__main-block">
         <div class="tickets__selects">
             <select wire:model="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
                 <option value="" selected>Откуда</option>
@@ -28,7 +28,14 @@
             <i class="icon-arrow"></i>
         </div>
 
-        <button @disabled($inSearchState) type="submit" class="tickets__btn icon-search">Найти <span></span> </button>
+        <button 
+            @disabled($inSearchState) 
+            type="submit" 
+            class="tickets__btn icon-search"
+            @click="$('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
+        >
+        Найти <span></span> 
+        </button>
 
     </form>
 </section>
