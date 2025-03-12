@@ -32,21 +32,23 @@ class CreateTicket extends Component
     protected function rules(): array
     {
 
-        if(Auth::check()){
-
-            return [
-                'phone' => 'required|size:18',
-                'passengers.*.family' => 'required|min:3',
-            ];
-
-        }
-
-        return [
-            'email' => 'required|email',
-            'password' => 'required|min:3',
+        $defaultRules = [
             'phone' => 'required|size:18',
             'passengers.*.family' => 'required|min:3',
+            'passengers.*.numberBaggage' => 'integer|max:2',
         ];
+
+        if(Auth::check()){
+            return $defaultRules;
+        }
+
+        return array_merge(
+            [
+                'email' => 'required|email',
+                'password' => 'required|min:3',
+            ], 
+            $defaultRules
+        );
     }
 
     /**
@@ -59,6 +61,7 @@ class CreateTicket extends Component
             'password' => 'Неверный пароль',
             'phone' => 'Неверный телефон',
             'passengers.*.family' => 'Неверная фамилия',
+            'passengers.*.numberBaggage.max' => 'Максимум 2 багажа',
         ];
     }
 
