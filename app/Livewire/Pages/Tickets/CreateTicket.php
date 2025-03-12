@@ -99,7 +99,6 @@ class CreateTicket extends Component
             }
         }
 
-
         return [
             "family" => $family,
             "name" => $name,
@@ -133,8 +132,6 @@ class CreateTicket extends Component
      */
     private function getPriceForPassenger(&$passenger): int
     {
-        // price priceChild priceBaggage priceServiceCharge
-        // discontstatus
         $totalPrice = 0;
 
         if ($passenger['type'] == "ДЕТСКИЙ") {
@@ -245,7 +242,7 @@ class CreateTicket extends Component
             return;
         }
 
-        // dd($this->trip);
+        $this->calculateTotalPrice();
 
         $idDepartPlace = session('idDepartPlace');
         $idArrivePlace = $this->trip['idArrivePlace'];
@@ -358,8 +355,6 @@ class CreateTicket extends Component
                         'customer' => array(
                             'full_name' => $this->getUser()->name,
                             'email' => $this->getUser()->email,
-                            // 'phone' => '79211234567',
-                            // 'inn' => '6321341814'
                         ),
                         'items' => array(
                             array(
@@ -372,15 +367,6 @@ class CreateTicket extends Component
                                 'vat_code' => '2',
                                 'payment_mode' => 'full_payment',
                                 'payment_subject' => 'commodity',
-                                // 'country_of_origin_code' => 'CN',
-                                // 'product_code' => '44 4D 01 00 21 FA 41 00 23 05 41 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 12 00 AB 00',
-                                // 'customs_declaration_number' => '10714040/140917/0090376',
-                                // 'excise' => '20.00',
-                                // 'supplier' => array(
-                                //     'name' => 'string',
-                                //     'phone' => 'string',
-                                //     'inn' => 'string'
-                                // )
                             ),
                         )
                     )
@@ -401,7 +387,7 @@ class CreateTicket extends Component
         $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
     }
 
-    private function getPhoneOnlyNumbers()
+    private function getPhoneOnlyNumbers(): string
     {
         preg_match_all('!\d+!', $this->phone, $matches);
         $phone = implode('', $matches[0]);
@@ -423,10 +409,6 @@ class CreateTicket extends Component
             $this->phone = Auth::user()->phone;
         }
 
-        // dd($this->trip);
-
     }
-
-    
 
 }
