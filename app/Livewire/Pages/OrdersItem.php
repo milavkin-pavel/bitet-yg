@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Models\Ticket;
+use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
+use Livewire\Component;
+
+class OrdersItem extends Component
+{
+    public Ticket $ticket;
+    public bool $canReturnTicket;
+
+    public function render(): View
+    {
+        return view('livewire.pages.orders-item');
+    }
+    /**
+     * @param mixed $ticket
+     */
+    public function mount($ticket): void
+    {
+        $this->ticket = $ticket;
+        $this->defineCanReturnTicket();
+    }
+
+    private function defineCanReturnTicket(): void
+    {
+        if($this->ticket->status == 'Оплачен' 
+            && $this->ticket->getDepartCarbon()->addMinutes(120)->gt(Carbon::now()) 
+        ){
+            $this->canReturnTicket = true;
+        }else{
+            $this->canReturnTicket = false;
+        }
+    }
+
+    /**
+     * @param int $try
+     */
+    private function returnTicketAPIRequst(int $try): bool
+    {
+        foreach ($this->ticket->passengers as $passenger) {
+
+            try {
+                $apiResponse = BiletAPIFacade::returntickets($passenger->uidTicket, $try);
+            } catch (\App\Services\BiletAPI\BiletAPIException $e) {
+                $this->addError('api_err', $e->getMessage());
+                return false;
+            }
+            
+        }
+
+        return true;
+    }
+
+    public function returnTicket(): void
+    {
+        // Try return
+        if(!$this->returnTicketAPIRequst(1)){
+            return;
+        }
+
+        // Real return
+        if($this->returnTicketAPIRequst(0)){
+
+            $this->ticket->status = 'Возвращен';
+            $this->ticket->save();
+            foreach ($this->ticket->passengers as $passenger) {
+                $passenger->status = 'Отменен';
+                $passenger->save();
+            }
+
+            $this->defineCanReturnTicket();
+        }
+
+    }
+
+}

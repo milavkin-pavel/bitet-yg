@@ -42,7 +42,13 @@ class BiletAPI
         ->json();
 
         if(!isset($response['status']) || $response['status'] != 'success'){
-        	throw new BiletAPIException($response['errorText'], 1);
+
+        	if (!empty($response['errorText']) && is_string($response['errorText']) ) {
+        		throw new BiletAPIException($response['errorText'], 1);
+        	}else{
+        		throw new BiletAPIException("Другая ошибка", 1);
+        	}
+        	
         }
         
         if (isset($response['body'])) {
@@ -107,5 +113,14 @@ class BiletAPI
 			"try" => $try,
 		]);
 	}
+
+	public function returntickets($uidTicket, $try = 0)
+	{
+		return $this->sendRequest('returntickets', [
+			"uidTicket" => $uidTicket,
+			"try" => $try,
+		]);
+	}
+
 
 }
