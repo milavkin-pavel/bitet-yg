@@ -117,6 +117,7 @@ class YooNotification extends Controller
                 }
 
                 $ticket->status = 'Оплачен';
+                $ticket->yoo_payment_id = $someData['paymentId'];
                 $ticket->save();
 
             }
