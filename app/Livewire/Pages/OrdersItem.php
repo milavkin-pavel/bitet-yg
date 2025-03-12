@@ -40,12 +40,22 @@ class OrdersItem extends Component
     /**
      * @param int $try
      */
-    private function returnTicketAPIRequst(int $try): bool
+    private function returnTicketAPIRequst(int $try): bool|int
     {
+        $totalReturn = 0;
         foreach ($this->ticket->passengers as $passenger) {
 
             try {
                 $apiResponse = BiletAPIFacade::returntickets($passenger->uidTicket, $try);
+                $apiResponse = current($apiResponse);
+
+                if (empty($apiResponse['totalReturn'])) {
+                    $this->addError('api_err', "Нет суммы для возврата");
+                    return false;
+                }
+
+                $totalReturn += $apiResponse['totalReturn'];
+
             } catch (\App\Services\BiletAPI\BiletAPIException $e) {
                 $this->addError('api_err', $e->getMessage());
                 return false;
@@ -53,20 +63,22 @@ class OrdersItem extends Component
             
         }
 
-        return true;
+        return $totalReturn;
     }
 
     public function returnTicket(): void
     {
         // Try return
-        if(!$this->returnTicketAPIRequst(1)){
+        if($this->returnTicketAPIRequst(1) === false){
             return;
         }
 
         // Real return
-        if($this->returnTicketAPIRequst(0)){
+        $totalReturn = $this->returnTicketAPIRequst(0);
+        if($totalReturn !== false){
 
             $this->ticket->status = 'Возвращен';
+            $this->ticket->totalReturn = $totalReturn;
             $this->ticket->save();
             foreach ($this->ticket->passengers as $passenger) {
                 $passenger->status = 'Отменен';

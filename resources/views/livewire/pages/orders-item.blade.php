@@ -38,6 +38,12 @@
                 <button wire:click="returnTicket" style="background: red; color: #fff; font-weight: bold;padding: 5px 10px;border-radius: 4px;">Вернуть билет</button>
             @endif
 
+            @if(!empty($ticket->totalReturn))
+                <p>
+                    Возвращено: <span class="ticket__red">@money($ticket->totalReturn) &nbsp;Р</span>
+                </p>
+            @endif
+
             @if ($errors->any())
                 <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
                 @foreach ($errors->all() as $error)
