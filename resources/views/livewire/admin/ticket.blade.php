@@ -41,6 +41,13 @@
             <div>
                 <strong>Статус:</strong> {{$record->status}}
             </div>
+
+            @if(!empty($record->totalReturn))
+                <div>
+                    <strong>К возврату:</strong> @money($record->totalReturn) руб.
+                </div>
+            @endif
+
             <div>
                 <strong>Оплачено:</strong> @money($record->price) руб.
             </div>
@@ -73,12 +80,19 @@
 
                 <div> <strong>Место</strong> <span>{{$passenger->numberSeat}}</span> </div>
                 <div> <strong>Статус</strong> <span>{{$passenger->status}}</span> </div>
+
+                @if(!empty($passenger->listBaggage))
+                    <div> <strong>Кол-во багажа:</strong> <span>{{$passenger->numberBaggage}}</span> </div>
+                    @foreach($passenger->listBaggage as $baggageIndex => $baggage)
+                        <div> <strong>{{$baggageIndex + 1}}:</strong> <span>{{$baggage['numberBaggageTicket']}}</span> </div>
+                    @endforeach
+                @endif
                 
             </div>
 
             <div style="width: 33.3%">
 
-                <div> <strong>Стоимость</strong> <span>@money($passenger->price) руб.</span> </div>
+                <div> <strong>Стоимость</strong> <span>@money($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage)) руб.</span> </div>
                 
             </div>
                 

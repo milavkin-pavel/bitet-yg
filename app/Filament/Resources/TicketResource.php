@@ -62,7 +62,6 @@ class TicketResource extends Resource
                     ->sortable()
                     ->label('Дата'),
 
-
                 TextColumn::make('status')
                     ->label('Статус')
                     ->badge()
