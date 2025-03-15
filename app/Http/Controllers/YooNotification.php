@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use YooKassa\Model\Notification\NotificationEventType;
 use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TicketCreated;
 
 class YooNotification extends Controller
 {
@@ -119,6 +121,9 @@ class YooNotification extends Controller
                 $ticket->status = 'Оплачен';
                 $ticket->yoo_payment_id = $someData['paymentId'];
                 $ticket->save();
+
+                Mail::to($ticket->user->email)
+                    ->send(new TicketCreated($ticket));
 
             }
             

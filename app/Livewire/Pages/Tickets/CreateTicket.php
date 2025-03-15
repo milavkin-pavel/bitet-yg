@@ -392,9 +392,6 @@ class CreateTicket extends Component
             return;
         }
 
-        Mail::to($ticket->user->email)
-            ->send(new TicketCreated($ticket));
-
         $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
     }
 
