@@ -26,7 +26,11 @@
         </div>
         <div class="ticket__block">
             <p>
-                Статус заказа: <span class="ticket__green">{{$ticket->status}}</span>
+                Статус заказа: <span @class([
+                    'ticket__green',
+                    'ticket__red' => in_array($ticket->status, ['Отменен', 'Возвращен'])
+                ])
+                >{{$ticket->status}}</span>
             </p>
             @if($ticket->status == 'Оплачен')
             <p>
@@ -90,13 +94,17 @@
                     Место: <span class="ticket__green">{{$passenger->numberSeat}}</span>
                 </p>
                 @if(!empty($passenger->listBaggage))
-                <p class="ticket__bold">
-                    Место багажа: <span class="ticket__green">
-                        @foreach($passenger->listBaggage as $baggage)
-                            {{$baggage['numberBaggageTicket']}}
-                        @endforeach
-                    </span>
-                </p>
+                    <p class="ticket__bold">
+                        Кол-во багажа: <span class="ticket__green">{{$passenger->numberBaggage}}</span>
+                    </p>
+
+                    <p class="ticket__bold">
+                        Место багажа: <span class="ticket__green">
+                            @foreach($passenger->listBaggage as $baggage)
+                                {{$baggage['numberBaggageTicket']}}
+                            @endforeach
+                        </span>
+                    </p>
                 @endif
             </div>
             {{-- <p class="ticket__bold">
@@ -105,10 +113,8 @@
         </div>
         <div class="ticket__block">
             <p class="ticket__bold">
-                Стоимость: <span class="ticket__red">@money($passenger->price)&nbsp;Р</span>
+                Стоимость: <span class="ticket__red">@money($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage))&nbsp;Р</span>
             </p>
-
-
 
             {{-- <p class="ticket__bold">
                 К возврату: <span class="ticket__red">91.00&nbsp;Р</span>
