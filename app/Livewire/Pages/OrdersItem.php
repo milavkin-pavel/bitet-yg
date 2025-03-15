@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Illuminate\Support\Facades\Log;
 
 class OrdersItem extends Component
 {
@@ -119,6 +120,7 @@ class OrdersItem extends Component
                 
             } catch (\Exception $e) {
                 $this->addError('err', 'Невозможно вернуть билет. Ошибка кассы');
+                Log::debug($e->getMessage());
                 return;
             }
 
