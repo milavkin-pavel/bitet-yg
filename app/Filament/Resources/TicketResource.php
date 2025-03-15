@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Guava\FilamentNestedResources\Ancestor;
 use Guava\FilamentNestedResources\Concerns\NestedResource;
@@ -75,7 +76,15 @@ class TicketResource extends Resource
 
             ])
             ->filters([
-                //
+                SelectFilter::make('status')
+                    ->label('Статус')
+                    ->options([
+                        'Черновик' => 'Черновик',
+                        'Создан' => 'Создан',
+                        'Оплачен' => 'Оплачен',
+                        'Возвращен' => 'Возвращен',
+                        'Отменен' => 'Отменен',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
