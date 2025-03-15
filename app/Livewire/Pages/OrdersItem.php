@@ -6,11 +6,15 @@ use App\Models\Ticket;
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class OrdersItem extends Component
 {
+    #[Locked]
     public Ticket $ticket;
+
+    #[Locked]
     public bool $canReturnTicket;
 
     public function render(): View
@@ -86,6 +90,41 @@ class OrdersItem extends Component
             }
 
             $this->defineCanReturnTicket();
+
+            // YooKassa return ticket
+            $client = new \YooKassa\Client();
+            $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+
+            try{
+                $response = $client->createRefund(
+                    array(
+                        'payment_id' => $this->ticket->yoo_payment_id,
+                        'amount' => array(
+                            'value' => $totalReturn,
+                            'currency' => \YooKassa\Model\CurrencyCode::RUB,
+                        ),
+                        'sources' => array(
+                            array(
+                                'account_id' => $this->ticket->user->id,
+                                'amount' => array(
+                                    'value' => $totalReturn,
+                                    'currency' => \YooKassa\Model\CurrencyCode::RUB,
+                                )
+                            ),
+                        ),
+                    ),
+                    uniqid('', true)
+                );
+                
+                
+            } catch (\Exception $e) {
+                $this->addError('err', 'Невозможно вернуть билет. Ошибка кассы');
+                return;
+            }
+
+        }else{
+            $this->addError('err', 'Невозможно вернуть билет.');
+            return;
         }
 
     }
