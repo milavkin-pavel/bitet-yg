@@ -29,6 +29,20 @@ class LeftMessageResource extends Resource
 
     protected static ?string $navigationGroup = 'Запросы с сайта';
 
+    public static function getNavigationBadge(): ?string
+    {
+        if ($countNew = static::getModel()::where('status', '=', 'Новая заявка')->count()) {
+            return $countNew;
+        }else{
+            return null;
+        }
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
     public static function form(Form $form): Form
     {
         return $form
