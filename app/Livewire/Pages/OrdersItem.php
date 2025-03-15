@@ -104,15 +104,6 @@ class OrdersItem extends Component
                             'value' => $totalReturn,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
                         ),
-                        'sources' => array(
-                            array(
-                                'account_id' => $this->ticket->user->id,
-                                'amount' => array(
-                                    'value' => $totalReturn,
-                                    'currency' => \YooKassa\Model\CurrencyCode::RUB,
-                                )
-                            ),
-                        ),
                     ),
                     uniqid('', true)
                 );
