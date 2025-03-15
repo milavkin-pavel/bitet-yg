@@ -44,12 +44,12 @@
 
                         @guest
                             <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
-                            <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a>
+                            {{-- <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a> --}}
                         @endguest
 
                         @auth
                             <a href="{{route('orders')}}" class="header__tickets-btn">Мои билеты</a>
-                            <a href="#" class="header__return-btn">Вернуть билет</a>
+                            {{-- <a href="#" class="header__return-btn">Вернуть билет</a> --}}
                         @endauth
 
                     </div>
@@ -57,14 +57,14 @@
                         <button type="button" class="menu__icon icon-menu"><span></span></button>
                         <nav class="menu__body">
                             <ul>
-                                <li><a href="#">Купить билет</a></li>
-                                <li><a href="#">Аренда автобуса</a></li>
-                                <li><a href="#">О нас</a></li>
-                                <li><a href="#">Контакты</a></li>
+                                <li><a href="{{route('home')}}">Купить билет</a></li>
+                                <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
+                                <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
+                                <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
                             </ul>
                             <div class="header__user-buttons header__user-buttons--small">
                                 <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
-                                <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a>
+                                {{-- <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a> --}}
                             </div>
                         </nav>
                     </div>

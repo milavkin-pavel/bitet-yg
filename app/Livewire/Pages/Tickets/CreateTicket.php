@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Tickets;
 
+use App\Mail\TicketCreated;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use App\Models\User;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -389,6 +391,9 @@ class CreateTicket extends Component
             $this->addError('yoo', 'Ошибка создания платежа для оплаты');
             return;
         }
+
+        Mail::to($ticket->user->email)
+            ->send(new TicketCreated($ticket));
 
         $this->redirectRoute('pay-ticket', ['id' => $ticket->id]);
     }

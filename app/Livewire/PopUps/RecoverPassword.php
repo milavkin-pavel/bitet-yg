@@ -56,6 +56,7 @@ class RecoverPassword extends Component
             ->send(new RecoverPasswordEmail($user, $newPassword));
 
         $this->recoverStatus = true;
+        $this->reset('email');
 
     }
 
