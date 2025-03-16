@@ -33,4 +33,7 @@ host('xn--90aeflp7b6e.xn--p1ai')
 after('deploy:update_code', 'npm:install');
 after('deploy:update_code', 'npm:build');
 
+// Horizon
+after('artisan:migrate', 'artisan:horizon:terminate');
+
 after('deploy:failed', 'deploy:unlock');
