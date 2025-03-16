@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@source "../views";
 
 @font-face {
   font-family: icomoon;
@@ -99,11 +100,11 @@
   content: "";
 }
 
-* {
+/** {
   padding: 0px;
   margin: 0px;
   border: 0px;
-}
+}*/
 
 *,
 *:before,

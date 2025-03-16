@@ -25,6 +25,28 @@
     ])
 </head>
 <body>
+
+    @persist('loader')
+    <div
+        id="loader"
+        class="z-[100] fixed top-0 left-0 w-full h-full bg-[#fff] grid justify-center place-content-center"
+        
+        >
+        <div 
+            class="w-[250px]"
+        >
+            <div>
+                <img width="100%" src="{{ Vite::image('logo.svg') }}" alt="">
+            </div>
+            
+            <div class="pt-5 pb-5 text-sm text-center tracking-widest text-black" >
+                Загрузка...
+            </div>
+            
+            <div id="progress" class="h-[2px] bg-sky-900 w-[0px]"></div>
+        </div>
+    </div>
+    @endpersist
     
     <div class="wrapper">
         <div class="blackout"></div>
