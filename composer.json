@@ -12,6 +12,7 @@
         "filament/filament": "^3.2",
         "guava/filament-nested-resources": "^1.2",
         "laravel/framework": "^11.0",
+        "laravel/horizon": "^5.31",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "livewire/flux": "^2.0",
