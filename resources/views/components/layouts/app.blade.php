@@ -29,8 +29,7 @@
     @persist('loader')
     <div
         id="loader"
-        class="z-[100] fixed top-0 left-0 w-full h-full bg-[#fff] grid justify-center place-content-center"
-        
+        class="z-[100] fixed top-0 left-0 w-full h-full bg-[#ececec] grid justify-center place-content-center"
         >
         <div 
             class="w-[250px]"
