@@ -19,7 +19,7 @@
                         <a href="#" @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>
-                                    <img src="{{Storage::url($popularBusRoute->images[0])}}" alt="placeholder image">
+                                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($popularBusRoute->images[0], 300)}}" alt="placeholder image">
                                 </picture>
                             </div>
                             <div class="slide-block__destination icon-location">
@@ -134,7 +134,7 @@
                         <a href="{{route('partner-station', ['id' => $partnerBusStation->id])}}" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>
-                                    <img src="{{Storage::url($partnerBusStation->images[0])}}" alt="placeholder image">
+                                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($partnerBusStation->images[0], 300)}}" alt="placeholder image">
                                 </picture>
                             </div>
                             <div class="slide-block__title">

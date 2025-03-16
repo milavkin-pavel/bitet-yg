@@ -11,6 +11,7 @@
         "fakerphp/faker": "^1.24",
         "filament/filament": "^3.2",
         "guava/filament-nested-resources": "^1.2",
+        "gumlet/php-image-resize": "^2.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.31",
         "laravel/sanctum": "^4.0",

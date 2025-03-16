@@ -31,5 +31,9 @@ class AppServiceProvider extends ServiceProvider
             return new BiletAPI();
         });
 
+        $this->app->bind('image_compress', function () {
+            return new \App\Services\ImageCompress\ImageCompress();
+        });
+
     }
 }
