@@ -6,7 +6,7 @@
             <div class="popup__text">
                 <h2>Регистрация</h2>
                 
-                <form wire:recaptcha wire:submit="signUp" action="#" class="popup__form">
+                <form wire:submit="signUp" wire:recaptcha action="#" class="popup__form">
                     <div class="popup__form-input-block icon-mail">
                         <input wire:model="email" autocomplete="off" type="email" data-required="email" placeholder="Введите ваш e-mail" @class(['popup__form-input', '_form-error' => $errors->has('email') ])>
                     </div>

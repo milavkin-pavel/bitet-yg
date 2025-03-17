@@ -4,7 +4,7 @@
             <button data-close type="button" class="popup__close"></button>
             <div class="popup__text">
                 <h2>Вход в личный кабинет</h2>
-                <form wire:recaptcha wire:submit="login" action="#" class="popup__form">
+                <form wire:submit="login" wire:recaptcha action="#" class="popup__form">
                     <div class="popup__form-input-block icon-mail">
                         <input wire:model="email" autocomplete="off" type="email" placeholder="Введите ваш e-mail" class="popup__form-input">
                     </div>

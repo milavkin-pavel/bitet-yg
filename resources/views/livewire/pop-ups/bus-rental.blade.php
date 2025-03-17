@@ -4,7 +4,7 @@
             <button data-close type="button" class="popup__close"></button>
             <div class="popup__text">
                 <h2>Заказать автобус</h2>
-                <form wire:submit="createRental" action="#" class="popup__form" wire:recaptcha>
+                <form wire:submit="createRental" wire:recaptcha action="#" class="popup__form">
                     <div class="popup__form-input-block icon-user">
                         <input wire:model="name" autocomplete="off" type="text" placeholder="Ваше имя" @class(['popup__form-input', '_form-error' => $errors->has('name') ])>
                     </div>
