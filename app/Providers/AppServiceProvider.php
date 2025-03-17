@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::macro('image', fn(string $asset) => $this->asset("resources/img/{$asset}"));
         Blade::directive('money', function($value){
-            return "<?php echo number_format($value, 0, '', ' ');?>";
+            return "<?php echo number_format($value, 2, '.', ' ');?>";
         });
 
         $this->app->bind('bilet_api', function () {

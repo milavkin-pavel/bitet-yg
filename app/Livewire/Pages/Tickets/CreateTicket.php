@@ -13,6 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -37,7 +38,14 @@ class CreateTicket extends Component
         $defaultRules = [
             'phone' => 'required|size:18',
             'passengers.*.family' => 'required|min:3',
+            'passengers.*.name' => 'required|min:3',
+            'passengers.*.otchestvo' => 'required|min:3',
             'passengers.*.numberBaggage' => 'integer|max:2',
+            'passengers.*.birthday' => [
+                'required',
+                Rule::date()->format('Y-m-d'),
+            ],
+            'passengers.*.numberDocument' => 'required|min:3',
         ];
 
         if(Auth::check()){
@@ -62,8 +70,12 @@ class CreateTicket extends Component
             'email' => 'Неверная почта',
             'password' => 'Неверный пароль',
             'phone' => 'Неверный телефон',
-            'passengers.*.family' => 'Неверная фамилия',
-            'passengers.*.numberBaggage.max' => 'Максимум 2 багажа',
+            'passengers.*.family' => 'Введите фамилию',
+            'passengers.*.name' => 'Введите имя',
+            'passengers.*.otchestvo' => 'Введите отчество',
+            'passengers.*.numberBaggage' => 'Неверное кол-во багажа',
+            'passengers.*.birthday' => 'Введите дату рождения верно',
+            'passengers.*.numberDocument' => 'Введите серию и номер документа',
         ];
     }
 
@@ -113,16 +125,16 @@ class CreateTicket extends Component
             "otchestvo" => $otchestvo,
             "gender" =>"М",
             "type" =>"ПОЛНЫЙ",
-            "birthday" =>"2000-06-08",
+            "birthday" =>"", // 2000-06-08
             "idCitizen" =>"РОССИЯ",
             "numberBaggage" =>"0",
             "typeDocument" =>"1",
-            "numberDocument" =>"1236-456321",
+            "numberDocument" =>"", // 1236-456321
             "numberSeat" => $numberSeat,
             "price" =>"0",
             "priceBaggage" =>"0",
             "priceServiceCharge" =>"0",
-            "telefon" =>"89285555555",
+            "telefon" =>"", // 89285555555
             // "consent" =>1,
         ];
     }
@@ -150,8 +162,8 @@ class CreateTicket extends Component
 
         $totalPrice += $passenger['price'];
 
-        if (is_numeric($this->trip['priceServiceCharge'])) {
-            $passenger['priceServiceCharge'] = $this->trip['priceServiceCharge'];
+        if (!empty($this->trip['priceServiceCharge'])) {
+            $passenger['priceServiceCharge'] = (float) $this->trip['priceServiceCharge'];
         }else{
             $passenger['priceServiceCharge'] = 0;
         }
