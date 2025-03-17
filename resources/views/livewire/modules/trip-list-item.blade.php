@@ -1,25 +1,107 @@
-<div style="display: flex;padding: 20px 0;">
-
-    <div style="width: 40%;">
-        <div><span style="font-size: 34px">{{$trip['departTime']}}</span> {{ date('j M', strtotime($trip['departDate'])) }} </div>
-        <div><br></div>
-        <div>{{$trip['nameRoute']}}</div>
-        <div>{{$trip['availableSeats']}} мест свободно</div>
-    </div>
-
-    <div style="width: 40%;">
-
-        <div>
-            <span style="font-size: 34px">{{$trip['arriveTime']}}</span> {{ date('j M', strtotime($trip['arriveDate'])) }}
+<div class="search-trip__trip">
+    <div class="search-trip__top">
+        <div class="search-trip__top-half">
+            <div class="search-trip__top-half-left">
+                <div class="search-trip__date-block">
+                    <p class="search-trip__time">{{$trip['departTime']}}</p>
+                    <p class="search-trip__date">{{ date('j M', strtotime($trip['departDate'])) }}</p>
+                </div>
+                <div class="search-trip__city-name">
+                    <p>{{$from['name']}}</p>
+                    <span>{{$from['regionName']}}, {{$from['address']}}</span>
+                </div>
+            </div>
+            <div class="search-trip__top-half-right">
+                <div class="search-trip__info-block-pc">
+                    <div class="search-trip__info-pc">
+                        {{$travelTimeStr}} в пути
+                    </div>
+                    <div class="search-trip__info-pc search-trip__info-pc--bold">
+                        {{$trip['availableSeats']}} свободно
+                    </div>
+                </div>
+            </div>
         </div>
-        
-    </div>
-
-    <div style="width: 20%;">
-        <div style="padding-bottom: 10px; font-size: 24px; color: red;">
-            @money($trip['price']) руб.
+        <div class="search-trip__top-half">
+            <div class="search-trip__top-half-left">
+                <div class="search-trip__date-block">
+                    <p class="search-trip__time">{{$trip['arriveTime']}}</p>
+                    <p class="search-trip__date">{{ date('j M', strtotime($trip['arriveDate'])) }}</p>
+                </div>
+                <div class="search-trip__city-name">
+                    <p>{{$to['name']}}</p>
+                    <span>
+                        {{$to['regionName']}}, {{$to['address']}}
+                    </span>
+                </div>
+            </div>
+            <div class="search-trip__top-half-right">
+                <div class="search-trip__price-block-pc">
+                    <p class="search-trip__price">
+                        <span>@money($trip['price'])</span> руб.
+                    </p>
+                    <a href="#" wire:click.prevent="buyTicket" class="search-trip__price-btn">Купить</a>
+                </div>
+            </div>
         </div>
-        <button wire:click="buyTicket" style="color: #fff; background: red; padding: 20px 35px;">Купить</button>
     </div>
-
+    <div class="search-trip__info-block-mobile">
+        <p class="search-trip__info"><span>{{$trip['availableSeats']}}</span> свободно <span>{{$travelTimeStr}}</span> в пути</p>
+        <a href="#" wire:click.prevent="buyTicket" class="search-trip__price-btn">Купить за @money($trip['price']) руб.</a>
+    </div>
+    <div class="search-trip__bottom">
+        <div data-showmore="" class="search-trip__showmore">
+            <div data-showmore-content="0" class="search-trip__showmore-content" style="height: 0px; overflow: hidden;">
+                <div class="search-trip__showmore-top">
+                    <p class="search-trip__line">
+                        <span>Рейс:</span> {{$trip['nameRoute']}}
+                    </p>
+                    {{-- <p class="search-trip__line">
+                        <span>Информация о рейсе предоставлена:</span> {{$trip['atpName']}}, ИНН {{$trip['atpINN']}}
+                    </p> --}}
+                    <p class="search-trip__line">
+                        <span>Перевозчик:</span> {{$trip['atpName']}} ИНН: {{$trip['atpINN']}}
+                    </p>
+                    <p class="search-trip__line">
+                        <span>Автобус:</span> {{$trip['markaBus']}}
+                    </p>
+                </div>
+                <div class="search-trip__showmore-bottom">
+                    <div class="search-trip__showmore-destination-block">
+                        <div class="search-trip__showmore-destination-block-half">
+                            <p>
+                                <span>Отправление</span>
+                                {{$trip['departTime']}} ({{ $trip['departDate'] }})
+                            </p>
+                            <p>{{$from['name']}}</p>
+                            <p>{{$from['regionName']}}, {{$from['address']}}</p>
+                        </div>
+                        <div class="search-trip__showmore-destination-block-half">
+                            <p>
+                                <span>Прибытие</span>
+                                {{$trip['arriveTime']}} ({{ $trip['arriveDate'] }})
+                            </p>
+                            <p>{{$to['name']}}
+                            </p>
+                            <p>{{$to['regionName']}}, {{$to['address']}}</p>
+                        </div>
+                    </div>
+                    <ul class="search-trip__stops">
+                        @foreach($trip['stoppingPoints'] as $sp)
+                        <li>
+                            <p>
+                                {{-- <span>15:50</span> --}}
+                                {{$sp['nameStop']}}
+                            </p>
+                        </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+            <button data-showmore-button="" type="button" class="search-trip__showmore-btn">
+                <span class="icon-arrow">Подробнее</span>
+                <span class="icon-arrow">Скрыть</span>
+            </button>
+        </div>
+    </div>
 </div>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -59,6 +60,19 @@ class SearchTrip extends Component
     public function search()
     {
         $this->inSearchState = true;
+        $fromSelected = $this->fromSelected;
+        $toSelected = $this->toSelected;
+
+        $fromSelectedItem = Arr::first($this->from, function($value) use($fromSelected){
+            return $value['id'] == $fromSelected;
+        });
+        session()->put('trip-from-selected', $fromSelectedItem);
+
+        $toSelectedItem = Arr::first($this->to, function($value) use($toSelected){
+            return $value['id'] == $toSelected;
+        });
+        session()->put('trip-to-selected', $toSelectedItem);
+
         $this->dispatch('show-trip-list', $this->fromSelected, $this->toSelected, $this->tripDateSelected);
     }
 

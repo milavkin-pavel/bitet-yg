@@ -58,6 +58,11 @@ class TripList extends Component
 
         $this->trips = BiletAPIFacade::gettrip($fromId, $toId, $tripDateSecondFormat);
 
+        if (empty($this->trips)) {
+            $this->addError('not-found-trips', 'Билетов не найдено. Попробуйте другую дату');
+            return;
+        }
+
         session()->put('idDepartPlace', $fromId);
 
     }
