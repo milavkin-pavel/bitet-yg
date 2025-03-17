@@ -23,8 +23,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::macro('image', fn(string $asset) => $this->asset("resources/img/{$asset}"));
+
         Blade::directive('money', function($value){
             return "<?php echo number_format($value, 2, '.', ' ');?>";
+        });
+
+        Blade::directive('day_and_month_rus', function($timestamp){
+            return "<?php echo get_day_and_month_rus($timestamp);?>";
         });
 
         $this->app->bind('bilet_api', function () {

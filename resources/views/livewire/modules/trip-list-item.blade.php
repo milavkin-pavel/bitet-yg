@@ -4,7 +4,7 @@
             <div class="search-trip__top-half-left">
                 <div class="search-trip__date-block">
                     <p class="search-trip__time">{{$trip['departTime']}}</p>
-                    <p class="search-trip__date">{{ date('j M', strtotime($trip['departDate'])) }}</p>
+                    <p class="search-trip__date">@day_and_month_rus(strtotime($trip['departDate']))</p>
                 </div>
                 <div class="search-trip__city-name">
                     <p>{{$from['name']}}</p>
@@ -26,7 +26,7 @@
             <div class="search-trip__top-half-left">
                 <div class="search-trip__date-block">
                     <p class="search-trip__time">{{$trip['arriveTime']}}</p>
-                    <p class="search-trip__date">{{ date('j M', strtotime($trip['arriveDate'])) }}</p>
+                    <p class="search-trip__date">@day_and_month_rus(strtotime($trip['arriveDate']))</p>
                 </div>
                 <div class="search-trip__city-name">
                     <p>{{$to['name']}}</p>
