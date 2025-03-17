@@ -37,6 +37,11 @@ class TicketResource extends Resource
     protected static ?string $pluralLabel = 'Билеты';
     protected static ?string $pluralModelLabel = 'Билеты';
 
+    public static function getBreadcrumbRecordLabel(Model $record)
+    {
+        return $record->idVedomost;
+    }
+
     public static function form(Form $form): Form
     {
         return $form

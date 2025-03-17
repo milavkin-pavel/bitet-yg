@@ -19,6 +19,7 @@ use Filament\Tables\Table;
 use Guava\FilamentNestedResources\Ancestor;
 use Guava\FilamentNestedResources\Concerns\NestedResource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class UserResource extends Resource
@@ -34,6 +35,11 @@ class UserResource extends Resource
     protected static ?string $navigationLabel = 'Пассажиры';
     protected static ?string $pluralLabel = 'Пассажиры';
     protected static ?string $pluralModelLabel = 'Пассажиры';
+
+    public static function getBreadcrumbRecordLabel(Model $record)
+    {
+        return $record->name;
+    }
 
     public static function form(Form $form): Form
     {
