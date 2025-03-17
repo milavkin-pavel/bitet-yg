@@ -4953,9 +4953,9 @@ span.flatpickr-weekday {
 }
 
 @media (max-width: 23.4375em) {
-  [class*=__container] {
+  /*[class*=__container] {
     max-width: 18.4375rem;
-  }
+  }*/
 
   .popup__text h2 {
     font-size: 1.25rem;
