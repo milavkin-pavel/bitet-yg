@@ -36,6 +36,7 @@ class ReferenceResource extends Resource
                     ->label('Название')
                     ->required(),
                 Textarea::make('content')
+                    ->autosize()
                     ->label('Содержимое')
                     ->required(),
             ]);
