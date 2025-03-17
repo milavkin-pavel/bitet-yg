@@ -13,9 +13,7 @@
                     <x-error-div />
 
                     @if($recoverStatus)
-                        <div style="color: green; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid green;">
-                            Новый пароль отправлен на почту
-                        </div>
+                        <x-success-div message="Новый пароль отправлен на почту" />
                     @endif
 
                     <button type="submit" class="popup__form-btn icon-lock">Восстановить</button>

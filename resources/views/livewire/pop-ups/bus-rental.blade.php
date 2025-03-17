@@ -18,9 +18,7 @@
                     @endif
 
                     @if($createStatus)
-                        <div style="color: green; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid green;">
-                            Заявка успешно отправлена
-                        </div>
+                        <x-success-div message="Заявка успешно отправлена" />
                     @endif
 
                     <button class="popup__form-btn">Оставить заявку</button>

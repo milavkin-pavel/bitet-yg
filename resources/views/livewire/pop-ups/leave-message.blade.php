@@ -16,15 +16,11 @@
                     </div>
 
                     @if($errors->has('gRecaptchaResponse'))
-                        <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
-                            Неверная капча
-                        </div>
+                        <x-error-div />
                     @endif
 
                     @if($createStatus)
-                        <div style="color: green; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid green;">
-                            Сообщение успешно отправлено
-                        </div>
+                        <x-success-div message="Сообщение успешно отправлено" />
                     @endif
 
                     <button type="submit" class="popup__form-btn">Отправить</button>
