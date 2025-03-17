@@ -331,21 +331,23 @@
                                         <span>@money($passenger['price'] + $passenger['priceServiceCharge'] + ($passenger['numberBaggage'] * $passenger['priceBaggage']))</span> руб.
                                     </p>
                                 </div>
-                                <div class="buy-ticket__form-line-block buy-ticket__form-line-block--two-cols">
+                                {{-- <div class="buy-ticket__form-line-block buy-ticket__form-line-block--two-cols">
                                     <p class="buy-ticket__form-warning">
                                         Провоз багажа оплачивается на автовокзале
                                     </p>
-                                </div>
+                                </div> --}}
                             </div>
                         </div>
-                        <div class="buy-ticket__form-bottom">
-                            <p>
-                                Каждый пассажир застрахован на сумму более 2 млн руб.
-                            </p>
-                        </div>
+                        
                     </div>
                 </div>
                 @endforeach
+
+                <div class="buy-ticket__form-bottom mt-2">
+                    <p>
+                        Каждый пассажир застрахован на сумму более 2 млн руб.
+                    </p>
+                </div>
 
                 <div class="buy-ticket__buttons">
                     <button wire:click="removePassenger" 
@@ -354,10 +356,19 @@
                         '_disabled' => count($passengers) <= 1
                     ])
                     >Удалить пассажира</button>
-                    <button wire:click="addPassenger" class="buy-ticket__btn buy-ticket__add-btn">Добавить пассажира</button>
+                    <button 
+                        wire:click="addPassenger"
+                        @class([
+                            'buy-ticket__btn buy-ticket__add-btn',
+                            '_disabled' => count($passengers) >= 3
+                        ])
+
+                    >Добавить пассажира</button>
                 </div>
 
                 <div class="buy-ticket__authentication">
+
+
                     <div class="buy-ticket__form-line">
 
                         @guest
@@ -395,6 +406,8 @@
                             </label>
                         </div>
                     </div>
+
+                    
                 </div>
 
                 <div class="buy-ticket__final-price-block">
@@ -402,7 +415,7 @@
                         ВСЕГО К ОПЛАТЕ: <p><span>@money($totalTicketPrice)</span> руб.</p>
                     </div>
                     <p class="buy-ticket__form-warning">
-                        Нажимая на кнопку «ПЕРЕЙТИ К ОПЛАТЕ» Вы подтверждаете согласие с условиями <a href="#">Публичной
+                        Нажимая на кнопку «ПЕРЕЙТИ К ОПЛАТЕ» Вы подтверждаете согласие с условиями <a href="{{route('page', ['slug' => 'public-offer'])}}">Публичной
                             оферты</a> и
                         обработки персональных
                         данных.

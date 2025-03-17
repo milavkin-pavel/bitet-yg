@@ -2781,7 +2781,7 @@ ol li {
     font-weight: 600;
 }
 .buy-ticket__form-bottom {
-    border-top: 1px solid #0b60ab;
+/*    border-top: 1px solid #0b60ab;*/
     padding: 0.9375rem;
     color: #dd2a1b;
     font-size: 1.25rem;
@@ -2819,6 +2819,12 @@ ol li {
     -webkit-transition: 0.1s;
     transition: 0.1s;
 }
+
+.buy-ticket__add-btn._disabled {
+    pointer-events: none;
+    opacity: 0.3;
+}
+
 .buy-ticket__authentication {
     border: 1px solid #0b60ab;
     padding: 0.9375rem;

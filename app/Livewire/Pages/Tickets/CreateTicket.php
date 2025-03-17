@@ -100,8 +100,9 @@ class CreateTicket extends Component
 
     /**
      * @return array<string,string>
+     * @param bool $isNew
      */
-    private function getNewPassangerData(): array
+    private function getNewPassangerData( bool $isNew = false ): array
     {
         // getting freedom numberSeat
 
@@ -112,7 +113,7 @@ class CreateTicket extends Component
         }
 
         $family = $name = $otchestvo = "";
-        if (Auth::check()) {
+        if (!$isNew && Auth::check()) {
             $nameArr = explode(' ', Auth::user()->name, 3);
             if (count($nameArr) == 3) {
                 [$family, $name, $otchestvo] = $nameArr;
@@ -189,7 +190,7 @@ class CreateTicket extends Component
             return;
         }
 
-        $passenger = $this->getNewPassangerData();
+        $passenger = $this->getNewPassangerData(true);
 
         if(!$passenger){
             return;
