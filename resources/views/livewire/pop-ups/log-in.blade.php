@@ -12,14 +12,7 @@
                         <input wire:model="password" autocomplete="off" type="password" placeholder="Введите пароль" class="popup__form-input">
                     </div>
                     
-                    @if ($errors->any())
-                        <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
-                        @foreach ($errors->all() as $error)
-                             <div>{{$error}}</div>
-                             @break
-                        @endforeach
-                        </div>
-                    @endif
+                    <x-error-div />
 
                     <button type="submit" class="popup__form-btn icon-user">Войти</button>
                 </form>

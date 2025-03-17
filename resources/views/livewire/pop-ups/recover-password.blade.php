@@ -9,15 +9,8 @@
                     <div class="popup__form-input-block icon-mail">
                         <input wire:model="email" autocomplete="off" type="text" placeholder="Введите ваш e-mail" class="popup__form-input">
                     </div>
-                    
-                    @if ($errors->any())
-                        <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
-                        @foreach ($errors->all() as $error)
-                             <div>{{$error}}</div>
-                             @break
-                        @endforeach
-                        </div>
-                    @endif
+
+                    <x-error-div />
 
                     @if($recoverStatus)
                         <div style="color: green; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid green;">

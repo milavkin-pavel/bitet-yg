@@ -14,9 +14,7 @@
                     </div>
 
                     @if($errors->has('gRecaptchaResponse'))
-                        <div style="color: red; font-weight: bold;text-align: center;padding: 10px 5px;border: 1px solid red;">
-                            Неверная капча
-                        </div>
+                        <x-error-div />
                     @endif
 
                     @if($createStatus)
