@@ -13,10 +13,10 @@
                     <a href="#" data-popup="#rent" class="rent__btn">Заказать автобус</a>
                 @endif
             </div>
+
                 @if($page->slug == 'reference')
                     <section class="spoiler">
-                        <div data-spollers class="spollers">
-
+                        <div data-spollers class="spollers" style="margin-top: 0;">
                             @foreach($references as $reference)
                             <div class="spollers__item">
                                 <button type="button" data-spoller class="spollers__title icon-arrow">
@@ -27,7 +27,6 @@
                                 </div>
                             </div>
                             @endforeach
-
                         </div>
                     </section>
                 @else
