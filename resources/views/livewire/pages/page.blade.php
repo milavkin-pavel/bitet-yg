@@ -13,11 +13,29 @@
                     <a href="#" data-popup="#rent" class="rent__btn">Заказать автобус</a>
                 @endif
             </div>
-            <div class="article__wrapper">
+                @if($page->slug == 'reference')
+                    <section class="spoiler">
+                        <div data-spollers class="spollers">
 
+                            @foreach($references as $reference)
+                            <div class="spollers__item">
+                                <button type="button" data-spoller class="spollers__title icon-arrow">
+                                    {{$reference->title}}
+                                </button>
+                                <div class="spollers__body">
+                                    {!!$reference->getWrappedContent()!!}
+                                </div>
+                            </div>
+                            @endforeach
 
-                {!! str($page->content)->sanitizeHtml() !!}
-            </div>
+                        </div>
+                    </section>
+                @else
+                    <div class="article__wrapper">
+                    {!! str($page->content)->sanitizeHtml() !!}
+                    </div>
+                @endif
+            
         </section>
     </div>
 </main>

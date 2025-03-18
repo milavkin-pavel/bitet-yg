@@ -14,6 +14,11 @@ class Reference extends Model
     protected $fillable = [
         'title',
         'content',
+        'show_at_home_page',
+    ];
+
+    protected $casts = [
+        'show_at_home_page' => 'boolean',
     ];
 
     public function getWrappedContent()

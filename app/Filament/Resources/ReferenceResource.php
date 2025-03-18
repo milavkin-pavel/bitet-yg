@@ -8,10 +8,12 @@ use App\Models\Reference;
 use Filament\Forms;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -39,6 +41,10 @@ class ReferenceResource extends Resource
                     ->autosize()
                     ->label('Содержимое')
                     ->required(),
+                ToggleButtons::make('show_at_home_page')
+                    ->label('Показывать на главной странице?')
+                    ->boolean()
+                    ->inline()
             ]);
     }
 
@@ -48,6 +54,13 @@ class ReferenceResource extends Resource
             ->columns([
                 TextColumn::make('title')
                     ->label('Название'),
+
+                ToggleColumn::make('show_at_home_page')
+                    ->label('Показывать на главной?')
+                    ->afterStateUpdated(function ($record, $state) {
+                        $record->show_at_home_page = $state;
+                        $record->save();
+                    }),
             ])
             ->filters([
                 //

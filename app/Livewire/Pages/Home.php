@@ -24,7 +24,10 @@ class Home extends Component
 
     public function mount()
     {
-        $this->references = Reference::query()->orderBy('order_column')->get(['title', 'content']);
+        $this->references = Reference::query()
+            ->where('show_at_home_page', true)
+            ->orderBy('order_column')
+            ->get(['title', 'content']);
         $this->popularBusRoutes = PopularBusRoute::query()->orderBy('order_column')->get();
         $this->partnerBusStations = PartnerBusStation::query()->orderByDesc('id')->get();
         $this->aboutCompany = Page::where("slug", "=", "about-the-company")->first();
