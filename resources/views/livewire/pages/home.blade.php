@@ -91,14 +91,16 @@
         </section>
         <section class="about">
             <div class="about__img-block">
-                <picture><source srcset="{{Vite::image('sunset.webp')}}" type="image/webp"><img src="{{Vite::image('sunset.png')}}" alt="Sunset"></picture>
+                <picture>
+                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($aboutCompany->images[0], 700)}}" alt="О компании">
+                </picture>
             </div>
             <div class="about__text-block">
                 <h2>
                     О компании
                 </h2>
                 <p>
-                    {{__('home.about_company')}}
+                    {!! nl2br($aboutCompany->description) !!}
                 </p>
                 <a href="{{route('page', ['slug' => 'about-the-company'])}}">Подробнее</a>
             </div>

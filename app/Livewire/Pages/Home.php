@@ -30,8 +30,8 @@ class Home extends Component
             ->get(['title', 'content']);
         $this->popularBusRoutes = PopularBusRoute::query()->orderBy('order_column')->get();
         $this->partnerBusStations = PartnerBusStation::query()->orderByDesc('id')->get();
-        $this->aboutCompany = Page::where("slug", "=", "about-the-company")->first();
-        $this->homeArticle = Page::where("slug", "=", "home-article")->first();
+        $this->aboutCompany = Page::query()->where("slug", "=", "about-the-company")->first();
+        $this->homeArticle = Page::query()->where("slug", "=", "home-article")->first();
     }
 
 }

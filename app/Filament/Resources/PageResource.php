@@ -52,6 +52,10 @@ class PageResource extends Resource
                     ->minFiles(1)
                     ->panelLayout('grid'),
 
+                Textarea::make('description')
+                    ->label('Краткое описание')
+                    ->autosize(),
+
                 RichEditor::make('content')
                     ->label('Содержимое страницы')
                     ->required(),

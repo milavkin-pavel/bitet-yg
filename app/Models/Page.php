@@ -13,6 +13,7 @@ class Page extends Model
         'title',
         'slug',
         'content',
+        'description',
         'images',
         'seo_title',
         'seo_description',
