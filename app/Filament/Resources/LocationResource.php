@@ -24,6 +24,7 @@ class LocationResource extends Resource
     protected static ?string $navigationLabel = 'Локации';
     protected static ?string $pluralLabel = 'Локации';
     protected static ?string $pluralModelLabel = 'Локации';
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Form $form): Form
     {
