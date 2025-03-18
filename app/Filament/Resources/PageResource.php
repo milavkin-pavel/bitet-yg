@@ -38,7 +38,9 @@ class PageResource extends Resource
                 TextInput::make('title')
                     ->label('Название')
                     ->required(),
+
                 TextInput::make('slug')
+                    ->disabledOn('edit')
                     ->label('URL')
                     ->required(),
 
@@ -95,9 +97,9 @@ class PageResource extends Resource
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                // Tables\Actions\BulkActionGroup::make([
+                //     Tables\Actions\DeleteBulkAction::make(),
+                // ]),
             ]);
     }
 
