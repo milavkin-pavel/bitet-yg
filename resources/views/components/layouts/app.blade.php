@@ -65,12 +65,11 @@
 
                         @guest
                             <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
-                            {{-- <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a> --}}
                         @endguest
 
                         @auth
                             <a href="{{route('orders')}}" class="header__tickets-btn">Мои билеты</a>
-                            {{-- <a href="#" class="header__return-btn">Вернуть билет</a> --}}
+                            <a href="{{route('logout')}}" class="header__return-btn">Выйти</a>
                         @endauth
 
                     </div>
@@ -84,8 +83,14 @@
                                 <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
                             </ul>
                             <div class="header__user-buttons header__user-buttons--small">
-                                <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
-                                {{-- <a href="#" data-popup="#sign-in" class="header__return-btn">Вернуть билет</a> --}}
+                                @guest
+                                    <a href="#" data-popup="#sign-in" class="header__tickets-btn">Мои билеты</a>
+                                @endguest
+
+                                @auth
+                                    <a href="{{route('orders')}}" class="header__tickets-btn">Мои билеты</a>
+                                    <a href="{{route('logout')}}" class="header__return-btn">Выйти</a>
+                                @endauth
                             </div>
                         </nav>
                     </div>

@@ -8,6 +8,7 @@ use App\Livewire\Pages\News\NewsItem;
 use App\Livewire\Pages\Articles\ArticlesList;
 use App\Livewire\Pages\Articles\ArticlesItem;
 use App\Livewire\Pages\Orders;
+use App\Livewire\Pages\Logout;
 use App\Livewire\Pages\Tickets\CreateTicket;
 use App\Livewire\Pages\Tickets\PayTicket;
 use App\Livewire\Pages\YooReturn;
@@ -36,4 +37,5 @@ Route::get('/yoo-return', YooReturn::class)->name('yoo-return');
 
 Route::group(['middleware' => ['auth']], function () { 
 	Route::get('/orders', Orders::class)->name('orders');
+	Route::get('/logout', Logout::class)->name('logout');
 });
