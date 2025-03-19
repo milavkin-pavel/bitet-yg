@@ -55,8 +55,14 @@
                     <a href="{{route('home')}}" class="header__logo">
                         <img src="{{Vite::image('logo.svg')}}" alt="logo">
                     </a>
-                    <ul>
-                        <li><a href="{{route('home')}}">Купить билет</a></li>
+                    <ul x-data>
+
+                        @if(Route::currentRouteName() == 'home')
+                            <li><a href="{{route('home')}}" @click.prevent="$('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)">Купить билет</a></li>
+                        @else
+                            <li><a href="{{route('home')}}">Купить билет</a></li>
+                        @endif
+
                         <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                         <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
                         <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
@@ -77,7 +83,9 @@
                         <button type="button" class="menu__icon icon-menu"><span></span></button>
                         <nav class="menu__body">
                             <ul>
+
                                 <li><a href="{{route('home')}}">Купить билет</a></li>
+
                                 <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                                 <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
                                 <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
