@@ -17,7 +17,7 @@
     <meta property="og:url" content="{{\Illuminate\Support\Facades\URL::current()}}"/>
     <meta property="og:site_name" content="Билет ЮГ"/>
     <meta property="og:type" content="website"/>
-    <meta name="description" content=""/>
+    <meta name="description" content="@yield('seo_description')"/>
     @livewireStyles
     @vite([
         'resources/css/app.css',

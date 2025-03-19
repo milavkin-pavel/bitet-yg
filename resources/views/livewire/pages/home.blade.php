@@ -1,4 +1,6 @@
 @section('title', 'Главная')
+@section('seo_title', $homeArticle->seo_title)
+@section('seo_description', $homeArticle->seo_description)
 <main class="page">
     <div class="page__container">
 
