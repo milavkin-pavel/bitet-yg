@@ -2,7 +2,9 @@
 
 namespace App\Livewire\PopUps;
 
+use App\Mail\BusRentalEmail;
 use App\Models\BusRentalRequest;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
@@ -28,7 +30,11 @@ class BusRental extends Component
     #[ValidatesRecaptcha]
     public function createRental(){
         $validatedData = $this->validate();
-        BusRentalRequest::query()->create($validatedData);
+        $busRentalRequest = BusRentalRequest::query()->create($validatedData);
+
+        Mail::to(config('app.manager_email'))
+            ->send(new BusRentalEmail($busRentalRequest));
+
         $this->createStatus = true;
         $this->reset(['name', 'phone']);
     }

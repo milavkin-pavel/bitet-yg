@@ -2,7 +2,9 @@
 
 namespace App\Livewire\PopUps;
 
+use App\Mail\LeftMessageEmail;
 use App\Models\LeftMessage;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use DutchCodingCompany\LivewireRecaptcha\ValidatesRecaptcha;
@@ -31,7 +33,11 @@ class LeaveMessage extends Component
     #[ValidatesRecaptcha]
     public function leaveMessage(){
         $validatedData = $this->validate();
-        LeftMessage::query()->create($validatedData);
+        $leftMessage = LeftMessage::query()->create($validatedData);
+        
+        Mail::to(config('app.manager_email'))
+            ->send(new LeftMessageEmail($leftMessage));
+
         $this->createStatus = true;
         $this->reset(['name', 'phone', 'message']);
     }
