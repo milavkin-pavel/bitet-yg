@@ -175,6 +175,10 @@ h6 {
   font-size: inherit;
 }
 
+ol{
+  list-style-type: decimal; 
+}
+
 body {
   background-color: #ececec;
 }

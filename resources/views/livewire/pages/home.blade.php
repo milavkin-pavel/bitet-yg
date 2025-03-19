@@ -15,7 +15,7 @@
                 <div class="slide-block__swiper">
 
                     @foreach($popularBusRoutes as $popularBusRoute)
-                    <div class="slide-block__slide">
+                    <div class="slide-block__slide pop-bus-route">
                         <a href="#" @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>

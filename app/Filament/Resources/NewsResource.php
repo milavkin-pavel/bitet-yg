@@ -8,6 +8,7 @@ use App\Models\News;
 use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -43,7 +44,9 @@ class NewsResource extends Resource
                     ->label('Дата')
                     ->required()
                     ->default(date('d.m.Y')),
-                MarkdownEditor::make('content')->required(),
+
+                RichEditor::make('content')
+                    ->required(),
 
                 Forms\Components\FileUpload::make('images')
                     ->label('Изображение')
