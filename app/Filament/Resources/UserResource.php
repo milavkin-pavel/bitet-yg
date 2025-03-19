@@ -75,7 +75,22 @@ class UserResource extends Resource
                 TextColumn::make('created_at')
                     ->sortable()
                     ->label('Дата'),
+
+                TextColumn::make('canBuyTickets')
+                    ->label('Может купить билет?')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'Да' => 'gray',
+                        'Нет' => 'danger',
+                    })
+
             ])
+            ->recordClasses(fn (Model $record) => match ($record->canBuyTickets) {
+                'draft' => 'opacity-30',
+                'Да' => 'border-s-2 border-orange-600 dark:border-orange-300 2',
+                'Нет' => 'border-s-2 border-green-600 dark:border-green-300',
+                default => null,
+            })
             ->filters([
                 //
             ])
