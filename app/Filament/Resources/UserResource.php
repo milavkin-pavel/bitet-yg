@@ -85,12 +85,12 @@ class UserResource extends Resource
                     })
 
             ])
-            ->recordClasses(fn (Model $record) => match ($record->canBuyTickets) {
-                'draft' => 'opacity-30',
-                'Да' => 'border-s-2 border-orange-600 dark:border-orange-300 2',
-                'Нет' => 'border-s-2 border-green-600 dark:border-green-300',
-                default => null,
-            })
+            // ->recordClasses(fn (Model $record) => match ($record->canBuyTickets) {
+            //     'draft' => 'opacity-30',
+            //     'Да' => 'border-s-2 border-orange-600 dark:border-orange-300 2',
+            //     'Нет' => 'border-s-2 border-green-600 dark:border-green-300',
+            //     default => null,
+            // })
             ->filters([
                 //
             ])
