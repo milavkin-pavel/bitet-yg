@@ -155,6 +155,6 @@ return [
         'secretKey' => 'test_wrUkXVdqpLYhiwlE28dOzGuq2Eg8jE0-wrOOWWWiKbs',
     ],
 
-    'manager_email' => 'pvl.katsuba@gmail.com',
+    'manager_email' => 'kashirina93marina@yandex.ru',
 
 ];
