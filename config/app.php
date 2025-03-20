@@ -123,8 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
-    
-
     "genders" => [
         "М" => "Мужчина",
         "Ж" => "Женщина",
@@ -147,16 +145,5 @@ return [
         5 => "Свидетельство о рождении",
         9 => "Военный билет военнослужащего срочной службы",
     ],
-
-    // 'yookassa' => [
-    //     'shopId' => 1050017,
-    //     'secretKey' => 'test_wrUkXVdqpLYhiwlE28dOzGuq2Eg8jE0-wrOOWWWiKbs',
-    // ],
-
-    // 'manager_email' => 'kashirina93marina@yandex.ru',
-
-    // "BILET_API_BASE_URL" => "https://85.173.114.43:9443/AVNordCopy/hs/ra",
-    // "BILET_API_LOGIN" => "shikov",
-    // "BILET_API_PASSWORD" => "SklFd4&nxWp",
 
 ];
