@@ -44,7 +44,9 @@ class CreateTicket extends Component
             'passengers.*.numberBaggage' => 'integer|max:2',
             'passengers.*.birthday' => [
                 'required',
-                Rule::date()->format('Y-m-d'),
+                'date_format:Y-m-d',
+                'before_or_equal:today',
+                'after_or_equal:150 years ago',
             ],
             'passengers.*.numberDocument' => 'required|min:3',
         ];
@@ -76,6 +78,9 @@ class CreateTicket extends Component
             'passengers.*.otchestvo' => 'Введите отчество',
             'passengers.*.numberBaggage' => 'Неверное кол-во багажа',
             'passengers.*.birthday' => 'Введите дату рождения верно',
+            'passengers.*.birthday.date_format' => 'Неверный формат даты рождения (требуется ГГГГ-ММ-ДД)',
+            'passengers.*.birthday.before_or_equal' => 'Дата рождения не может быть в будущем',
+            'passengers.*.birthday.after_or_equal' => 'Возраст не может превышать 150 лет',
             'passengers.*.numberDocument' => 'Введите серию и номер документа',
         ];
     }
