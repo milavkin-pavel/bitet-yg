@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Settings as SettingsModel;
+use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Pages\Page;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
+
+class EditSettings extends Page
+{
+    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string $view = 'filament.pages.edit-settings';
+    
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $settings = SettingsModel::query()->first();
+        $this->form->fill($settings ? $settings->toArray() : []);
+    }
+
+    protected function getFormActions(): array
+    {
+        return [
+            Action::make('save')
+                ->label('Сохранить')
+                ->submit('save')
+                ->color('primary'),
+        ];
+    }
+
+    public function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Section::make('ЮKassa')
+                    ->schema([
+                        TextInput::make('yk_shop_id')
+                            ->autocomplete(false)
+                            ->label('Shop ID')
+                            ->required(),
+                        TextInput::make('yk_secret_key')
+                            ->autocomplete(false)
+                            ->label('Secret Key')
+                            ->required(),
+                    ]),
+                
+                Section::make('Уведомления')
+                    ->schema([
+                        TextInput::make('manager_email')
+                            ->label('Email менеджера')
+                            ->autocomplete(false)
+                            ->email()
+                            ->required(),
+                    ]),
+                
+                Section::make('API Билетной кассы')
+                    ->schema([
+                        TextInput::make('ticket_api_url')
+                            ->label('API URL')
+                            ->autocomplete(false)
+                            ->url()
+                            ->required(),
+                        TextInput::make('ticket_api_login')
+                            ->label('Логин')
+                            ->autocomplete(false)
+                            ->required(),
+                        TextInput::make('ticket_api_password')
+                            ->label('Пароль')
+                            ->autocomplete(false)
+                            ->password()
+                            ->revealable()
+                            ->required(),
+                    ]),
+            ])
+            ->statePath('data');
+    }
+
+    public function save(): void
+    {
+        $data = $this->form->getState();
+        
+        $settings = SettingsModel::query()->firstOrNew();
+        $settings->fill($data);
+        $settings->save();
+        
+        $this->form->fill($settings->toArray());
+        
+        $this->dispatch('notify', 
+            type: 'success',
+            message: 'Настройки успешно сохранены'
+        );
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Настройки системы';
+    }
+}

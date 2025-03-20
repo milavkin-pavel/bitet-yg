@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Tickets;
 
 use App\Mail\TicketCreated;
+use App\Models\Settings;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use App\Models\User;
@@ -351,8 +352,9 @@ class CreateTicket extends Component
 
         }
 
+        $settings = Settings::query()->first();
         $yooClient = new \YooKassa\Client();
-        $yooClient->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+        $yooClient->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
 
         try {
             $idempotenceKey = uniqid('', true);

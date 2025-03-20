@@ -1,0 +1,76 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
+
+class Settings extends Model
+{
+    protected $fillable = [
+        'yk_shop_id',
+        'yk_secret_key',
+        'manager_email',
+        'ticket_api_url',
+        'ticket_api_login',
+        'ticket_api_password'
+    ];
+
+    // Все шифруемые поля
+    protected $encrypted = [
+        'yk_shop_id',
+        'yk_secret_key', 
+        'manager_email',
+        'ticket_api_url',
+        'ticket_api_login',
+        'ticket_api_password'
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    // Автоматическое шифрование при сохранении
+    public function setAttribute($key, $value)
+    {
+        if (in_array($key, $this->encrypted) && !empty($value)) {
+            $value = Crypt::encryptString($value);
+        }
+        
+        return parent::setAttribute($key, $value);
+    }
+
+    // Автоматическая дешифровка при получении
+    public function getAttribute($key)
+    {
+        $value = parent::getAttribute($key);
+        
+        if (in_array($key, $this->encrypted) && !empty($value)) {
+            try {
+                $value = Crypt::decryptString($value);
+            } catch (\Exception $e) {
+                // В случае ошибки дешифровки возвращаем исходное значение
+            }
+        }
+        
+        return $value;
+    }
+
+    // Для правильной работы с массивами
+    public function attributesToArray()
+    {
+        $attributes = parent::attributesToArray();
+        
+        foreach ($this->encrypted as $key) {
+            if (isset($attributes[$key])) {
+                try {
+                    $attributes[$key] = Crypt::decryptString($attributes[$key]);
+                } catch (\Exception $e) {
+                    // Оставляем зашифрованное значение при ошибке
+                }
+            }
+        }
+        
+        return $attributes;
+    }
+}

@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\BiletAPI;
 
+use App\Models\Settings;
 use Illuminate\Support\Facades\Http;
 use function PHPUnit\Framework\returnArgument;
 
@@ -16,9 +17,11 @@ class BiletAPI
 
 	function __construct()
 	{
-		$this->baseURL = config('app.BILET_API_BASE_URL');
-		$this->login = config('app.BILET_API_LOGIN');
-		$this->password = config('app.BILET_API_PASSWORD');
+		$settings = Settings::query()->first();
+
+		$this->baseURL = $settings->ticket_api_url;
+		$this->login = $settings->ticket_api_login;
+		$this->password = $settings->ticket_api_password;
 
 		if (empty($this->baseURL)) {
 			throw new \Exception("Empty baseURL", 1);

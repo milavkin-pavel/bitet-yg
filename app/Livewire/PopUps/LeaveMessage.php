@@ -4,6 +4,7 @@ namespace App\Livewire\PopUps;
 
 use App\Mail\LeftMessageEmail;
 use App\Models\LeftMessage;
+use App\Models\Settings;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -34,8 +35,10 @@ class LeaveMessage extends Component
     public function leaveMessage(){
         $validatedData = $this->validate();
         $leftMessage = LeftMessage::query()->create($validatedData);
+
+        $settings = Settings::query()->first();
         
-        Mail::to(config('app.manager_email'))
+        Mail::to($settings->manager_email)
             ->send(new LeftMessageEmail($leftMessage));
 
         $this->createStatus = true;

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Models\Settings;
 use App\Models\Ticket;
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Contracts\View\View;
@@ -93,8 +94,9 @@ class OrdersItem extends Component
             $this->defineCanReturnTicket();
 
             // YooKassa return ticket
+            $settings = Settings::query()->first();
             $client = new \YooKassa\Client();
-            $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+            $client->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
 
             try{
                 $response = $client->createRefund(

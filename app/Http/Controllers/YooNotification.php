@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Settings;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use Illuminate\Http\Request;
@@ -60,7 +61,8 @@ class YooNotification extends Controller
             abort(400);
         }
 
-        $client->setAuth(config('app.yookassa.shopId'), config('app.yookassa.secretKey'));
+        $settings = Settings::query()->first();
+        $client->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
         
         // Получим актуальную информацию о платеже
         if ($paymentInfo = $client->getPaymentInfo($someData['paymentId'])) {
