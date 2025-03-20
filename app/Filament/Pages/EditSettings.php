@@ -7,6 +7,7 @@ use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
@@ -92,11 +93,12 @@ class EditSettings extends Page
         $settings->save();
         
         $this->form->fill($settings->toArray());
-        
-        $this->dispatch('notify', 
-            type: 'success',
-            message: 'Настройки успешно сохранены'
-        );
+
+        Notification::make()
+            ->title('Успешно')
+            ->body('Настройки успешно сохранены')
+            ->success()
+            ->send();
     }
 
     public static function getNavigationLabel(): string
