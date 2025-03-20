@@ -47,6 +47,8 @@ class EditSettings extends Page
                         TextInput::make('yk_secret_key')
                             ->autocomplete(false)
                             ->label('Secret Key')
+                            ->password()
+                            ->revealable()
                             ->required(),
                     ]),
                 
