@@ -16,6 +16,9 @@ class EditSettings extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static string $view = 'filament.pages.edit-settings';
+    protected static ?string $title = 'Настройки системы';
+
+    protected static ?string $navigationGroup = 'Settings';
     
     public ?array $data = [];
 
