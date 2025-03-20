@@ -41,7 +41,7 @@ return [
      |
      */
     'ignore_groups' => [
-        // 'auth',
+        'filament-translation-manager::messages',
     ],
 
     /*

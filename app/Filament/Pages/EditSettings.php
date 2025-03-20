@@ -16,9 +16,9 @@ class EditSettings extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static string $view = 'filament.pages.edit-settings';
-    protected static ?string $title = 'Настройки системы';
+    protected static ?string $title = 'Доступы';
 
-    protected static ?string $navigationGroup = 'Settings';
+    protected static ?string $navigationGroup = 'Настройки';
     
     public ?array $data = [];
 
@@ -106,6 +106,6 @@ class EditSettings extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'Настройки системы';
+        return 'Доступы';
     }
 }
