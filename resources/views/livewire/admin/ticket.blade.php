@@ -52,6 +52,10 @@
                 <strong>Оплачено:</strong> @money($record->price * $record->getExtraChargeMultiFactor()) руб.
             </div>
 
+            <div>
+                <strong>Наценка:</strong> @money(($record->price * $record->getExtraChargeMultiFactor()) - $record->price) руб [{{$record->extra_charge_ticket}}%]
+            </div>
+
             @if(!empty($record->yoo_payment_id))
                 <div>
                     <strong>YooKassa ID:</strong> {{$record->yoo_payment_id}}
