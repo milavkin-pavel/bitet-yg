@@ -177,25 +177,25 @@
                                 <div class="buy-ticket__price-block">
                                     <span>Стоимость билета</span>
                                     <p class="buy-ticket__price">
-                                        <span>@money($passenger['price'])</span> руб.
+                                        <span>@money($passenger['price'] * $extra_charge_multofactor)</span> руб.
                                     </p>
                                 </div>
                                 <div class="buy-ticket__price-block">
                                     <span>Сервисный сбор</span>
                                     <p class="buy-ticket__price">
-                                        <span>@money($passenger['priceServiceCharge'])</span> руб.
+                                        <span>@money($passenger['priceServiceCharge'] * $extra_charge_multofactor)</span> руб.
                                     </p>
                                 </div>
                                 <div class="buy-ticket__price-block">
                                     <span>Багаж</span>
                                     <p class="buy-ticket__price">
-                                        <span>@money($passenger['numberBaggage'] * $passenger['priceBaggage'])</span> руб.
+                                        <span>@money($passenger['numberBaggage'] * $passenger['priceBaggage'] * $extra_charge_multofactor)</span> руб.
                                     </p>
                                 </div>
                                 <div class="buy-ticket__full-price">
                                     <span>ИТОГО</span>
                                     <p class="buy-ticket__price">
-                                        <span>@money($passenger['price'] + $passenger['priceServiceCharge'] + ($passenger['numberBaggage'] * $passenger['priceBaggage']))</span> руб.
+                                        <span>@money( ($passenger['price'] + $passenger['priceServiceCharge'] + ($passenger['numberBaggage'] * $passenger['priceBaggage']) ) * $extra_charge_multofactor )</span> руб.
                                     </p>
                                 </div>
                                 {{-- <div class="buy-ticket__form-line-block buy-ticket__form-line-block--two-cols">
@@ -273,13 +273,12 @@
                             </label>
                         </div>
                     </div>
-
                     
                 </div>
 
                 <div class="buy-ticket__final-price-block">
                     <div class="buy-ticket__final-price">
-                        ВСЕГО К ОПЛАТЕ: <p><span>@money($totalTicketPrice)</span> руб.</p>
+                        ВСЕГО К ОПЛАТЕ: <p><span>@money($totalTicketPrice * $extra_charge_multofactor)</span> руб.</p>
                     </div>
                     <p class="buy-ticket__form-warning">
                         Нажимая на кнопку «ПЕРЕЙТИ К ОПЛАТЕ» Вы подтверждаете согласие с условиями <a href="{{route('page', ['slug' => 'public-offer'])}}">Публичной

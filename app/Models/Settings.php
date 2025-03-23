@@ -12,7 +12,8 @@ class Settings extends Model
         'manager_email',
         'ticket_api_url',
         'ticket_api_login',
-        'ticket_api_password'
+        'ticket_api_password',
+        'extra_charge_ticket',
     ];
 
     // Все шифруемые поля
@@ -22,7 +23,7 @@ class Settings extends Model
         'manager_email',
         'ticket_api_url',
         'ticket_api_login',
-        'ticket_api_password'
+        'ticket_api_password',
     ];
 
     protected $casts = [
@@ -73,4 +74,17 @@ class Settings extends Model
         
         return $attributes;
     }
+    /**
+     * @return float
+     */
+    public function getExtraChargeMultiFactor()
+    {
+        return $this->extra_charge_ticket / 100;
+    }
+
+    public function getExtraChargeMultiFactor2()
+    {
+        return 1 + ($this->extra_charge_ticket / 100);
+    }
+
 }

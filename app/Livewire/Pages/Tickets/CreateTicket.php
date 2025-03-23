@@ -22,6 +22,9 @@ class CreateTicket extends Component
 {
     #[Locked]
     public $trip;
+
+    #[Locked]
+    public $extra_charge_multofactor;
     
     public $totalTicketPrice;
     public $passengers = [];
@@ -271,6 +274,8 @@ class CreateTicket extends Component
 
         $this->calculateTotalPrice();
 
+        $settings = Settings::query()->first();
+
         $idDepartPlace = session('idDepartPlace');
         $idArrivePlace = $this->trip['idArrivePlace'];
 
@@ -328,6 +333,7 @@ class CreateTicket extends Component
             "departAddress" => $fromLocation['address'],
             "arrivalName" => $toLocation['name'],
             "arrivalAddress" => $toLocation['address'],
+            "extra_charge_ticket" => $settings->extra_charge_ticket,
         ]);
 
         foreach ($this->passengers as $passenger) {
@@ -356,8 +362,7 @@ class CreateTicket extends Component
             ]);
 
         }
-
-        $settings = Settings::query()->first();
+        
         $yooClient = new \YooKassa\Client();
         $yooClient->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
 
@@ -366,7 +371,7 @@ class CreateTicket extends Component
             $response = $yooClient->createPayment(
                 array(
                     'amount' => array(
-                        'value' => $this->totalTicketPrice,
+                        'value' => $this->totalTicketPrice * $this->extra_charge_multofactor,
                         'currency' => 'RUB',
                     ),
                     'confirmation' => array(
@@ -389,7 +394,7 @@ class CreateTicket extends Component
                                 'description' => 'Билет на автобус №' . $ticket->id,
                                 'quantity' => '1.00',
                                 'amount' => array(
-                                    'value' => $this->totalTicketPrice,
+                                    'value' => $this->totalTicketPrice * $this->extra_charge_multofactor,
                                     'currency' => 'RUB'
                                 ),
                                 'vat_code' => '2',
@@ -436,6 +441,9 @@ class CreateTicket extends Component
         if (Auth::check()) {
             $this->phone = Auth::user()->phone;
         }
+
+        $settings = Settings::query()->first();
+        $this->extra_charge_multofactor = 1 + $settings->getExtraChargeMultiFactor();
 
     }
 

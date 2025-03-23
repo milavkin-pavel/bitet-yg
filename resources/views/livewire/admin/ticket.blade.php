@@ -49,7 +49,7 @@
             @endif
 
             <div>
-                <strong>Оплачено:</strong> @money($record->price) руб.
+                <strong>Оплачено:</strong> @money($record->price * $record->getExtraChargeMultiFactor()) руб.
             </div>
 
             @if(!empty($record->yoo_payment_id))
@@ -78,6 +78,7 @@
 
             <div style="width: 33.3%">
 
+                <div> <strong>Тип</strong> <span>{{$passenger->type}}</span> </div>
                 <div> <strong>Место</strong> <span>{{$passenger->numberSeat}}</span> </div>
                 <div> <strong>Статус</strong> <span>{{$passenger->status}}</span> </div>
 
@@ -92,7 +93,7 @@
 
             <div style="width: 33.3%">
 
-                <div> <strong>Стоимость</strong> <span>@money($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage)) руб.</span> </div>
+                <div> <strong>Стоимость</strong> <span>@money(($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage)) * $record->getExtraChargeMultiFactor() ) руб.</span> </div>
                 
             </div>
                 

@@ -16,7 +16,7 @@ class EditSettings extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static string $view = 'filament.pages.edit-settings';
-    protected static ?string $title = 'Доступы';
+    protected static ?string $title = 'Основные настройки';
 
     protected static ?string $navigationGroup = 'Настройки';
     
@@ -42,6 +42,18 @@ class EditSettings extends Page
     {
         return $form
             ->schema([
+
+                Section::make('Билеты')
+                    ->schema([
+                        TextInput::make('extra_charge_ticket')
+                            ->label('Наценка на билет в процентах')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->autocomplete(false)
+                            ->required(),
+                    ]),
+
                 Section::make('ЮKassa')
                     ->schema([
                         TextInput::make('yk_shop_id')
@@ -106,6 +118,6 @@ class EditSettings extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'Доступы';
+        return 'Основные настройки';
     }
 }

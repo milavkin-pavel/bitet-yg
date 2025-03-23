@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Modules;
 
+use App\Models\Settings;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -10,6 +11,9 @@ class TripListItem extends Component
 {
     #[Locked]
     public $trip;
+
+    #[Locked]
+    public $trip_extra_charge_rub;
 
     #[Locked]
     public $from;
@@ -30,12 +34,15 @@ class TripListItem extends Component
         $this->redirectRoute('buy-ticket');
     }
 
-    public function mount($trip='')
+    public function mount($trip)
     {
         $this->trip = $trip;
         $this->from = session('trip-from-selected');
         $this->to = session('trip-to-selected');
         $this->travelTimeDefineStr();
+
+        $settings = Settings::query()->first();
+        $this->trip_extra_charge_rub = $trip['price'] * $settings->getExtraChargeMultiFactor();
     }
 
     private function travelTimeDefineStr(): void{

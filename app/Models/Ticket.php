@@ -19,6 +19,11 @@ class Ticket extends Model
         "flagWC" => 0,
     ];
 
+    public function getExtraChargeMultiFactor()
+    {
+        return 1 + ($this->extra_charge_ticket / 100);
+    }
+
     /**
      * @return HasMany<TicketPassenger,Ticket>
      */
