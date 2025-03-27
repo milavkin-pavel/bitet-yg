@@ -47,9 +47,7 @@ class TicketResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-
                 Livewire::make(\App\Livewire\Admin\Ticket::class),
-
             ]);
     }
 
@@ -95,6 +93,9 @@ class TicketResource extends Resource
                 Tables\Actions\EditAction::make()
                     ->modal()
                     ->modalWidth(MaxWidth::SevenExtraLarge)
+                    ->url(null)
+                    ->modalSubmitAction(false)
+                    ->modalCancelAction(false)
                     ->label('Смотреть'),
             ])
             ->bulkActions([
@@ -117,7 +118,7 @@ class TicketResource extends Resource
         return [
             'index' => Pages\ListTickets::route('/'),
             // 'create' => Pages\CreateTicket::route('/create'),
-            'edit' => Pages\EditTicket::route('/{record}/edit'),
+            // 'edit' => Pages\EditTicket::route('/{record}/edit'),
         ];
     }
 
