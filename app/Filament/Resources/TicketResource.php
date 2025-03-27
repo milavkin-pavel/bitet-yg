@@ -91,9 +91,9 @@ class TicketResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
-                    ->url(null)
                     ->modal()
                     ->modalWidth(MaxWidth::SevenExtraLarge)
+                    ->url(null)
                     ->modalSubmitAction(false)
                     ->modalCancelAction(false)
                     ->label('Смотреть'),
@@ -118,7 +118,7 @@ class TicketResource extends Resource
         return [
             'index' => Pages\ListTickets::route('/'),
             // 'create' => Pages\CreateTicket::route('/create'),
-            'edit' => Pages\EditTicket::route('/{record}/edit'),
+            // 'edit' => Pages\EditTicket::route('/{record}/edit'),
         ];
     }
 
