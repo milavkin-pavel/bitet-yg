@@ -1,0 +1,6 @@
+.custom-info-block {
+    @apply p-4 mb-4 rounded-lg bg-primary-100 dark:bg-gray-800;
+}
+.custom-info-text {
+    @apply font-medium text-primary-700 dark:text-gray-300;
+}
