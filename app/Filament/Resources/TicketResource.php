@@ -30,6 +30,7 @@ class TicketResource extends Resource
 
     protected static ?string $model = Ticket::class;
     protected static ?string $navigationIcon = 'heroicon-o-ticket';
+    protected static ?int $navigationSort = -11;
 
     protected static ?string $label = 'Билеты';
     protected static ?string $modelLabel = 'Билеты';
