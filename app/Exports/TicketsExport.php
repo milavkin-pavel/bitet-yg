@@ -68,13 +68,16 @@ class TicketsExport implements FromCollection, WithHeadings, WithEvents, WithSty
         return $this->getTicketPassengersBuilder()
             ->get()
             ->map(function($ticketPassenger) {
+
+            	$totalTicketPrice = $ticketPassenger->price + $ticketPassenger->priceBaggage + $ticketPassenger->priceServiceCharge;
+
                 return [
                     '№ билета' => $ticketPassenger->numberTicket,
                     'ФИО' => "{$ticketPassenger->family} {$ticketPassenger->name} {$ticketPassenger->otchestvo}",
                     'Дата и время операции' => $ticketPassenger->created_at,
                     'Операция' => ($ticketPassenger->status == 'Оплачен') ? 'Оплата' : 'Возврат',
-                    'Покупка: цена + багаж' => ($ticketPassenger->status == 'Оплачен') ? $ticketPassenger->price : '',
-            		'Возврат: цена + багаж' => ($ticketPassenger->status == 'Отменен') ? $ticketPassenger->price : '',
+                    'Покупка: цена + багаж' => ($ticketPassenger->status == 'Оплачен') ? $totalTicketPrice : '',
+            		'Возврат: цена + багаж' => ($ticketPassenger->status == 'Отменен') ? $totalTicketPrice : '',
                 ];
             });
     }
@@ -142,13 +145,21 @@ class TicketsExport implements FromCollection, WithHeadings, WithEvents, WithSty
                 // Добавляем итоговую строку
                 $lastDataRow = 4 + $this->totalRows; // 4 - начальная строка данных
                 $totalRow = $lastDataRow + 1;
+
+                $sumPaid = $this->getTicketPassengersBuilder()->where('status', 'Оплачен')->sum('price')
+                	+ $this->getTicketPassengersBuilder()->where('status', 'Оплачен')->sum('priceBaggage');
+                	+ $this->getTicketPassengersBuilder()->where('status', 'Оплачен')->sum('priceServiceCharge');
+                
+                $sumСancelled = $this->getTicketPassengersBuilder()->where('status', 'Отменен')->sum('price')
+                	+ $this->getTicketPassengersBuilder()->where('status', 'Отменен')->sum('priceBaggage');
+                	+ $this->getTicketPassengersBuilder()->where('status', 'Отменен')->sum('priceServiceCharge');
                 
                 $event->sheet->setCellValue("A{$totalRow}", 'Итого');
                 $event->sheet->setCellValue("B{$totalRow}", '');
                 $event->sheet->setCellValue("C{$totalRow}", 'Количество билетов');
                 $event->sheet->setCellValue("D{$totalRow}", $this->totalRows);
-                $event->sheet->setCellValue("E{$totalRow}", $this->getTicketPassengersBuilder()->where('status', 'Оплачен')->sum('price') );
-                $event->sheet->setCellValue("F{$totalRow}", $this->getTicketPassengersBuilder()->where('status', 'Отменен')->sum('price'));
+                $event->sheet->setCellValue("E{$totalRow}", $sumPaid);
+                $event->sheet->setCellValue("F{$totalRow}", $sumСancelled);
                 
                 // Стили для итоговой строки
                 $event->sheet->getStyle("A{$totalRow}:F{$totalRow}")->applyFromArray([
