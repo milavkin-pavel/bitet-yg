@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Guava\FilamentNestedResources\Ancestor;
 use Guava\FilamentNestedResources\Concerns\NestedResource;
@@ -92,7 +93,12 @@ class UserResource extends Resource
             //     default => null,
             // })
             ->filters([
-                //
+                SelectFilter::make('canBuyTickets')
+                    ->label('Может купить билет?')
+                    ->options([
+                        'Да' => 'Да',
+                        'Нет' => 'Нет',
+                    ])
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
