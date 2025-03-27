@@ -50,7 +50,7 @@ class TicketsRelationManager extends RelationManager
                 TextColumn::make('price')
                     ->sortable()
                     ->alignment('end') // Выравнивание по правому краю
-                    ->formatStateUsing(fn ($state) => number_format($state, 2, ',', ' ') . ' ₽')
+                    ->formatStateUsing(fn ($state) => number_format($state, 0, ' ', ' ') . ' ₽')
                     ->label('Стоимость'),
 
                 TextColumn::make('status')
@@ -58,7 +58,7 @@ class TicketsRelationManager extends RelationManager
                     ->badge()
                     ->formatStateUsing(function ($state, $record) {
                         if ($state === 'Возвращен') {
-                            $formattedAmount = number_format($record->totalReturn, 2);
+                            $formattedAmount = number_format($record->totalReturn, 0, ' ', ' ');
                             return "Возвращено ($formattedAmount руб.)";
                         }
                         return $state;
