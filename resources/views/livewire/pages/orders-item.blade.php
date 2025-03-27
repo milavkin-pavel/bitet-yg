@@ -34,7 +34,7 @@
             </p>
             @if($ticket->status == 'Оплачен')
             <p>
-                Оплачено: <span class="ticket__red">@money($ticket->price) &nbsp;Р</span>
+                Оплачено: <span class="ticket__red">@money($ticket->price * $ticket->getExtraChargeMultiFactor()) &nbsp;Р</span>
             </p>
             @endif
 
@@ -113,7 +113,7 @@
         </div>
         <div class="ticket__block">
             <p class="ticket__bold">
-                Стоимость: <span class="ticket__red">@money($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage))&nbsp;Р</span>
+                Стоимость: <span class="ticket__red">@money( ($passenger->price + ($passenger->numberBaggage * $passenger->priceBaggage) ) * $ticket->getExtraChargeMultiFactor() )&nbsp;Р</span>
             </p>
 
             {{-- <p class="ticket__bold">
