@@ -40,15 +40,29 @@ class TicketsRelationManager extends RelationManager
             ->recordTitleAttribute('idVedomost')
             ->columns([
                 Tables\Columns\TextColumn::make('idVedomost')
+                    ->searchable()
                     ->label('№ Билета'),
 
                 TextColumn::make('created_at')
                     ->sortable()
                     ->label('Дата'),
 
+                TextColumn::make('price')
+                    ->sortable()
+                    ->alignment('end') // Выравнивание по правому краю
+                    ->formatStateUsing(fn ($state) => number_format($state, 2, ',', ' ') . ' ₽')
+                    ->label('Стоимость'),
+
                 TextColumn::make('status')
                     ->label('Статус')
                     ->badge()
+                    ->formatStateUsing(function ($state, $record) {
+                        if ($state === 'Возвращен') {
+                            $formattedAmount = number_format($record->totalReturn, 2);
+                            return "Возвращено ($formattedAmount руб.)";
+                        }
+                        return $state;
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'Черновик' => 'gray',
                         'Создан' => 'gray',
