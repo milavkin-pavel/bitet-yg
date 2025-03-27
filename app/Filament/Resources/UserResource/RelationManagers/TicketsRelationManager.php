@@ -5,12 +5,14 @@ namespace App\Filament\Resources\UserResource\RelationManagers;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Guava\FilamentNestedResources\Concerns\NestedRelationManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Forms\Components\Livewire;
 
 class TicketsRelationManager extends RelationManager
 {
@@ -26,10 +28,9 @@ class TicketsRelationManager extends RelationManager
     public function form(Form $form): Form
     {
         return $form
+            ->columns(1)
             ->schema([
-                Forms\Components\TextInput::make('idVedomost')
-                    ->required()
-                    ->maxLength(255),
+                Livewire::make(\App\Livewire\Admin\Ticket::class),
             ]);
     }
 
@@ -65,6 +66,10 @@ class TicketsRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\EditAction::make()
                     ->modal()
+                    ->modalWidth(MaxWidth::SevenExtraLarge)
+                    ->url(null)
+                    ->modalSubmitAction(false)
+                    ->modalCancelAction(false)
                     ->label('Смотреть'),
                 // Tables\Actions\DeleteAction::make(),
             ])

@@ -47,9 +47,7 @@ class TicketResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-
                 Livewire::make(\App\Livewire\Admin\Ticket::class),
-
             ]);
     }
 
@@ -93,8 +91,11 @@ class TicketResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
+                    ->url(null)
                     ->modal()
                     ->modalWidth(MaxWidth::SevenExtraLarge)
+                    ->modalSubmitAction(false)
+                    ->modalCancelAction(false)
                     ->label('Смотреть'),
             ])
             ->bulkActions([
