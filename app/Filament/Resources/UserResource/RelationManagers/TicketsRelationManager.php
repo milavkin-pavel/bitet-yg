@@ -59,7 +59,7 @@ class TicketsRelationManager extends RelationManager
                     ->formatStateUsing(function ($state, $record) {
                         if ($state === 'Возвращен') {
                             $formattedAmount = number_format($record->totalReturn, 0, ' ', ' ');
-                            return "Возвращено ($formattedAmount руб.)";
+                            return "Возвращено ($formattedAmount ₽)";
                         }
                         return $state;
                     })
