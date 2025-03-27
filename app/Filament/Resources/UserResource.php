@@ -105,6 +105,7 @@ class UserResource extends Resource
                 //     Tables\Actions\DeleteBulkAction::make(),
                 // ]),
             ])
+            ->defaultPaginationPageOption(50)
             ->defaultSort('id', 'desc');
     }
 

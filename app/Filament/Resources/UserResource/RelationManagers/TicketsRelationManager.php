@@ -78,6 +78,7 @@ class TicketsRelationManager extends RelationManager
                 //     Tables\Actions\DeleteBulkAction::make(),
                 // ]),
             ])
+            ->defaultPaginationPageOption(25)
             ->defaultSort('id', 'desc');
     }
 }
