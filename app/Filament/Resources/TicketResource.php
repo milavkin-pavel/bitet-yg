@@ -6,6 +6,7 @@ use App\Filament\Resources\TicketResource\Pages;
 use App\Filament\Resources\TicketResource\RelationManagers;
 use App\Models\Ticket;
 use Filament\Forms;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Livewire;
 use Filament\Forms\Components\Section;
@@ -16,6 +17,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Guava\FilamentNestedResources\Ancestor;
@@ -103,6 +105,25 @@ class TicketResource extends Resource
                         'Возвращен' => 'Возвращен',
                         'Отменен' => 'Отменен',
                     ]),
+
+                Filter::make('created_at')
+                    ->form([
+                        DatePicker::make('created_from')
+                            ->label('Создан От'),
+                        DatePicker::make('created_until')
+                            ->label('Создан До'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['created_from'],
+                                fn (Builder $q) => $q->whereDate('created_at', '>=', $data['created_from'])
+                            )
+                            ->when(
+                                $data['created_until'],
+                                fn (Builder $q) => $q->whereDate('created_at', '<=', $data['created_until'])
+                            );
+                    })
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
