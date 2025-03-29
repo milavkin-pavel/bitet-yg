@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\ExportTickets;
 use App\Filament\Pages\MainDashboard;
 use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\TicketsChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -48,6 +49,7 @@ class YgAdminPanelProvider extends PanelProvider
             ->widgets([
                 // Widgets\AccountWidget::class,
                 StatsOverview::class,
+                TicketsChart::class,
                 // Widgets\FilamentInfoWidget::class,
             ])
             ->plugins([

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\BiletAPI\BiletAPI;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind('image_compress', function () {
             return new \App\Services\ImageCompress\ImageCompress();
         });
+
+        Carbon::setLocale('ru');
 
     }
 }

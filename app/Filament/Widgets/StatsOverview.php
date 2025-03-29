@@ -4,39 +4,106 @@ namespace App\Filament\Widgets;
 
 use App\Models\Ticket;
 use App\Models\User;
+use Carbon\CarbonPeriod;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Carbon\Carbon;
 
 class StatsOverview extends BaseWidget
 {
-    protected static ?string $component = 'stats-overview';
-    
     protected function getStats(): array
     {
-        $weekStart = Carbon::now()->subDays(7);
+        // Периоды для сравнения
+        $currentWeekStart = now()->subDays(7);
+        $previousWeekStart = now()->subDays(14);
+        $currentWeekEnd = now()->subDays(1);
+
+        // Данные по билетам
+        $currentTickets = Ticket::whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->count();
+        $previousTickets = Ticket::whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->count();
+        $ticketsChange = $this->calculatePercentageChange($currentTickets, $previousTickets);
+
+        // Данные по пользователям
+        $currentUsers = User::whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->count();
+        $previousUsers = User::whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->count();
+        $usersChange = $this->calculatePercentageChange($currentUsers, $previousUsers);
+
+        // Данные по суммам
+        $currentAmount = Ticket::whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->sum('price');
+        $previousAmount = Ticket::whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->sum('price');
+        $amountChange = $this->calculatePercentageChange($currentAmount, $previousAmount);
+
+        // Генерация данных для графиков
+        $ticketsChartData = $this->getChartData(Ticket::class);
+        $usersChartData = $this->getChartData(User::class);
 
         return [
-            Stat::make('Билетов за неделю', Ticket::where('created_at', '>=', $weekStart)->count())
-                ->description('+7% за последнюю неделю')
-                ->descriptionIcon('heroicon-o-ticket')
-                ->color('primary')
-                ->chart([7, 2, 5, 8, 3, 10, 15])
+            Stat::make('Билетов за неделю', $currentTickets)
+                ->description($this->formatPercentageChange($ticketsChange))
+                ->descriptionIcon($this->getChangeIcon($ticketsChange))
+                ->color($this->getChangeColor($ticketsChange))
+                ->chart($ticketsChartData)
                 ->extraAttributes(['class' => 'bg-gradient-to-r from-indigo-50 to-purple-50']),
 
-            Stat::make('Новых пользователей', User::where('created_at', '>=', $weekStart)->count())
-                ->description('+12% за неделю')
-                ->descriptionIcon('heroicon-o-user-plus')
-                ->color('success')
-                ->chart([3, 5, 2, 10, 4, 8, 12])
+            Stat::make('Новых пользователей', $currentUsers)
+                ->description($this->formatPercentageChange($usersChange))
+                ->descriptionIcon($this->getChangeIcon($usersChange))
+                ->color($this->getChangeColor($usersChange))
+                ->chart($usersChartData)
                 ->extraAttributes(['class' => 'bg-gradient-to-r from-green-50 to-emerald-50']),
 
-            Stat::make('Сумма продаж', number_format(Ticket::where('created_at', '>=', $weekStart)->sum('price'), 2) . ' ₽')
-                ->description('+23% к прошлой неделе')
-                ->descriptionIcon('heroicon-o-currency-dollar')
-                ->color('warning')
-                ->chart([10, 15, 8, 20, 12, 25, 30])
+            Stat::make('Сумма продаж', number_format($currentAmount, 2) . ' ₽')
+                ->description($this->formatPercentageChange($amountChange))
+                ->descriptionIcon($this->getChangeIcon($amountChange))
+                ->color($this->getChangeColor($amountChange))
+                ->chart($this->getAmountChartData())
                 ->extraAttributes(['class' => 'bg-gradient-to-r from-amber-50 to-orange-50']),
         ];
+    }
+
+    private function calculatePercentageChange($current, $previous): float
+    {
+        if ($previous == 0) return 0;
+        return (($current - $previous) / $previous) * 100;
+    }
+
+    private function getChartData($model): array
+    {
+        $period = CarbonPeriod::create(now()->subDays(6), now());
+        $data = [];
+
+        foreach ($period as $date) {
+            $data[] = $model::whereDate('created_at', $date)->count();
+        }
+
+        return $data;
+    }
+
+    private function getAmountChartData(): array
+    {
+        $period = CarbonPeriod::create(now()->subDays(6), now());
+        $data = [];
+
+        foreach ($period as $date) {
+            $data[] = Ticket::whereDate('created_at', $date)->sum('price');
+        }
+
+        return $data;
+    }
+
+    private function formatPercentageChange($change): string
+    {
+        $sign = $change > 0 ? '+' : '';
+        return sprintf('%s%.1f%% за неделю', $sign, $change);
+    }
+
+    private function getChangeIcon($change): string
+    {
+        return $change >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down';
+    }
+
+    private function getChangeColor($change): string
+    {
+        return $change >= 0 ? 'success' : 'danger';
     }
 }
