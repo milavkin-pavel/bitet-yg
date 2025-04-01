@@ -6,6 +6,7 @@ use App\Filament\Resources\ReferenceResource\Pages;
 use App\Filament\Resources\ReferenceResource\RelationManagers;
 use App\Models\Reference;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -44,7 +45,8 @@ class ReferenceResource extends Resource
                 ToggleButtons::make('show_at_home_page')
                     ->label('Показывать на главной странице?')
                     ->boolean()
-                    ->inline()
+                    ->inline(),
+                
             ]);
     }
 
