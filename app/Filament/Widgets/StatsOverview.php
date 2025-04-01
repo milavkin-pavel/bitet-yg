@@ -19,8 +19,10 @@ class StatsOverview extends BaseWidget
         $currentWeekEnd = now()->subDays(1);
 
         // Данные по билетам
-        $currentTickets = Ticket::whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->count();
-        $previousTickets = Ticket::whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->count();
+        $currentTickets = Ticket::where('status', '=', 'Оплачен')
+            ->whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->count();
+        $previousTickets = Ticket::where('status', '=', 'Оплачен')
+            ->whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->count();
         $ticketsChange = $this->calculatePercentageChange($currentTickets, $previousTickets);
 
         // Данные по пользователям
@@ -29,8 +31,10 @@ class StatsOverview extends BaseWidget
         $usersChange = $this->calculatePercentageChange($currentUsers, $previousUsers);
 
         // Данные по суммам
-        $currentAmount = Ticket::whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->sum('price');
-        $previousAmount = Ticket::whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->sum('price');
+        $currentAmount = Ticket::where('status', '=', 'Оплачен')
+            ->whereBetween('created_at', [$currentWeekStart, $currentWeekEnd])->sum('price');
+        $previousAmount = Ticket::where('status', '=', 'Оплачен')
+            ->whereBetween('created_at', [$previousWeekStart, $currentWeekStart])->sum('price');
         $amountChange = $this->calculatePercentageChange($currentAmount, $previousAmount);
 
         // Генерация данных для графиков

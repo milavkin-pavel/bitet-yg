@@ -20,6 +20,7 @@ class TicketsChart extends ChartWidget
             ->map(fn($date) => $date->format('Y-m-d'));
 
         $tickets = Ticket::where('created_at', '>=', now()->subDays(7))
+            ->where('status', '=', 'Оплачен')
             ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
             ->groupBy('date')
             ->pluck('count', 'date');
