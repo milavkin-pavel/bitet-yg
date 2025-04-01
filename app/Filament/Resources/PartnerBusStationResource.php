@@ -7,6 +7,7 @@ use App\Filament\Resources\PartnerBusStationResource\RelationManagers;
 use App\Models\PartnerBusStation;
 use Filament\Forms;
 use Filament\Forms\Components\MarkdownEditor;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -46,7 +47,7 @@ class PartnerBusStationResource extends Resource
                     ->minFiles(1)
                     ->panelLayout('grid'),
 
-                MarkdownEditor::make('content')
+                RichEditor::make('content')
                     ->label('Содержимое страницы')
                     ->required(),
                 
