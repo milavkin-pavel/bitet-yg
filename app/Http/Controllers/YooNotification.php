@@ -17,7 +17,6 @@ class YooNotification extends Controller
     
     public function __invoke()
     {
-        // Log::debug( var_export(request()->post(), true) );
 
         $source = file_get_contents('php://input');
         $data = json_decode($source, true);

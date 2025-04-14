@@ -41,45 +41,45 @@
         <section class="benefits">
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="{{Vite::image('icons/1.svg')}}" alt="Покупка онлайн">
+                    <img src="{{Vite::image('icons/1.svg')}}" alt="{{ __('bus_ticket.online_purchase') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>Покупка онлайн</h4>
+                    <h4>{{ __('bus_ticket.online_purchase') }}</h4>
                     <p>
-                        Покупайте билет на автобус не выходя из дома
+                        {{ __('bus_ticket.buy_ticket_home') }}
                     </p>
                 </div>
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="{{Vite::image('icons/2.svg')}}" alt="Безопасная оплата">
+                    <img src="{{Vite::image('icons/2.svg')}}" alt="{{ __('bus_ticket.secure_payment') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>Безопасная оплата</h4>
+                    <h4>{{ __('bus_ticket.secure_payment') }}</h4>
                     <p>
-                        Ваши платежные данные надежно защищены по последним стандартам безопасности
+                        {{ __('bus_ticket.payment_security_text') }}
                     </p>
                 </div>
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="{{Vite::image('icons/3.svg')}}" alt="Более 800 направлений по югу России">
+                    <img src="{{Vite::image('icons/3.svg')}}" alt="{{ __('bus_ticket.directions_count') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>Более 800 направлений по югу России</h4>
+                    <h4>{{ __('bus_ticket.directions_count') }}</h4>
                     <p>
-                        Выбирайте среди большого количества перевозчиков
+                        {{ __('bus_ticket.carriers_choice') }}
                     </p>
                 </div>
             </div>
             <div class="benefits__block">
                 <div class="benefits__img">
-                    <img src="{{Vite::image('icons/4.svg')}}" alt="Страхование">
+                    <img src="{{Vite::image('icons/4.svg')}}" alt="{{ __('bus_ticket.insurance') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>Страхование</h4>
+                    <h4>{{ __('bus_ticket.insurance') }}</h4>
                     <p>
-                        Вы застрахованы до 100 000 руб.
+                        {{ __('bus_ticket.insurance_amount') }}
                     </p>
                 </div>
             </div>
