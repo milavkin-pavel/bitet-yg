@@ -2,7 +2,6 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\BusStation;
 use Filament\Pages\Page;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Components\DatePicker;
@@ -40,12 +39,23 @@ class TicketExport extends Page
             'date_from' => Carbon::now()->startOfMonth()->format('Y-m-d'),
             'date_to' => Carbon::now()->format('Y-m-d'),
             'bus_station_id' => null,
-            'ticket_type' => 'active',
+            'ticket_type' => 'Оплачен',
         ]);
     }
     
     public function form(Form $form): Form
     {
+        // Получаем автовокзалы из конфигурации
+        $busStations = [];
+        $stationsConfig = config('app.bus_stations', []);
+        
+        // Преобразуем массив из конфигурации в формат для селекта
+        foreach ($stationsConfig as $index => $station) {
+            if (isset($station['name'])) {
+                $busStations[$index] = $station['name'];
+            }
+        }
+        
         return $form
             ->schema([
                 Card::make()
@@ -60,17 +70,16 @@ class TicketExport extends Page
                         
                         Select::make('bus_station_id')
                             ->label('Автовокзал')
-                            ->options(array_column(config('app.bus_stations'), 'name'))
-                            ->placeholder('Все автовокзалы')
-                            ->preload(),
+                            ->options($busStations)
+                            ->placeholder('Все автовокзалы'),
                             
                         Radio::make('ticket_type')
                             ->label('Тип билетов')
                             ->options([
-                                'active' => 'Купленные',
-                                'returned' => 'Возвращенные',
+                                'Оплачен' => 'Купленные',
+                                'Отменен' => 'Возвращенные',
                             ])
-                            ->default('active')
+                            ->default('Оплачен')
                             ->inline(),
                     ])
                     ->columns(1)
@@ -90,7 +99,7 @@ class TicketExport extends Page
                 $data['bus_station_id'], 
                 $data['ticket_type']
             ), 
-            'Билеты-' . Carbon::now()->format('Y-m-d-H-i-s') . '.xlsx'
+            'билеты-' . Carbon::now()->format('Y-m-d-H-i-s') . '.xlsx'
         );
     }
     

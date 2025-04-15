@@ -29,13 +29,13 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping, Wi
     public function query()
     {
         $query = TicketPassenger::query()
-            ->with(['ticket', 'ticket.busStation'])
+            ->with(['ticket'])
             ->where('status', $this->ticketType)
             ->whereHas('ticket', function ($query) {
-                $query->whereDate('created_at', '>=', $this->dateFrom)
-                      ->whereDate('created_at', '<=', $this->dateTo);
+                $query->whereDate('departDate', '>=', $this->dateFrom)
+                      ->whereDate('departDate', '<=', $this->dateTo);
                 
-                if ($this->busStationId) {
+                if ($this->busStationId !== null) {
                     $query->where('bus_station_id', $this->busStationId);
                 }
             });
@@ -65,14 +65,25 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping, Wi
     
     public function map($record): array
     {
+        // Получаем данные об автовокзале
+        $busStationName = 'Неизвестный';
+        if ($record->ticket && isset($record->ticket->bus_station_id)) {
+            $busStations = config('app.bus_stations', []);
+            $stationId = $record->ticket->bus_station_id;
+            
+            if (isset($busStations[$stationId]['name'])) {
+                $busStationName = $busStations[$stationId]['name'];
+            }
+        }
+        
         // Рассчитываем общую сумму
         $totalPrice = $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
         
-        // Определяем процент удержания (если билет возвращен)
-        $retentionPercent = $record->status === 'returned' ? 10 : 0; // Предполагаемый процент
+        // Определяем процент удержания (если билет отменен)
+        $retentionPercent = $record->status === 'Отменен' ? 10 : 0; // Предполагаемый процент
         
         // Определяем сумму удержания
-        $retentionAmount = $record->status === 'returned' 
+        $retentionAmount = $record->status === 'Отменен' 
             ? ($record->ticket->totalReturn ?? ($totalPrice * 0.1)) 
             : 0;
         
@@ -84,11 +95,11 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping, Wi
         }
         
         return [
-            $record->ticket->busStation->name ?? '-',
+            $busStationName,
             "{$record->family} {$record->name} {$record->otchestvo}",
             $record->created_at->format('Y-m-d H:i:s'),
             $departureDate,
-            $record->status === 'active' ? 'Продажа' : 'Возврат',
+            $record->status === 'Оплачен' ? 'Продажа' : 'Возврат',
             $record->type === 'child' ? 'Детский' : 'Взрослый',
             $record->ticket->departName ?? '-',
             $record->ticket->arrivalName ?? '-',
@@ -111,6 +122,6 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping, Wi
     
     public function title(): string
     {
-        return $this->ticketType === 'active' ? 'Купленные билеты' : 'Возвращенные билеты';
+        return $this->ticketType === 'Оплачен' ? 'Купленные билеты' : 'Возвращенные билеты';
     }
 }

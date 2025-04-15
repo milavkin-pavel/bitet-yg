@@ -1,3 +1,4 @@
+
 <x-filament::page>
     <div class="space-y-6">
         <!-- Форма экспорта -->
@@ -39,16 +40,20 @@
                 $dateTo = $this->data['date_to'] ?? \Carbon\Carbon::now()->format('Y-m-d');
                 $busStationId = $this->data['bus_station_id'] ?? null;
                 
-                // Продажи
-                $salesQuery = \App\Models\TicketPassenger::where('status', 'active')
+                // Базовый запрос
+                $baseQuery = \App\Models\TicketPassenger::query()
                     ->whereHas('ticket', function ($query) use ($dateFrom, $dateTo, $busStationId) {
                         $query->whereDate('departDate', '>=', $dateFrom)
                               ->whereDate('departDate', '<=', $dateTo);
                         
-                        if ($busStationId) {
+                        if ($busStationId !== null) {
                             $query->where('bus_station_id', $busStationId);
                         }
                     });
+                
+                // Продажи
+                $salesQuery = clone $baseQuery;
+                $salesQuery->where('status', 'Оплачен');
                 
                 $sales = $salesQuery->with('ticket')->get()->sum(function ($record) {
                     return $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
@@ -57,15 +62,8 @@
                 $salesCount = $salesQuery->count();
                 
                 // Возвраты
-                $returnsQuery = \App\Models\TicketPassenger::where('status', 'returned')
-                    ->whereHas('ticket', function ($query) use ($dateFrom, $dateTo, $busStationId) {
-                        $query->whereDate('departDate', '>=', $dateFrom)
-                              ->whereDate('departDate', '<=', $dateTo);
-                        
-                        if ($busStationId) {
-                            $query->where('bus_station_id', $busStationId);
-                        }
-                    });
+                $returnsQuery = clone $baseQuery;
+                $returnsQuery->where('status', 'Отменен');
                 
                 $returns = $returnsQuery->with('ticket')->get()->sum(function ($record) {
                     return $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
@@ -81,11 +79,20 @@
                 
                 // Итоговая прибыль
                 $profit = $sales - $returns + $retentions;
+                
+                // Получаем название автовокзала для отображения
+                $busStationName = "Все автовокзалы";
+                if ($busStationId !== null) {
+                    $busStations = config('app.bus_stations', []);
+                    if (isset($busStations[$busStationId]['name'])) {
+                        $busStationName = $busStations[$busStationId]['name'];
+                    }
+                }
             @endphp
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
                 <!-- Продажи -->
-                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 shadow-sm border border-green-200 transition-all hover:shadow-md">
+                <div class="bg-green-50 rounded-xl p-5 shadow-sm border border-green-200 transition-all hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="text-green-700 text-lg font-semibold mb-1 flex items-center">
@@ -105,7 +112,7 @@
                 </div>
                 
                 <!-- Возвраты -->
-                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-5 shadow-sm border border-red-200 transition-all hover:shadow-md">
+                <div class="bg-red-50 rounded-xl p-5 shadow-sm border border-red-200 transition-all hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="text-red-700 text-lg font-semibold mb-1 flex items-center">
@@ -125,7 +132,7 @@
                 </div>
                 
                 <!-- Удержания -->
-                <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-5 shadow-sm border border-amber-200 transition-all hover:shadow-md">
+                <div class="bg-amber-50 rounded-xl p-5 shadow-sm border border-amber-200 transition-all hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="text-amber-700 text-lg font-semibold mb-1 flex items-center">
@@ -138,10 +145,14 @@
                             <x-heroicon-o-currency-dollar class="w-6 h-6 text-amber-600" />
                         </div>
                     </div>
+                    <div class="text-gray-600 mt-2 flex items-center text-sm">
+                        <x-heroicon-o-ticket class="w-4 h-4 mr-1" />
+                        От возвратов: {{ $returnsCount }}
+                    </div>
                 </div>
                 
                 <!-- Итоговая прибыль -->
-                <div class="col-span-1 md:col-span-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 shadow-sm border border-blue-200 transition-all hover:shadow-md">
+                <div class="col-span-1 md:col-span-3 bg-blue-50 rounded-xl p-5 shadow-sm border border-blue-200 transition-all hover:shadow-md">
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="text-blue-700 text-lg font-semibold mb-1 flex items-center">
@@ -154,9 +165,12 @@
                             <x-heroicon-o-calculator class="w-6 h-6 text-blue-600" />
                         </div>
                     </div>
-                    <div class="text-gray-600 mt-2 flex items-center text-sm">
+                    <div class="text-gray-600 mt-2 flex items-center gap-2 text-sm">
                         <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-xs font-medium">
                             Период: {{ \Carbon\Carbon::parse($dateFrom)->format('d.m.Y') }} - {{ \Carbon\Carbon::parse($dateTo)->format('d.m.Y') }}
+                        </span>
+                        <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-xs font-medium">
+                            Автовокзал: {{ $busStationName }}
                         </span>
                     </div>
                 </div>
@@ -206,7 +220,7 @@
                             <x-heroicon-o-ticket class="w-5 h-5 mr-2 text-primary-500" />
                             Выберите тип билетов
                         </h3>
-                        <p class="text-gray-600 text-sm">Укажите, какие билеты нужно выгрузить - купленные или возвращенные</p>
+                        <p class="text-gray-600 text-sm">Укажите, какие билеты нужно выгрузить - оплаченные или отмененные</p>
                     </div>
                 </div>
                 
