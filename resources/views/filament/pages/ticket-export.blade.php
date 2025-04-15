@@ -73,12 +73,18 @@
                 
                 // Удержания
                 $retentions = $returnsQuery->with('ticket')->get()->sum(function ($record) {
-                    $totalPrice = ( $record->price + ($record->priceBaggage * $record->numberBaggage ?: 0) + ($record->priceServiceCharge ?: 0) ) * $record->ticket->getExtraChargeMultiFactor();
+                    $totalPrice = $record->price + ($record->priceBaggage * $record->numberBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
                     return $totalPrice - $record->totalReturn;
                 });
                 
                 // Итоговая прибыль
-                $profit = $sales - $returns + $retentions;
+                $profitQuery = clone $baseQuery;
+                $profit = $profitQuery->whereIn('status', ['Оплачен', 'Отменен'])->get()->sum(function ($record) {
+                    $basePrice = $record->price + ($record->priceBaggage * $record->numberBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
+                    $factor = $record->ticket->getExtraChargeMultiFactor();
+                    
+                    return $basePrice * ($factor - 1);
+                });
                 
                 // Получаем название автовокзала для отображения
                 $busStationName = "Все автовокзалы";
@@ -137,7 +143,7 @@
                         <div>
                             <div class="text-amber-700 text-lg font-semibold mb-1 flex items-center">
                                 <x-heroicon-o-scale class="w-5 h-5 mr-2" />
-                                Удержания
+                                Удержания автовокзалом
                             </div>
                             <div class="text-gray-800 text-2xl font-bold">{{ number_format($retentions, 2, ',', ' ') }} ₽</div>
                         </div>
