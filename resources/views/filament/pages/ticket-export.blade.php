@@ -56,7 +56,7 @@
                 $salesQuery->where('status', 'Оплачен');
                 
                 $sales = $salesQuery->with('ticket')->get()->sum(function ($record) {
-                    return $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
+                    return ( $record->price + ($record->priceBaggage * $record->numberBaggage ?: 0) + ($record->priceServiceCharge ?: 0) ) * $record->ticket->getExtraChargeMultiFactor();
                 });
                 
                 $salesCount = $salesQuery->count();
@@ -66,15 +66,15 @@
                 $returnsQuery->where('status', 'Отменен');
                 
                 $returns = $returnsQuery->with('ticket')->get()->sum(function ($record) {
-                    return $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
+                    return $record->totalReturn;
                 });
                 
                 $returnsCount = $returnsQuery->count();
                 
                 // Удержания
                 $retentions = $returnsQuery->with('ticket')->get()->sum(function ($record) {
-                    $totalPrice = $record->price + ($record->priceBaggage ?: 0) + ($record->priceServiceCharge ?: 0);
-                    return $record->ticket->totalReturn ?? ($totalPrice * 0.1);
+                    $totalPrice = ( $record->price + ($record->priceBaggage * $record->numberBaggage ?: 0) + ($record->priceServiceCharge ?: 0) ) * $record->ticket->getExtraChargeMultiFactor();
+                    return $totalPrice - $record->totalReturn;
                 });
                 
                 // Итоговая прибыль
