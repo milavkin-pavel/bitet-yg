@@ -65,7 +65,8 @@ class LeftMessageResource extends Resource
                     ->label('Телефон'),
 
                 TextColumn::make("message")
-                    ->label('Сообщение'),
+                    ->label('Сообщение')
+                    ->wrap(),
 
                 SelectColumn::make("status")
                     ->label('Статус')
