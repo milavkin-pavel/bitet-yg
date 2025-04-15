@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\ExportTickets;
 use App\Filament\Pages\MainDashboard;
+use App\Filament\Pages\TicketExport;
 use App\Filament\Widgets\StatsOverview;
 use App\Filament\Widgets\TicketsChart;
 use Filament\Http\Middleware\Authenticate;
@@ -38,12 +39,16 @@ class YgAdminPanelProvider extends PanelProvider
                 'primary' => Color::Sky,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            // ->styles([
+            //     Vite::asset('resources/css/filament.css'),
+            // ])
             // ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
                 MainDashboard::class,
                 // Pages\Dashboard::class,
                 \App\Filament\Pages\EditSettings::class,
                 // ExportTickets::class,
+                TicketExport::class,
             ])
             // ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
