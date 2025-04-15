@@ -46,9 +46,9 @@ class OrdersItem extends Component
     /**
      * @param int $try
      */
-    private function returnTicketAPIRequst(int $try): bool|int
+    private function returnTicketAPIRequst(int $try): bool|array
     {
-        $totalReturn = 0;
+        $totalReturn = [];
         foreach ($this->ticket->passengers as $passenger) {
 
             try {
@@ -60,7 +60,7 @@ class OrdersItem extends Component
                     return false;
                 }
 
-                $totalReturn += $apiResponse['totalReturn'];
+                $totalReturn[] = $apiResponse['totalReturn'];
 
             } catch (\App\Services\BiletAPI\BiletAPIException $e) {
                 $this->addError('api_err', $e->getMessage());
@@ -80,14 +80,15 @@ class OrdersItem extends Component
         }
 
         // Real return
-        $totalReturn = $this->returnTicketAPIRequst(0);
-        if($totalReturn !== false){
+        $totalReturnArr = $this->returnTicketAPIRequst(0);
+        if($totalReturnArr !== false){
 
             $this->ticket->status = 'Возвращен';
-            $this->ticket->totalReturn = $totalReturn;
+            $this->ticket->totalReturn = array_sum($totalReturnArr);
             $this->ticket->save();
-            foreach ($this->ticket->passengers as $passenger) {
+            foreach ($this->ticket->passengers as $passengerIndex => $passenger) {
                 $passenger->status = 'Отменен';
+                $passenger->totalReturn = $totalReturnArr[$passengerIndex];
                 $passenger->save();
             }
 
@@ -103,7 +104,7 @@ class OrdersItem extends Component
                     array(
                         'payment_id' => $this->ticket->yoo_payment_id,
                         'amount' => array(
-                            'value' => $totalReturn,
+                            'value' => $this->ticket->totalReturn,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
                         ),
                     ),
