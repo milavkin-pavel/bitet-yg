@@ -51,7 +51,19 @@ class CreateTicket extends Component
                 'before_or_equal:today',
                 'after_or_equal:150 years ago',
             ],
-            'passengers.*.numberDocument' => 'required|min:3',
+            'passengers.*.numberDocument' => [
+                'required',
+                'min:3',
+                function ($attribute, $value, $fail) {
+                    $index = explode('.', $attribute)[1];
+                    if (isset($this->passengers[$index]['typeDocument']) && $this->passengers[$index]['typeDocument'] == '1') {
+                        // Validate Russian passport format (XXXX-XXXXXX or XXXX XXXXXX)
+                        if (!preg_match('/^\d{4}[-\s]?\d{6}$/', $value)) {
+                            $fail('Неверный формат паспорта РФ. Должен быть в формате: XXXX-XXXXXX или XXXX XXXXXX');
+                        }
+                    }
+                },
+            ],
         ];
 
         if(Auth::check()){

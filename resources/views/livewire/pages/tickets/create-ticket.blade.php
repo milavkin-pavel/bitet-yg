@@ -125,7 +125,7 @@
                                     <div class="buy-ticket__form-line-block buy-ticket__form-line-block--document">
                                         <label class="buy-ticket__form-label">
                                             <p><span>*</span>Документ</p>
-                                            <select wire:model="passengers.{{$k}}.typeDocument" data-no-js class="buy-ticket__select">
+                                            <select wire:model.live="passengers.{{$k}}.typeDocument" data-no-js class="buy-ticket__select">
                                                 @foreach( config('app.types_of_document') as $tt_key => $tt_name )
                                                     <option value="{{$tt_key}}">{{$tt_name}}</option>
                                                 @endforeach
@@ -137,11 +137,20 @@
                                     <div class="buy-ticket__form-line-block buy-ticket__form-line-block--double">
                                         <label class="buy-ticket__form-label">
                                             <p><span>*</span>Серия Номер</p>
-                                            <input wire:model="passengers.{{$k}}.numberDocument" 
-                                                type="text" 
-                                                placeholder="1234 567890" 
-                                                @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
-                                            >
+                                            @if($passengers[$k]['typeDocument'] == '1')
+                                                <input wire:model="passengers.{{$k}}.numberDocument" 
+                                                    type="text" 
+                                                    placeholder="1234 567890"
+                                                    x-mask="9999 999999"
+                                                    @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                >
+                                            @else
+                                                <input wire:model="passengers.{{$k}}.numberDocument" 
+                                                    type="text" 
+                                                    placeholder="Введите номер документа"
+                                                    @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                >
+                                            @endif
                                         </label>
                                         <label class="buy-ticket__form-label">
                                             <p><span>*</span>Место</p>
