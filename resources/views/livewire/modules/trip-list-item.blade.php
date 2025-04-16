@@ -40,15 +40,45 @@
                     <p class="search-trip__price">
                         <span>@money($trip['price'] + $trip_extra_charge_rub)</span> руб.
                     </p>
-                    <a href="#" wire:click.prevent="buyTicket" class="search-trip__price-btn">Купить</a>
+                    
+                    <a href="#" 
+                       wire:click.prevent="buyTicket" 
+                       wire:loading.class="loading-btn"
+                       wire:loading.attr="disabled"
+                       wire:target="buyTicket"
+                       class="search-trip__price-btn">
+                        <span wire:loading.remove wire:target="buyTicket">Купить</span>
+                        <span wire:loading wire:target="buyTicket" class="btn-loader">
+                            <svg class="spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                            </svg>
+                            Обработка...
+                        </span>
+                    </a>
+
                 </div>
             </div>
         </div>
     </div>
+    
     <div class="search-trip__info-block-mobile">
         <p class="search-trip__info"><span>{{$trip['availableSeats']}}</span> свободно <span>{{$travelTimeStr}}</span> в пути</p>
-        <a href="#" wire:click.prevent="buyTicket" class="search-trip__price-btn">Купить за @money($trip['price'] + $trip_extra_charge_rub) руб.</a>
+        <a href="#" 
+           wire:click.prevent="buyTicket" 
+           wire:loading.class="loading-btn"
+           wire:loading.attr="disabled"
+           wire:target="buyTicket"
+           class="search-trip__price-btn">
+            <span wire:loading.remove wire:target="buyTicket">Купить за @money($trip['price'] + $trip_extra_charge_rub) руб.</span>
+            <span wire:loading wire:target="buyTicket" class="btn-loader">
+                <svg class="spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                </svg>
+                Обработка...
+            </span>
+        </a>
     </div>
+
     <div class="search-trip__bottom">
         <div data-showmore="" class="search-trip__showmore">
             <div data-showmore-content="0" class="search-trip__showmore-content" style="height: 0px; overflow: hidden;">
