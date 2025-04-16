@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Illuminate\Support\Facades\Log;
@@ -106,6 +107,15 @@ class OrdersItem extends Component
                         'amount' => array(
                             'value' => $this->ticket->totalReturn,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
+                        ),
+                        'sources' => array(
+                            array(
+                                'account_id' => Auth::user()->id,
+                                'amount' => array(
+                                    'value' => $this->ticket->totalReturn,
+                                    'currency' => \YooKassa\Model\CurrencyCode::RUB,
+                                )
+                            ),
                         ),
                     ),
                     uniqid('', true)
