@@ -108,15 +108,25 @@ class OrdersItem extends Component
                             'value' => $this->ticket->totalReturn,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
                         ),
-                        'sources' => array(
-                            array(
-                                'account_id' => Auth::user()->id,
-                                'amount' => array(
-                                    'value' => $this->ticket->totalReturn,
-                                    'currency' => \YooKassa\Model\CurrencyCode::RUB,
-                                )
+                        'receipt' => array(
+                            'customer' => array(
+                                'full_name' => Auth::user()->name,
+                                'email' => Auth::user()->email,
                             ),
-                        ),
+                            'items' => array(
+                                array(
+                                    'description' => 'Билет на автобус №' . $this->ticket->id,
+                                    'quantity' => '1.00',
+                                    'amount' => array(
+                                        'value' => $this->ticket->totalReturn,
+                                        'currency' => 'RUB'
+                                    ),
+                                    'vat_code' => '2',
+                                    'payment_mode' => 'full_payment',
+                                    'payment_subject' => 'commodity',
+                                ),
+                            )
+                        )
                     ),
                     uniqid('', true)
                 );
