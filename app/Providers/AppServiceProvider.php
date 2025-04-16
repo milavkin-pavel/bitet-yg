@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Services\BiletAPI\BiletAPI;
 use Carbon\Carbon;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('global', function (Request $request) {
+            return Limit::perSecond(10)->by($request->ip());
+        });
+        
         Vite::macro('image', fn(string $asset) => $this->asset("resources/img/{$asset}"));
 
         Blade::directive('money', function($value){
