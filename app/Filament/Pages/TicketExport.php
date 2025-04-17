@@ -18,7 +18,7 @@ class TicketExport extends Page
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationIcon = 'heroicon-o-arrow-down-tray';
+    protected static ?string $navigationIcon = 'heroicon-o-document-arrow-down';
     
     protected static ?string $navigationLabel = 'Экспорт билетов';
 
