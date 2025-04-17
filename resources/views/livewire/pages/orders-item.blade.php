@@ -122,4 +122,35 @@
         </div>
         @endforeach
     </div>
+
+    @if($ticket->status == 'Возвращен')
+        <div class="w-full">
+            <div class="bg-orange-50 rounded-md shadow-sm p-4 flex items-start">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-400 mr-3 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <div>
+                <p class="text-orange-800 font-medium mb-1">Важное уведомление</p>
+                <p class="text-orange-700">
+
+                  Если в течение пяти рабочих дней денежные средства не были возвращены, 
+                  заполните 
+                  
+                  <a class="inline-flex items-center text-orange-700 font-medium bg-orange-100 px-2 py-0.5 rounded-md !underline !decoration-dotted !decoration-orange-400 hover:bg-orange-200 transition-colors" href="{{route('page', ['slug' => 'refund-request'])}}">
+
+                        заявление о возврате
+
+                        <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                  </a>
+
+                </p>
+              </div>
+            </div>
+          </div>
+    @endif
+
 </div>
