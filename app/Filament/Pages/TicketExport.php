@@ -99,7 +99,7 @@ class TicketExport extends Page
                 $data['bus_station_id'], 
                 $data['ticket_type']
             ), 
-            'билеты-' . Carbon::now()->format('Y-m-d-H-i-s') . '.xlsx'
+            'Билеты-'. $data['ticket_type'] .'-' . Carbon::now()->format('Y-m-d-H-i-s') . '.xlsx'
         );
     }
     
