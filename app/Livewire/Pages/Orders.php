@@ -17,7 +17,7 @@ class Orders extends Component
 
     public function mount()
     {
-        $this->tickets = Auth::user()->tickets()->orderBy('id', 'desc')->get();
+        $this->tickets = Auth::user()->tickets()->limit(12)->orderBy('id', 'desc')->get();
     }
 
 }
