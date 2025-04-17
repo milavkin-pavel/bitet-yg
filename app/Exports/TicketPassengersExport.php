@@ -28,6 +28,7 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
     protected $ticketsCount = 0;
     protected $baggageCount = 0;
     protected $totalSum = 0;
+    protected $retentionSum = 0;
     
     public function __construct($dateFrom, $dateTo, $busStationId, $ticketType)
     {
@@ -61,6 +62,11 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
                 return ($record->price + ($record->priceBaggage * $record->numberBaggage) + $record->priceServiceCharge) * $record->ticket->getExtraChargeMultiFactor();
             }
             return 0;
+        });
+
+        // Сумма всех возвратов
+        $this->retentionSum = $query->sum(function($record) {
+            return $record->totalReturn;
         });
     }
 
@@ -292,6 +298,7 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
                 $ticketsCountRow = $lastRow + 2; // Пропускаем одну строку после данных
                 $baggageCountRow = $lastRow + 3;
                 $totalSumRow = $lastRow + 5; // Пропускаем строку перед итоговой суммой
+                $retentionSumRow = $lastRow + 6;
                 
                 // Добавляем строку с количеством билетов
                 $sheet->setCellValue('A' . $ticketsCountRow, 'Количество билетов');
@@ -307,6 +314,13 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
                 $sheet->setCellValue('A' . $totalSumRow, 'Итоговая сумма');
                 $sheet->setCellValue('C' . $totalSumRow, $this->totalSum);
                 $sheet->mergeCells('A' . $totalSumRow . ':B' . $totalSumRow);
+
+                // Добавляем строку с суммой возврата
+                if ($this->ticketType === 'Отменен') {
+                    $sheet->setCellValue('A' . $retentionSumRow, 'Возврат');
+                    $sheet->setCellValue('C' . $retentionSumRow, $this->retentionSum);
+                    $sheet->mergeCells('A' . $retentionSumRow . ':B' . $retentionSumRow);
+                }
                 
                 // Устанавливаем стиль для строк итогов
                 $totalRowsStyle = [
