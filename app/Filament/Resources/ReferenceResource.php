@@ -55,6 +55,7 @@ class ReferenceResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->limit(96)
                     ->label('Название'),
 
                 ToggleColumn::make('show_at_home_page')
