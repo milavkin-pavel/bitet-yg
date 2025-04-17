@@ -73,16 +73,16 @@ class TicketExport extends Page
                             ->options($busStations)
                             ->placeholder('Все автовокзалы'),
                             
-                        Radio::make('ticket_type')
+                        Select::make('ticket_type')
                             ->label('Тип билетов')
                             ->options([
                                 'Оплачен' => 'Купленные',
                                 'Отменен' => 'Возвращенные',
                             ])
-                            ->default('Оплачен')
-                            ->inline(),
+                            ->disablePlaceholderSelection()
+                            ->default('Оплачен'),
                     ])
-                    ->columns(1)
+                    ->columns(4)
             ])
             ->statePath('data');
     }
