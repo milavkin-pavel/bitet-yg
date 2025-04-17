@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class PartnerBusStationResource extends Resource
 {
     protected static ?string $model = PartnerBusStation::class;
-    protected static ?string $navigationIcon = 'heroicon-o-queue-list';
+    protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
     protected static ?string $label = 'Автовокзалы партнеры';
     protected static ?string $modelLabel = 'Автовокзалы партнеры';
     protected static ?string $navigationLabel = 'Автовокзалы партнеры';

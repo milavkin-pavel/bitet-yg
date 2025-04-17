@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $label = 'Статьи';
     protected static ?string $modelLabel = 'Статьи';
     protected static ?string $navigationLabel = 'Статьи';

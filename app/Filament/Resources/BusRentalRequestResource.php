@@ -20,7 +20,7 @@ class BusRentalRequestResource extends Resource
 {
     protected static ?string $model = BusRentalRequest::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
+    protected static ?string $navigationIcon = 'heroicon-o-truck';
 
     protected static ?string $label = 'Аренда автобуса';
     protected static ?string $modelLabel = 'Аренда автобуса';
