@@ -338,9 +338,11 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
                 $sheet->getStyle('A' . $ticketsCountRow . ':C' . $ticketsCountRow)->applyFromArray($totalRowsStyle);
                 $sheet->getStyle('A' . $baggageCountRow . ':C' . $baggageCountRow)->applyFromArray($totalRowsStyle);
                 $sheet->getStyle('A' . $totalSumRow . ':C' . $totalSumRow)->applyFromArray($totalRowsStyle);
+                $sheet->getStyle('A' . $retentionSumRow . ':C' . $retentionSumRow)->applyFromArray($totalRowsStyle);
                 
                 // Устанавливаем формат ячейки с суммой как денежный
                 $sheet->getStyle('C' . $totalSumRow)->getNumberFormat()->setFormatCode('#,##0.00 ₽');
+                $sheet->getStyle('C' . $retentionSumRow)->getNumberFormat()->setFormatCode('#,##0.00 ₽');
             },
         ];
     }
