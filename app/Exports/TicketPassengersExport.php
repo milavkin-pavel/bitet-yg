@@ -66,7 +66,7 @@ class TicketPassengersExport implements FromQuery, WithHeadings, WithMapping,
 
         // Сумма всех возвратов
         $this->retentionSum = $query->sum(function($record) {
-            return $record->totalReturn;
+            return ($record->price + ($record->priceBaggage * $record->numberBaggage) + $record->priceServiceCharge);
         });
     }
 
