@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Pages;
 
+use App\Mail\TicketReturn;
 use App\Models\Settings;
 use App\Models\Ticket;
 use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Illuminate\Support\Facades\Log;
@@ -142,6 +144,9 @@ class OrdersItem extends Component
             $this->addError('err', 'Невозможно вернуть билет.');
             return;
         }
+
+        Mail::to($this->ticket->user->email)
+            ->send(new TicketReturn($this->ticket));
 
     }
 
