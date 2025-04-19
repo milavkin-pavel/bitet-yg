@@ -15,11 +15,16 @@
                         <x-filament::button 
                             type="submit" 
                             size="lg" 
-                            class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl rounded-xl"
+                            class="export-button w-full md:w-auto 
+                                   bg-gradient-to-r from-emerald-600 to-emerald-700 
+                                   text-white font-semibold tracking-wide 
+                                   rounded-xl shadow-md hover:shadow-lg 
+                                   transition-all duration-300 
+                                   transform hover:-translate-y-1"
                         >
                             <div class="flex items-center gap-3">
                                 <x-heroicon-o-arrow-down-tray class="w-6 h-6" />
-                                <span class="font-semibold">Экспортировать</span>
+                                <span>Экспортировать</span>
                             </div>
                         </x-filament::button>
                     </div>

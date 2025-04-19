@@ -8,3 +8,22 @@
 .custom-info-text {
     @apply font-medium text-primary-700 dark:text-gray-300;
 }*/
+
+.export-button {
+  background: linear-gradient(
+    to right, 
+    theme('colors.emerald.600'), 
+    theme('colors.emerald.700')
+  );
+  color: white;
+  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+}
+
+.export-button:hover {
+  background: linear-gradient(
+    to right, 
+    theme('colors.emerald.700'), 
+    theme('colors.emerald.800')
+  );
+  transform: translateY(-2px);
+}
