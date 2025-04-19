@@ -73,6 +73,7 @@ class TicketResource extends Resource
                 TextColumn::make('price')
                     ->sortable()
                     ->alignment('end') // Выравнивание по правому краю
+                    ->state(fn (Ticket $record) => $record->price * $record->getExtraChargeMultiFactor())
                     ->formatStateUsing(fn ($state) => number_format($state, 0, ' ', ' ') . ' ₽')
                     ->label('Стоимость'),
 
