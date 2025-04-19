@@ -56,14 +56,46 @@ class CreateTicket extends Component
                 'min:3',
                 function ($attribute, $value, $fail) {
                     $index = explode('.', $attribute)[1];
-                    if (isset($this->passengers[$index]['typeDocument']) && $this->passengers[$index]['typeDocument'] == '1') {
-                        // Validate Russian passport format (XXXX-XXXXXX or XXXX XXXXXX)
-                        if (!preg_match('/^\d{4}[-\s]?\d{6}$/', $value)) {
-                            $fail('Неверный формат паспорта РФ. Должен быть в формате: XXXX-XXXXXX или XXXX XXXXXX');
-                        }
+                    
+                    // Проверяем, что тип документа установлен
+                    if (!isset($this->passengers[$index]['typeDocument'])) {
+                        $fail('Тип документа не указан');
+                        return;
+                    }
+                    
+                    $typeDocument = $this->passengers[$index]['typeDocument'];
+                    
+                    switch ($typeDocument) {
+                        case '1': // Паспорт РФ
+                            if (!preg_match('/^\d{4}[-\s]?\d{6}$/', $value)) {
+                                $fail('Неверный формат паспорта РФ. Должен быть в формате: XXXX-XXXXXX или XXXX XXXXXX');
+                            }
+                            break;
+                        
+                        case '2': // Загранпаспорт
+                            if (!preg_match('/^\d{2}\s?\d{7}$/', $value)) {
+                                $fail('Неверный формат загранпаспорта. Должен быть в формате: XX XXXXXXX или XXXXXXXX');
+                            }
+                            break;
+                        
+                        case '5': // Свидетельство о рождении
+                            if (!preg_match('/^[A-Z]{2}-?[А-Я]{2}\s?\d{6}$/', $value)) {
+                                $fail('Неверный формат свидетельства о рождении. Должен быть в формате: АА-БВ 123456 или ААБВ123456');
+                            }
+                            break;
+                        
+                        case '9': // Военный билет
+                            if (!preg_match('/^[А-Я]{2}\s?\d{7}$/', $value)) {
+                                $fail('Неверный формат военного билета. Должен быть в формате: АА 1234567 или АА1234567');
+                            }
+                            break;
+                        
+                        default:
+                            $fail('Неподдерживаемый тип документа');
                     }
                 },
             ],
+
         ];
 
         if(Auth::check()){
@@ -96,7 +128,7 @@ class CreateTicket extends Component
             'passengers.*.birthday.date_format' => 'Неверный формат даты рождения (требуется ГГГГ-ММ-ДД)',
             'passengers.*.birthday.before_or_equal' => 'Дата рождения не может быть в будущем',
             'passengers.*.birthday.after_or_equal' => 'Возраст не может превышать 150 лет',
-            'passengers.*.numberDocument' => 'Введите серию и номер документа',
+            'passengers.*.numberDocument' => 'Введите верный номер документа',
         ];
     }
 

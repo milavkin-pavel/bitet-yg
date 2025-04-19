@@ -136,21 +136,57 @@
                                 <div class="buy-ticket__form-line">
                                     <div class="buy-ticket__form-line-block buy-ticket__form-line-block--double">
                                         <label class="buy-ticket__form-label">
-                                            <p><span>*</span>Серия Номер</p>
-                                            @if($passengers[$k]['typeDocument'] == '1')
-                                                <input wire:model="passengers.{{$k}}.numberDocument" 
-                                                    type="text" 
-                                                    placeholder="1234 567890"
-                                                    x-mask="9999 999999"
-                                                    @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
-                                                >
-                                            @else
-                                                <input wire:model="passengers.{{$k}}.numberDocument" 
-                                                    type="text" 
-                                                    placeholder="Введите номер документа"
-                                                    @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
-                                                >
-                                            @endif
+                                            
+                                            @switch($passengers[$k]['typeDocument'])
+                                                @case('1') {{-- Паспорт РФ --}}
+                                                    <p><span>*</span>Серия Номер</p>
+                                                    <input wire:model="passengers.{{$k}}.numberDocument"
+                                                        type="text"
+                                                        placeholder="1234 567890"
+                                                        x-mask="9999 999999"
+                                                        @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                    >
+                                                    @break
+
+                                                @case('2') {{-- Загранпаспорт --}}
+                                                    <p><span>*</span>Номер загранпаспорта</p>
+                                                    <input wire:model="passengers.{{$k}}.numberDocument"
+                                                        type="text"
+                                                        placeholder="45 1234567"
+                                                        x-mask="99 9999999"
+                                                        @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                    >
+                                                    @break
+
+                                                @case('5') {{-- Свидетельство о рождении --}}
+                                                    <p><span>*</span>Серия Номер свидетельства</p>
+                                                    <input wire:model="passengers.{{$k}}.numberDocument"
+                                                        type="text"
+                                                        placeholder="АА-БВ 123456"
+                                                        x-mask="aa-aa 999999"
+                                                        @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                    >
+                                                    @break
+
+                                                @case('9') {{-- Военный билет --}}
+                                                    <p><span>*</span>Серия Номер военного билета</p>
+                                                    <input wire:model="passengers.{{$k}}.numberDocument"
+                                                        type="text"
+                                                        placeholder="АА 1234567"
+                                                        x-mask="aa 9999999"
+                                                        @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                    >
+                                                    @break
+
+                                                @default
+                                                    <p><span>*</span>Номер документа</p>
+                                                    <input wire:model="passengers.{{$k}}.numberDocument"
+                                                        type="text"
+                                                        placeholder="Введите номер документа"
+                                                        @class(['buy-ticket__from-input', '_form-error' => $errors->has("passengers.{$k}.numberDocument")])
+                                                    >
+                                            @endswitch
+                                        
                                         </label>
                                         <label class="buy-ticket__form-label">
                                             <p><span>*</span>Место</p>
