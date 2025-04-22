@@ -32,8 +32,12 @@ class AppServiceProvider extends ServiceProvider
         
         Vite::macro('image', fn(string $asset) => $this->asset("resources/img/{$asset}"));
 
-        Blade::directive('money', function($value){
-            return "<?php echo number_format($value, 2, '.', ' ');?>";
+        Blade::directive('money', function($expression){
+            $parts = explode(',', $expression);
+            $value = trim($parts[0]);
+            $decimals = isset($parts[1]) ? trim($parts[1]) : 2;
+            
+            return "<?php echo number_format($value, $decimals, '.', ' '); ?>";
         });
 
         Blade::directive('day_and_month_rus', function($timestamp){

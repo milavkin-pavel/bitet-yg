@@ -21,7 +21,7 @@
                             <i class="fas fa-route text-blue-500 mr-2"></i>
                             {{$popularBusRoute->fromLocation->title}} > {{$popularBusRoute->toLocation->title}}
                         </div>
-                        <div class="text-red-500 font-medium">от @money($popularBusRoute->price) руб</div>
+                        <div class="text-red-500 font-medium">от @money($popularBusRoute->price, 0) руб</div>
                     </div>
                 </div>
                 @endforeach
