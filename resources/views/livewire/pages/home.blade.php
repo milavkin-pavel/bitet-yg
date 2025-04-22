@@ -14,44 +14,18 @@
                 @foreach($popularBusRoutes as $popularBusRoute)
                 <div 
                     @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
-                    class="bg-white rounded shadow-sm mb-2 p-3 hover:shadow-md transition-shadow cursor-pointer"
+                    class="bg-white rounded border border-gray-100 mb-2 p-3 hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                     <div class="flex justify-between items-center">
-                        <div class="text-gray-700">{{$popularBusRoute->fromLocation->title}} > {{$popularBusRoute->toLocation->title}}</div>
-                        <div class="text-red-500 text-sm">от @money($popularBusRoute->price) руб</div>
+                        <div class="text-gray-700 flex items-center">
+                            <i class="fas fa-route text-blue-500 mr-2"></i>
+                            {{$popularBusRoute->fromLocation->title}} > {{$popularBusRoute->toLocation->title}}
+                        </div>
+                        <div class="text-red-500 font-medium">от @money($popularBusRoute->price) руб</div>
                     </div>
                 </div>
                 @endforeach
             </div>
-
-            {{-- <div class="slide-block__slider">
-                <div class="slide-block__nav-btns">
-                    <div class="slide-block__prev-btn icon-arrow"></div>
-                    <div class="slide-block__next-btn icon-arrow"></div>
-                </div>
-                <div class="slide-block__swiper">
-
-                    @foreach($popularBusRoutes as $popularBusRoute)
-                    <div class="slide-block__slide pop-bus-route">
-                        <a href="#" @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)" class="slide-block__block">
-                            <div class="slide-block__img-block">
-                                <picture>
-                                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($popularBusRoute->images[0], 300)}}" alt="placeholder image">
-                                </picture>
-                            </div>
-                            <div class="slide-block__destination icon-location">
-                                <p>{{$popularBusRoute->fromLocation->title}} - {{$popularBusRoute->toLocation->title}}</p>
-                            </div>
-                            <div class="slide-block__price">
-                                <p>@money($popularBusRoute->price) руб.</p>
-                            </div>
-                        </a>
-                    </div>
-                    @endforeach
-
-                </div>
-                <div class="slide-block__pagination"></div>
-            </div> --}}
 
         </section>
         <section class="benefits">
