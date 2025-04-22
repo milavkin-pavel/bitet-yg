@@ -17,7 +17,7 @@
 
                     @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
 
-                    class="flex items-center justify-between border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg p-4"
+                    class="flex items-center justify-between border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4 text-xs md:text-base"
 
                 >
                     <div class="flex items-center relative z-10">
