@@ -10,30 +10,39 @@
         <section class="slide-block">
             <h2>Популярные рейсы</h2>
 
-            <div class="mx-auto grid grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
-                @foreach($popularBusRoutes as $popularBusRoute)
+            
+            
+            <div class="mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
 
-                <div 
+            @foreach($popularBusRoutes as $popularBusRoute)
 
-                    @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
+            <div
+                @click.prevent="$dispatch('start-search-trip', {fromId : {{$popularBusRoute->fromLocation->api_location_id}}, toId : {{$popularBusRoute->toLocation->api_location_id}}, tripDate : '{{date("d.m.Y")}}' }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
+                class="grid grid-cols-[auto_1fr_auto] items-center border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4"
+            >
+                <div class="relative z-10">
+                    <i class="fas fa-bus text-blue-500 mr-3 group-hover:text-blue-600 transition-colors duration-300"></i>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-[auto_auto_auto] items-center">
+                    <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->fromLocation->title}}</span>
+                    <span class="md:mx-auto md:mx-2 my-1 md:my-0 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
+                        <i class="fas fa-long-arrow-alt-down md:!hidden"></i>
+                        <i class="!hidden md:!inline fas fa-long-arrow-alt-right"></i>
+                    </span>
+                    <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->toLocation->title}}</span>
+                </div>
 
-                    class="flex items-center justify-between border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4 text-xs md:text-base"
+                <div class="text-red-500 font-semibold group-hover:text-red-600 transition-colors duration-300">от @money($popularBusRoute->price, 0) руб</div>
 
-                >
-                    <div class="flex items-center relative z-10">
-                      <i class="fas fa-bus text-blue-500 mr-3 group-hover:text-blue-600 transition-colors duration-300"></i>
-                      <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->fromLocation->title}}</span>
-                      <span class="mx-2 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
-                        <i class="fas fa-long-arrow-alt-right"></i>
-                      </span>
-                      <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->toLocation->title}}</span>
-                    </div>
-                    <div class="text-red-500 font-semibold group-hover:text-red-600 transition-colors duration-300">от @money($popularBusRoute->price, 0) руб</div>
-                    <div class="absolute bottom-0 left-0 h-0.5 w-0 bg-blue-400 group-hover:w-full transition-all duration-500 ease-in-out"></div>
-                  </div>
-
-                @endforeach
+                <div class="absolute bottom-0 left-0 h-0.5 w-0 bg-blue-400 group-hover:w-full transition-all duration-500 ease-in-out"></div>
             </div>
+
+            @endforeach
+
+            </div>
+
+
 
         </section>
         <section class="benefits">
