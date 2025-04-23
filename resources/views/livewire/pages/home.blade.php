@@ -25,8 +25,8 @@
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-[auto_auto_auto] items-center">
-                    <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->fromLocation->title}}</span>
-                    <span class="md:mx-auto md:mx-2 my-1 md:my-0 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
+                    <span class="md:w-[50%] text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">{{$popularBusRoute->fromLocation->title}}</span>
+                    <span class="md:mx-2 my-1 md:my-0 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
                         <i class="fas fa-long-arrow-alt-down md:!hidden"></i>
                         <i class="!hidden md:!inline fas fa-long-arrow-alt-right"></i>
                     </span>
