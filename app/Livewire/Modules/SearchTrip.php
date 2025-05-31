@@ -29,13 +29,7 @@ class SearchTrip extends Component
 
     public function mount(TicketBookingAggregator $aggregator)
     {
-
-        // $this->from = Cache::flexible("search_from_locations", [5, 600], function(){
-        //     return BiletAPIFacade::from();
-        // });
-
         $this->from = $aggregator->from();
-
     }
 
     public function rendered()
@@ -43,10 +37,21 @@ class SearchTrip extends Component
         $this->dispatch('search-trip-updated-from');
     }
 
+    private function parseSelection(string $selection): array
+    {
+        $parts = explode("-", $selection, 2);
+        
+        if (count($parts) !== 2) {
+            throw new \Exception("Selection must contain provider and ID: {$selection}");
+        }
+        
+        return [$parts[0], $parts[1]];
+    }
+
     public function updatedFromSelected($fromSelected, TicketBookingServiceFactory $bookingFactory){
-        $provider_and_id = explode("-", $fromSelected, 2);
-        $bookingService = $bookingFactory->create($provider_and_id[0]);
-        $this->to = $bookingService->to();
+        [$providerId, $entityId] = $this->parseSelection($fromSelected);
+        $bookingService = $bookingFactory->create($providerId);
+        $this->to = $bookingService->to($entityId);
     }
 
     #[On('start-search-trip')]
@@ -69,9 +74,10 @@ class SearchTrip extends Component
         $this->inSearchState = true;
         $fromSelected = $this->fromSelected;
         $toSelected = $this->toSelected;
+        [$providerId, $entityId] = $this->parseSelection($this->fromSelected);
 
-        $fromSelectedItem = Arr::first($this->from, function($value) use($fromSelected){
-            return $value['id'] == $fromSelected;
+        $fromSelectedItem = Arr::first($this->from, function($value) use($entityId){
+            return $value['id'] == $entityId;
         });
         session()->put('trip-from-selected', $fromSelectedItem);
 

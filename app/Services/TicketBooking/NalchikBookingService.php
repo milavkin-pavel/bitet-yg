@@ -35,11 +35,25 @@ class NalchikBookingService extends AbstractTicketBookingService
         return $this->transformToResponse($this->makeRequest('GET', 'to', $data));
     }
 
+    protected function transformSearchCriteria(array $criteria): array
+    {
+        return [
+            'idDepartPlace' => $criteria['fromId'],
+            'idArrivePlace' => $criteria['toId'],
+            'departDate' => $criteria['date'],
+        ];
+    }
+
     public function searchTickets(array $criteria): array
     {
         $transformedCriteria = $this->transformSearchCriteria($criteria);
-        $response = $this->makeRequest('GET', '/flights/search', $transformedCriteria);
+        $response = $this->makeRequest('GET', '/gettrip', $transformedCriteria);
         return $this->transformSearchResponse($response);
+    }
+
+    protected function transformSearchResponse(array $response): array
+    {
+        return $response;
     }
     
     public function bookTicket(array $bookingData): array
@@ -47,21 +61,6 @@ class NalchikBookingService extends AbstractTicketBookingService
         $transformedData = $this->transformBookingData($bookingData);
         $response = $this->makeRequest('POST', '/flights/book', $transformedData);
         return $this->transformBookingResponse($response);
-    }
-    
-    protected function transformSearchCriteria(array $criteria): array
-    {
-        return [
-            'from' => $criteria['departure_city'],
-            'to' => $criteria['arrival_city'],
-            'date' => $criteria['departure_date'],
-            'passengers' => $criteria['passenger_count']
-        ];
-    }
-    
-    protected function transformSearchResponse(array $response): array
-    {
-        return [];
     }
 
     public function cancelBooking(string $bookingId): bool
