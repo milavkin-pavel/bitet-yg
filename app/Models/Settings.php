@@ -14,6 +14,12 @@ class Settings extends Model
         'ticket_api_login',
         'ticket_api_password',
         'extra_charge_ticket',
+        'nalchik_south_api_url',
+        'nalchik_south_api_login',
+        'nalchik_south_api_password',
+        'krasnodar_api_url',
+        'krasnodar_api_login',
+        'krasnodar_api_password',
     ];
 
     // Все шифруемые поля
@@ -24,6 +30,12 @@ class Settings extends Model
         'ticket_api_url',
         'ticket_api_login',
         'ticket_api_password',
+        'nalchik_south_api_url',
+        'nalchik_south_api_login',
+        'nalchik_south_api_password',
+        'krasnodar_api_url',
+        'krasnodar_api_login',
+        'krasnodar_api_password',
     ];
 
     protected $casts = [
@@ -74,6 +86,7 @@ class Settings extends Model
         
         return $attributes;
     }
+
     /**
      * @return float
      */
@@ -86,5 +99,4 @@ class Settings extends Model
     {
         return 1 + ($this->extra_charge_ticket / 100);
     }
-
 }

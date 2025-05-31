@@ -77,7 +77,8 @@ class EditSettings extends Page
                             ->required(),
                     ]),
                 
-                Section::make('API Билетной кассы')
+                Section::make('API Нальчик Северный')
+                    ->collapsed()
                     ->schema([
                         TextInput::make('ticket_api_url')
                             ->label('API URL')
@@ -89,6 +90,46 @@ class EditSettings extends Page
                             ->autocomplete(false)
                             ->required(),
                         TextInput::make('ticket_api_password')
+                            ->label('Пароль')
+                            ->autocomplete(false)
+                            ->password()
+                            ->revealable()
+                            ->required(),
+                    ]),
+
+                Section::make('API Нальчик Южный')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('nalchik_south_api_url')
+                            ->label('API URL')
+                            ->autocomplete(false)
+                            ->url()
+                            ->required(),
+                        TextInput::make('nalchik_south_api_login')
+                            ->label('Логин')
+                            ->autocomplete(false)
+                            ->required(),
+                        TextInput::make('nalchik_south_api_password')
+                            ->label('Пароль')
+                            ->autocomplete(false)
+                            ->password()
+                            ->revealable()
+                            ->required(),
+                    ]),
+
+                Section::make('API Краснодар')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('krasnodar_api_url')
+                            ->label('API URL')
+                            ->autocomplete(false)
+                            ->url()
+                            ->required(),
+                        TextInput::make('krasnodar_api_login')
+                            ->label('Логин')
+                            ->autocomplete(false)
+                            ->required(),
+                        TextInput::make('krasnodar_api_password')
                             ->label('Пароль')
                             ->autocomplete(false)
                             ->password()

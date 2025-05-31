@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Services\BiletAPI\BiletAPI;
+use App\Services\TicketBooking\TicketBookingAggregator;
+use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -18,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(TicketBookingServiceFactory::class);
+        $this->app->singleton(TicketBookingAggregator::class);
     }
 
     /**

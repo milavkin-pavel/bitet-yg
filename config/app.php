@@ -158,9 +158,18 @@ return [
     "bus_stations" => [
 
         0 => [
-            "name" => "Нальчик",
+            "name" => "Нальчик Серверный",
         ],
 
+        1 => [
+            "name" => "Нальчик Южный",
+        ],
+
+    ],
+
+    "enabled_providers" => [
+        "nalchik",
+        // "nalchik_south",
     ],
 
 ];

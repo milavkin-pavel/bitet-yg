@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Services\TicketBooking;
+
+use App\Contracts\TicketBookingServiceInterface;
+use App\Models\Settings;
+use Illuminate\Container\Container;
+
+class TicketBookingServiceFactory
+{
+    protected Container $container;
+    
+    public function __construct(Container $container)
+    {
+        $this->container = $container;
+    }
+    
+    public function create(string $provider): TicketBookingServiceInterface
+    {
+        $settings = Settings::query()->first();
+
+        $nalchikConfig = [
+            'url' => $settings->ticket_api_url,
+            'login' => $settings->ticket_api_login,
+            'password' => $settings->ticket_api_password,
+        ];
+
+        $nalchikSouthConfig = [
+            'url' => $settings->nalchik_south_api_url,
+            'login' => $settings->nalchik_south_api_login,
+            'password' => $settings->nalchik_south_api_password,
+        ];
+
+        return match($provider) {
+            'nalchik' => $this->container->make(NalchikBookingService::class, [ 'config' => $nalchikConfig ]),
+            'nalchik_south' => $this->container->make(NalchikSouthBookingService::class, [ 'config' => $nalchikSouthConfig ]),
+            default => throw new \Exception("Unknown provider: $provider")
+        };
+    }
+    
+    public function createAll(): array
+    {
+        return [
+            'nalchik' => $this->create('nalchik'),
+            'nalchik_south' => $this->create('nalchik_south'),
+        ];
+    }
+}

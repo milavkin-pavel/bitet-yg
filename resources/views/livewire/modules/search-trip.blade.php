@@ -8,11 +8,11 @@
     <h1>Купить билеты на автобус</h1>
     <form id="sectionSearchTripMainBlock" wire:submit="search" action="#" class="tickets__main-block">
         <div class="tickets__selects">
-            <select wire:model="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
+            <select wire:model.change="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
                 <option value="" selected>Откуда</option>
 
                 @foreach($from as $fromItem)
-                    <option value="{{$fromItem['id']}}">{{$fromItem['address']}}</option>
+                    <option value="{{$fromItem['_uid']}}">{{$fromItem['address']}}</option>
                 @endforeach    
             </select>
             <div class="tickets__switch-btn icon-two-arrows"></div>

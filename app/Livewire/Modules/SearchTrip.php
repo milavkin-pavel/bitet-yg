@@ -3,6 +3,8 @@
 namespace App\Livewire\Modules;
 
 use App\Services\BiletAPI\BiletAPIFacade;
+use App\Services\TicketBooking\TicketBookingAggregator;
+use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\On;
@@ -12,7 +14,7 @@ class SearchTrip extends Component
 {
 
     public $from;
-    public $to;
+    public $to = [];
 
     public $fromSelected;
     public $toSelected;
@@ -25,22 +27,27 @@ class SearchTrip extends Component
         return view('livewire.modules.search-trip');
     }
 
-    public function mount()
+    public function mount(TicketBookingAggregator $aggregator)
     {
 
-        $this->from = Cache::flexible("search_from_locations", [5, 600], function(){
-            return BiletAPIFacade::from();
-        });
+        // $this->from = Cache::flexible("search_from_locations", [5, 600], function(){
+        //     return BiletAPIFacade::from();
+        // });
 
-        $this->to = Cache::flexible("search_to_locations", [5, 600], function(){
-            return BiletAPIFacade::to();
-        });
+        $this->from = $aggregator->from();
 
     }
 
-    // public function updatedFromSelected($value){
-    //     $this->to = BiletAPIFacade::to($value);
-    // }
+    public function rendered()
+    {
+        $this->dispatch('search-trip-updated-from');
+    }
+
+    public function updatedFromSelected($fromSelected, TicketBookingServiceFactory $bookingFactory){
+        $provider_and_id = explode("-", $fromSelected, 2);
+        $bookingService = $bookingFactory->create($provider_and_id[0]);
+        $this->to = $bookingService->to();
+    }
 
     #[On('start-search-trip')]
     public function searchByParams($fromId, $toId, $tripDate)
