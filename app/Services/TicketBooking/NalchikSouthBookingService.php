@@ -4,17 +4,55 @@ namespace App\Services\TicketBooking;
 
 class NalchikSouthBookingService extends AbstractTicketBookingService
 {
-
-    public function from()
+    protected function transformFromResponse(array $data): array
     {
-        return $this->makeRequest('GET', 'from');
+        return array_map(
+            static fn(array $item): array => [
+                ...$item,
+                '_uid' => 'nalchik_south-' . ($item['id'] ?? '')
+            ],
+            $data
+        );
+    }
+
+    public function from(): array
+    {
+        return $this->transformFromResponse($this->makeRequest('GET', 'from'));
+    }
+
+    protected function transformToResponse(array $data): array
+    {
+        return $data;
+    }
+
+    public function to($idDepartPlace = null): array
+    {
+        $data = [];
+        if ($idDepartPlace) {
+            $data['idDepartPlace'] = $idDepartPlace;
+        }
+        return $this->transformToResponse($this->makeRequest('GET', 'to', $data));
+    }
+
+    protected function transformSearchCriteria(array $criteria): array
+    {
+        return [
+            'idDepartPlace' => $criteria['fromId'],
+            'idArrivePlace' => $criteria['toId'],
+            'departDate' => $criteria['date'],
+        ];
     }
 
     public function searchTickets(array $criteria): array
     {
         $transformedCriteria = $this->transformSearchCriteria($criteria);
-        $response = $this->makeRequest('GET', '/flights/search', $transformedCriteria);
+        $response = $this->makeRequest('GET', '/gettrip', $transformedCriteria);
         return $this->transformSearchResponse($response);
+    }
+
+    protected function transformSearchResponse(array $response): array
+    {
+        return $response;
     }
     
     public function bookTicket(array $bookingData): array
@@ -22,21 +60,6 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
         $transformedData = $this->transformBookingData($bookingData);
         $response = $this->makeRequest('POST', '/flights/book', $transformedData);
         return $this->transformBookingResponse($response);
-    }
-    
-    protected function transformSearchCriteria(array $criteria): array
-    {
-        return [
-            'from' => $criteria['departure_city'],
-            'to' => $criteria['arrival_city'],
-            'date' => $criteria['departure_date'],
-            'passengers' => $criteria['passenger_count']
-        ];
-    }
-    
-    protected function transformSearchResponse(array $response): array
-    {
-        return [];
     }
 
     public function cancelBooking(string $bookingId): bool
@@ -58,6 +81,4 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
     protected function getHeaders(): array
     {
     }
-    
-
 }

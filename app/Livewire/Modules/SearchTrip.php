@@ -76,8 +76,8 @@ class SearchTrip extends Component
         $toSelected = $this->toSelected;
         [$providerId, $entityId] = $this->parseSelection($this->fromSelected);
 
-        $fromSelectedItem = Arr::first($this->from, function($value) use($entityId){
-            return $value['id'] == $entityId;
+        $fromSelectedItem = Arr::first($this->from, function($value) use($fromSelected){
+            return $value['_uid'] == $fromSelected;
         });
         session()->put('trip-from-selected', $fromSelectedItem);
 

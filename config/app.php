@@ -169,7 +169,7 @@ return [
 
     "enabled_providers" => [
         "nalchik",
-        // "nalchik_south",
+        "nalchik_south",
     ],
 
 ];
