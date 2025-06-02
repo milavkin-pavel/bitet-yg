@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Settings;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
+use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use YooKassa\Model\Notification\NotificationEventType;
@@ -15,7 +16,7 @@ use App\Mail\TicketCreated;
 class YooNotification extends Controller
 {
     
-    public function __invoke()
+    public function __invoke(TicketBookingServiceFactory $bookingFactory)
     {
 
         $source = file_get_contents('php://input');
@@ -73,6 +74,10 @@ class YooNotification extends Controller
 
                 $ticket = Ticket::query()->findOrFail($ticketId);
 
+                $enabled_providers = config('app.enabled_providers');
+                $provider = $enabled_providers[$ticket->bus_station_id];
+                $bookingService = $bookingFactory->create($provider);
+
                 $listPassengers = [];
                 $listPassengersIds = [];
                 foreach ($ticket->passengers as $passenger) {
@@ -96,11 +101,11 @@ class YooNotification extends Controller
                     ];
                 }
 
-                $apiResponse = BiletAPIFacade::payment(
-                    $ticket->uidReservation,
-                    "ukassa",
-                    $listPassengers
-                );
+                $apiResponse = $bookingService->payTicket([
+                    "uidReservation" => $ticket->uidReservation,
+                    "method" => "ukassa",
+                    "passengers" => $listPassengers,
+                ]);
 
                 foreach ($apiResponse as $key => $apiResponseItem) {
                     $passengerId = $listPassengersIds[$key];

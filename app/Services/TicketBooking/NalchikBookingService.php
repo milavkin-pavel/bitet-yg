@@ -83,7 +83,8 @@ class NalchikBookingService extends AbstractTicketBookingService
     {
     }
 
-    
-    
+    public function payTicket(array $bookingData): array
+    {
+    }
 
 }

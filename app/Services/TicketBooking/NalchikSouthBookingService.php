@@ -83,7 +83,18 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
     {
     }
 
+    public function payTicket(array $bookingData): array
+    {
+        return $this->makeRequest('GET', '/payment', [
+            "uidReservation" => $bookingData['uidReservation'],
+            "paySystem" => $bookingData['method'],
+            "listPassengers" => $bookingData['passengers'],
+            "try" => $bookingData['try'] ?? 0,
+        ]);
+    }
+
     protected function getHeaders(): array
     {
     }
+
 }
