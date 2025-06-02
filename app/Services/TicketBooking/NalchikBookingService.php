@@ -55,23 +55,32 @@ class NalchikBookingService extends AbstractTicketBookingService
     {
         return $response;
     }
+
+    protected function transformBookingData(array $data): array
+    {
+        return [
+            "uidVedomost" => $data['uidVedomost'],
+            "idDepartPlace" => $data['fromId'],
+            "idArrivePlace" => $data['toId'],
+            "listSeats" => $data['seats'],
+        ];
+    }
     
     public function bookTicket(array $bookingData): array
     {
         $transformedData = $this->transformBookingData($bookingData);
-        $response = $this->makeRequest('POST', '/flights/book', $transformedData);
-        return $this->transformBookingResponse($response);
+        return $this->makeRequest('GET', '/bookingtickets', $transformedData);
     }
 
-    public function cancelBooking(array $bookingId): array
+    public function cancelBooking(array $data): array
     {
+        return $this->makeRequest('GET', '/returntickets', [
+            "uidTicket" => $data['uidTicket'],
+            "try" => $data['try'] ?? 0,
+        ]);
     }
 
     public function getBookingDetails(string $bookingId): ?array
-    {
-    }
-
-    protected function transformBookingData(array $data): array
     {
     }
 
@@ -79,11 +88,17 @@ class NalchikBookingService extends AbstractTicketBookingService
     {
     }
 
-    protected function getHeaders(): array
+    public function payTicket(array $bookingData): array
     {
+        return $this->makeRequest('GET', '/payment', [
+            "uidReservation" => $bookingData['uidReservation'],
+            "paySystem" => $bookingData['method'],
+            "listPassengers" => $bookingData['passengers'],
+            "try" => $bookingData['try'] ?? 0,
+        ]);
     }
 
-    public function payTicket(array $bookingData): array
+    protected function getHeaders(): array
     {
     }
 

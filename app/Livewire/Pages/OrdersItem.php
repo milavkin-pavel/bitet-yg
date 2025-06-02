@@ -61,7 +61,6 @@ class OrdersItem extends Component
         foreach ($this->ticket->passengers as $passenger) {
 
             try {
-                // $apiResponse = BiletAPIFacade::returntickets($passenger->uidTicket, $try);
                 $apiResponse = $bookingService->cancelBooking([
                     "uidTicket" => $passenger->uidTicket,
                     "try" => $try,
