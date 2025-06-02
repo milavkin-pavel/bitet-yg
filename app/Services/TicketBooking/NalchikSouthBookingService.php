@@ -71,8 +71,12 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
         return $this->makeRequest('GET', '/bookingtickets', $transformedData);
     }
 
-    public function cancelBooking(string $bookingId): bool
+    public function cancelBooking(array $data): array
     {
+        return $this->makeRequest('GET', '/payment', [
+            "uidTicket" => $data['uidTicket'],
+            "try" => $data['try'] ?? 0,
+        ]);
     }
 
     public function getBookingDetails(string $bookingId): ?array

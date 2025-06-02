@@ -6,6 +6,7 @@ use App\Mail\TicketReturn;
 use App\Models\Settings;
 use App\Models\Ticket;
 use App\Services\BiletAPI\BiletAPIFacade;
+use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -51,11 +52,20 @@ class OrdersItem extends Component
      */
     private function returnTicketAPIRequst(int $try): bool|array
     {
+        $enabled_providers = config('app.enabled_providers');
+        $bookingFactory = app(TicketBookingServiceFactory::class);
+        $provider = $enabled_providers[$this->ticket->bus_station_id];
+        $bookingService = $bookingFactory->create($provider);
+
         $totalReturn = [];
         foreach ($this->ticket->passengers as $passenger) {
 
             try {
-                $apiResponse = BiletAPIFacade::returntickets($passenger->uidTicket, $try);
+                // $apiResponse = BiletAPIFacade::returntickets($passenger->uidTicket, $try);
+                $apiResponse = $bookingService->cancelBooking([
+                    "uidTicket" => $passenger->uidTicket,
+                    "try" => $try,
+                ]);
                 $apiResponse = current($apiResponse);
 
                 if (empty($apiResponse['totalReturn'])) {

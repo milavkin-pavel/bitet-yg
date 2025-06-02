@@ -63,7 +63,7 @@ class NalchikBookingService extends AbstractTicketBookingService
         return $this->transformBookingResponse($response);
     }
 
-    public function cancelBooking(string $bookingId): bool
+    public function cancelBooking(array $bookingId): array
     {
     }
 

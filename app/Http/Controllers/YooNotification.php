@@ -9,14 +9,13 @@ use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use YooKassa\Model\Notification\NotificationEventType;
-use App\Services\BiletAPI\BiletAPIFacade;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TicketCreated;
 
 class YooNotification extends Controller
 {
     
-    public function __invoke(TicketBookingServiceFactory $bookingFactory)
+    public function __invoke()
     {
 
         $source = file_get_contents('php://input');
@@ -75,6 +74,7 @@ class YooNotification extends Controller
                 $ticket = Ticket::query()->findOrFail($ticketId);
 
                 $enabled_providers = config('app.enabled_providers');
+                $bookingFactory = app(TicketBookingServiceFactory::class);
                 $provider = $enabled_providers[$ticket->bus_station_id];
                 $bookingService = $bookingFactory->create($provider);
 
