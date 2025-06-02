@@ -50,6 +50,7 @@ class SearchTrip extends Component
     public function updatedFromSelected($fromSelected, TicketBookingServiceFactory $bookingFactory){
         [$providerId, $entityId] = $this->parseSelection($fromSelected);
         $bookingService = $bookingFactory->create($providerId);
+        $this->toSelected = null;
         $this->to = $bookingService->to($entityId);
     }
 
