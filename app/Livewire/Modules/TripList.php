@@ -20,12 +20,12 @@ class TripList extends Component
         return view('livewire.modules.trip-list');
     }
 
-    private function parseSelection(string $selection): array
+    private function parseSelection($selection): array
     {
         $parts = explode("-", $selection, 2);
         
         if (count($parts) !== 2) {
-            throw new \Exception("Selection must contain provider and ID: {$selection}");
+            return ['', ''];
         }
         
         return [$parts[0], $parts[1]];

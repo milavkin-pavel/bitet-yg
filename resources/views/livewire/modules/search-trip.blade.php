@@ -37,9 +37,9 @@
         </button>
 
         <!-- Спиннер -->
-        <div wire:loading.flex wire:target="fromSelected" 
+        <div wire:loading.flex wire:target="fromSelected, search" 
          class="absolute left-0 top-0 inset-y-0 right-3 flex items-center justify-center bg-white/60 backdrop-blur-sm w-full h-full rounded-[1.75rem]">
-            <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
+            <div class="animate-spin rounded-full h-9 w-9 border-2 border-blue-500 border-t-transparent"></div>
         </div>
 
 

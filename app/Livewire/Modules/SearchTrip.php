@@ -74,7 +74,6 @@ class SearchTrip extends Component
         $this->inSearchState = true;
         $fromSelected = $this->fromSelected;
         $toSelected = $this->toSelected;
-        [$providerId, $entityId] = $this->parseSelection($this->fromSelected);
 
         $fromSelectedItem = Arr::first($this->from, function($value) use($fromSelected){
             return $value['_uid'] == $fromSelected;
