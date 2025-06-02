@@ -1,8 +1,7 @@
 <section id="sectionSearchTrip" class="tickets">
     <div class="tickets__bg">
         <picture>
-            <source srcset="{{Vite::image('mainBg.webp')}}" type="image/webp">
-            <img src="{{Vite::image('mainBg.png')}}" alt="Купить билеты на автобус">
+            <img src="{{Vite::image('main_bg_new.png')}}" alt="Купить билеты на автобус">
         </picture>
     </div>
     <h1>Купить билеты на автобус</h1>
