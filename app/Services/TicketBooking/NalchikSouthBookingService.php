@@ -54,12 +54,21 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
     {
         return $response;
     }
+
+    protected function transformBookingData(array $data): array
+    {
+        return [
+            "uidVedomost" => $data['uidVedomost'],
+            "idDepartPlace" => $data['fromId'],
+            "idArrivePlace" => $data['toId'],
+            "listSeats" => $data['seats'],
+        ];
+    }
     
     public function bookTicket(array $bookingData): array
     {
         $transformedData = $this->transformBookingData($bookingData);
-        $response = $this->makeRequest('POST', '/flights/book', $transformedData);
-        return $this->transformBookingResponse($response);
+        return $this->makeRequest('GET', '/bookingtickets', $transformedData);
     }
 
     public function cancelBooking(string $bookingId): bool
@@ -67,10 +76,6 @@ class NalchikSouthBookingService extends AbstractTicketBookingService
     }
 
     public function getBookingDetails(string $bookingId): ?array
-    {
-    }
-
-    protected function transformBookingData(array $data): array
     {
     }
 

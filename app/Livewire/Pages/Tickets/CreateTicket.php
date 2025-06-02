@@ -7,7 +7,7 @@ use App\Models\Settings;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use App\Models\User;
-use App\Services\BiletAPI\BiletAPIFacade;
+use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -307,14 +307,26 @@ class CreateTicket extends Component
         return true;
     }
 
+    private function findStationKeyByCode($code) {
+        $busStations = config('app.bus_stations');
+        foreach ($busStations as $key => $station) {
+            if ($station['code'] === $code) {
+                return $key;
+            }
+        }
+        return false;
+    }
 
-    public function pay(): void{
+
+    public function pay(TicketBookingServiceFactory $bookingFactory): void{
         $this->validate();
         
         if( !$this->authUser() ){
             $this->addError('auth-error', 'Ошибка авторизации');
             return;
         }
+
+        $bookingService = $bookingFactory->create(session('booking-service-provider-id'));
 
         $this->calculateTotalPrice();
 
@@ -328,24 +340,24 @@ class CreateTicket extends Component
             $listSeats[] = ['numberSeat' => $passenger['numberSeat']];
         }
 
-        $fromLocations = BiletAPIFacade::from();
+        $fromLocations = $bookingService->from();
         $fromLocation = Arr::first($fromLocations, function ($value) use($idDepartPlace){
             return $value['id'] == $idDepartPlace;
         });
 
-        $toLocations = BiletAPIFacade::to();
+        $toLocations = $bookingService->to();
         $toLocation = Arr::first($toLocations, function ($value) use($idArrivePlace){
             return $value['id'] == $idArrivePlace;
         });
 
         try {
 
-            $bookingResponse = BiletAPIFacade::bookingtickets(
-                $this->trip['uidVedomost'], 
-                $idDepartPlace, 
-                $idArrivePlace, 
-                $listSeats
-            );
+            $bookingResponse = $bookingService->bookTicket([
+                "uidVedomost" => $this->trip['uidVedomost'],
+                "fromId" => $idDepartPlace,
+                "toId" => $idArrivePlace,
+                "seats" => $listSeats,
+            ]);
             
         } catch (\App\Services\BiletAPI\BiletAPIException $e) {
             $this->addError('err', $e->getMessage());
@@ -353,6 +365,7 @@ class CreateTicket extends Component
         }
 
         $bookingResponse = current($bookingResponse);
+        $bus_station_id = $this->findStationKeyByCode(session('booking-service-provider-id'));
 
         $ticket = Ticket::query()->create([
             "user_id" => $this->getUser()->id,
@@ -378,6 +391,7 @@ class CreateTicket extends Component
             "arrivalName" => $toLocation['name'],
             "arrivalAddress" => $toLocation['address'],
             "extra_charge_ticket" => $settings->extra_charge_ticket,
+            "bus_station_id" => $bus_station_id,
         ]);
 
         foreach ($this->passengers as $passenger) {

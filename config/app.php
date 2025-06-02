@@ -158,10 +158,12 @@ return [
     "bus_stations" => [
 
         0 => [
+            "code" => "nalchik",
             "name" => "Нальчик Серверный",
         ],
 
         1 => [
+            "code" => "nalchik_south",
             "name" => "Нальчик Южный",
         ],
 
