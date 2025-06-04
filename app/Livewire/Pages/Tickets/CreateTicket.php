@@ -333,7 +333,7 @@ class CreateTicket extends Component
         $settings = Settings::query()->first();
 
         $idDepartPlace = session('idDepartPlace');
-        $idArrivePlace = $this->trip['idArrivePlace'];
+        $idArrivePlace = session('idArrivePlace');
 
         $listSeats = [];
         foreach ($this->passengers as $passenger) {
@@ -345,7 +345,7 @@ class CreateTicket extends Component
             return $value['id'] == $idDepartPlace;
         });
 
-        $toLocations = $bookingService->to();
+        $toLocations = $bookingService->to($idDepartPlace);
         $toLocation = Arr::first($toLocations, function ($value) use($idArrivePlace){
             return $value['id'] == $idArrivePlace;
         });
@@ -357,6 +357,9 @@ class CreateTicket extends Component
                 "fromId" => $idDepartPlace,
                 "toId" => $idArrivePlace,
                 "seats" => $listSeats,
+                "total_price" => $this->totalTicketPrice,
+                "phone" => $this->getPhoneOnlyNumbers(),
+                "passengers" => $this->passengers,
             ]);
             
         } catch (\App\Services\BiletAPI\BiletAPIException $e) {

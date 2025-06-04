@@ -31,9 +31,16 @@ class TicketBookingServiceFactory
             'password' => $settings->nalchik_south_api_password,
         ];
 
+        $krasnodarConfig = [
+            'url' => $settings->krasnodar_api_url,
+            'login' => $settings->krasnodar_api_login,
+            'password' => $settings->krasnodar_api_password,
+        ];
+
         return match($provider) {
             'nalchik' => $this->container->make(NalchikBookingService::class, [ 'config' => $nalchikConfig ]),
             'nalchik_south' => $this->container->make(NalchikSouthBookingService::class, [ 'config' => $nalchikSouthConfig ]),
+            'krasnodar' => $this->container->make(KrasnodarBookingService::class, [ 'config' => $krasnodarConfig ]),
             default => throw new \Exception("Unknown provider: $provider")
         };
     }
@@ -43,6 +50,7 @@ class TicketBookingServiceFactory
         return [
             'nalchik' => $this->create('nalchik'),
             'nalchik_south' => $this->create('nalchik_south'),
+            'krasnodar' => $this->create('krasnodar'),
         ];
     }
 }

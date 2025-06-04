@@ -167,11 +167,17 @@ return [
             "name" => "Нальчик Южный",
         ],
 
+        2 => [
+            "code" => "krasnodar",
+            "name" => "Краснодар",
+        ],
+
     ],
 
     "enabled_providers" => [
         0 => "nalchik",
-        1 => "nalchik_south",
+        // 1 => "nalchik_south",
+        2 => "krasnodar",
     ],
 
 ];

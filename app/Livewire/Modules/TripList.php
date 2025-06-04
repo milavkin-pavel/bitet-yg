@@ -78,6 +78,7 @@ class TripList extends Component
         }
 
         session()->put('idDepartPlace', $fromEntityId);
+        session()->put('idArrivePlace', $toId);
         session()->put('booking-service-provider-id', $providerId);
     }
 
