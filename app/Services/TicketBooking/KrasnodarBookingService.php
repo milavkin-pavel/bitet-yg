@@ -361,10 +361,34 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
     public function cancelBooking(array $data): array
     {
-        return $this->makeRequest('GET', '/returntickets', [
-            "uidTicket" => $data['uidTicket'],
-            "try" => $data['try'] ?? 0,
-        ]);
+        if (!empty($data['try']) && $data['try'] == 1) {
+            return [
+                [
+                    'totalReturn' => 1,
+                ]
+            ];
+        }
+
+        $transformedData = [
+            "kodp" => $data['ticket']->idDepartPlace,
+            "nved" => $data['ticket']->uidVedomost,
+            "vbilet" => 0,
+            "nbilet" => $data['ticket']->id,
+            "mesto" => $data['passenger']->numberSeat,
+            "tbilet" => $data['ticket']->created_at->format("Y-m-d H:i"),
+        ];
+
+        $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=refu', $transformedData);
+
+        if (!empty($response['ticket']['reftariff']['@content'])) {
+            return [
+                [
+                    'totalReturn' => (float) $response['ticket']['reftariff']['@content'],
+                ]
+            ];
+        }
+
+        return [];
     }
 
     public function getBookingDetails(string $bookingId): ?array

@@ -45,6 +45,11 @@ class OrdersItem extends Component
         }else{
             $this->canReturnTicket = false;
         }
+
+        if (app()->isLocal()) {
+            $this->canReturnTicket = true;
+        }
+
     }
 
     /**
@@ -62,6 +67,8 @@ class OrdersItem extends Component
 
             try {
                 $apiResponse = $bookingService->cancelBooking([
+                    "ticket" => $this->ticket,
+                    "passenger" => $passenger,
                     "uidTicket" => $passenger->uidTicket,
                     "try" => $try,
                 ]);
