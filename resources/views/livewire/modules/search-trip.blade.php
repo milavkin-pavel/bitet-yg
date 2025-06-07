@@ -14,7 +14,8 @@
                     <option value="{{$fromItem['_uid']}}">{{$fromItem['address']}}</option>
                 @endforeach    
             </select>
-            <div class="tickets__switch-btn icon-two-arrows"></div>
+            {{-- <div class="tickets__switch-btn icon-two-arrows"></div> --}}
+            <div style="width: 0.75rem;height: 0.3rem;"></div>
             <select wire:model="toSelected" data-search data-show-selected data-scroll id="toCity" name="toCity" class="tickets__select">
                 <option value="" selected>Куда</option>
                 @foreach($to as $toItem)
