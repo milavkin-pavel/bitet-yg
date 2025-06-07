@@ -350,9 +350,12 @@ class CreateTicket extends Component
             return $value['id'] == $idArrivePlace;
         });
 
+        $created_at = now();
+
         try {
 
             $bookingResponse = $bookingService->bookTicket([
+                "created_at" => $created_at,
                 "uidVedomost" => $this->trip['uidVedomost'],
                 "fromId" => $idDepartPlace,
                 "toId" => $idArrivePlace,
@@ -371,6 +374,7 @@ class CreateTicket extends Component
         $bus_station_id = $this->findStationKeyByCode(session('booking-service-provider-id'));
 
         $ticket = Ticket::query()->create([
+            "created_at" => $created_at,
             "user_id" => $this->getUser()->id,
             "idVedomost" => $this->trip['idVedomost'],
             "uidVedomost" => $this->trip['uidVedomost'],

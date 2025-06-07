@@ -70,6 +70,7 @@ class TestPayTicket extends Command
             "uidReservation" => $ticket->uidReservation,
             "method" => "ukassa",
             "passengers" => $listPassengers,
+            "ticket" => $ticket,
         ]);
 
         foreach ($apiResponse as $key => $apiResponseItem) {
@@ -86,7 +87,6 @@ class TestPayTicket extends Command
 
             $ticketPassenger->status = 'Оплачен';
             $ticketPassenger->save();
-
         }
 
         $ticket->status = 'Оплачен';

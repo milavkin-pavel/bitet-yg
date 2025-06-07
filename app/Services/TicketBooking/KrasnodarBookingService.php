@@ -3,6 +3,7 @@
 namespace App\Services\TicketBooking;
 use App\Services\BiletAPI\BiletAPIException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class KrasnodarBookingService extends AbstractTicketBookingService
 {
@@ -55,14 +56,32 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         $query_params['passw'] = $this->config['password'];
         $query_params = array_merge($query_params, $data);
 
+        // Кодируем параметры в KOI8-R перед добавлением в URL
+        $encoded_params = [];
+        foreach ($query_params as $key => $value) {
+            if (is_string($value)) {
+                $encoded_params[$key] = iconv('UTF-8', 'KOI8-R//IGNORE', $value);
+            } else {
+                $encoded_params[$key] = $value;
+            }
+        }
+
         // Собираем ссылку обратно
-        $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'] . $parsed_url['path'] . '?' . http_build_query($query_params);
+        $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'] . $parsed_url['path'] . '?' . http_build_query($encoded_params);
 
         $response = Http::withoutVerifying()
+            ->withHeaders([
+                'Content-Type' => 'text/html; charset=KOI8-R',
+                'Accept-Charset' => 'KOI8-R'
+            ])
             ->get($new_url)
             ->body();
 
-        $response = simplexml_load_string($response, 'SimpleXMLElement');
+        // Конвертируем полученный ответ из KOI8-R в UTF-8
+        // $response_utf8 = iconv('KOI8-R', 'UTF-8//IGNORE', $response);
+        $response_utf8 = $response;
+        
+        $response = simplexml_load_string($response_utf8, 'SimpleXMLElement');
         $array = $this->xmlToArray($response);
 
         if (!empty($array['error'])) {
@@ -71,6 +90,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         return $array;
     }
+
 
     protected function transformFromResponse(array $data): array
     {
@@ -302,7 +322,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         return [
             "nved" => $data['uidVedomost'],
             "mesto" => $mesto,
-            "tbilet" => date("Y-m-d H:i"),
+            "tbilet" => $data['created_at']->format("Y-m-d H:i"),
             "kodp" => $data['fromId'],
             "kpp" => $data['toId'],
             "tarif" => $data['total_price'],
@@ -325,6 +345,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
     {
         $transformedData = $this->transformBookingData($bookingData);
         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=sell', $transformedData);
+        Log::info(var_export($transformedData, true));
         return $this->transformBookingResponse($response);
     }
 
@@ -352,12 +373,78 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
     public function payTicket(array $bookingData): array
     {
-        return $this->makeRequest('GET', '/payment', [
-            "uidReservation" => $bookingData['uidReservation'],
-            "paySystem" => $bookingData['method'],
-            "listPassengers" => $bookingData['passengers'],
-            "try" => $bookingData['try'] ?? 0,
-        ]);
+        $ticket = $bookingData['ticket'];
+        $passenger = $ticket->passengers->first();
+
+        $tipb = 'п';
+        if ($passenger->type == 'ДЕТСКИЙ') {
+            $tipb = 'д';
+        }
+
+        $ustarif = 0;
+        [$ser, $nom] = explode(" ", $passenger->numberDocument);
+
+        $birthdayDateTime = new \DateTime($passenger->birthday);
+
+        $transformedData = [
+            // nved        # номер ведомости
+            // mesto       # место
+            // nbilet      # номер билета ( целое число, до 9 знаков ), 
+            // tbilet      # время продажи билета
+            // kodp        # код пункта отправления ( из справочника автовокзалов )
+            // kpp     # код пункта прибытия
+            // tarif       # тариф
+            // tipb        # тип билета ( п — полный, д — тетский )
+            // ustarif     # тариф брони услуги интернет (комиссия)
+            // tip     # вид документа (из справочника документов)
+            // ser     # серия
+            // nom     # номер
+            // fam     # фамилия
+            // im      # имя
+            // otch        # отчество
+            // d_birth     # дата рождения
+            // pol     # пол
+            // grajd       # гражданство (из справочника гражданств)
+            // tel     # телефон пассажира
+            // nbiletg1    # номер багажного билета 1
+            // tarifg      # тариф багажа
+            // nbiletg2    # номер багажного билета 2
+
+            "nved" => $ticket->idReservation,
+            "mesto" => (int) $passenger->numberSeat,
+            "nbilet" => $ticket->id,
+            "tbilet" => $ticket->created_at->format("Y-m-d H:i"),
+            "kodp" => $ticket->idDepartPlace,
+            "kpp" => $ticket->idArrivePlace,
+            "tarif" => $ticket->price,
+            "tipb" => $tipb,
+            "ustarif" => $ustarif,
+            "tip" => 1,
+            "ser" => $ser,
+            "nom" => $nom,
+            "fam" => $passenger->family,
+            "im" => $passenger->name,
+            "otch" => $passenger->otchestvo,
+            "d_birth" => $birthdayDateTime->format('d.m.y'),
+            "pol" => strtolower($passenger->gender),
+            "grajd" => 185,
+            "tel" => $passenger->telefon,
+
+        ];
+
+        $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=sale', $transformedData);
+
+        if (!empty($response['ticket']['statement']['@content'])) {
+            return [
+                [
+                    "numberTicket" => $response['ticket']['statement']['@content'],
+                    "uidTicket" => $response['ticket']['statement']['@content'],
+                    "listBaggage" => [],
+                ]
+            ];
+        }
+
+        return [];
     }
 
     protected function getHeaders(): array

@@ -105,6 +105,7 @@ class YooNotification extends Controller
                     "uidReservation" => $ticket->uidReservation,
                     "method" => "ukassa",
                     "passengers" => $listPassengers,
+                    "ticket" => $ticket,
                 ]);
 
                 foreach ($apiResponse as $key => $apiResponseItem) {
@@ -121,7 +122,6 @@ class YooNotification extends Controller
 
                     $ticketPassenger->status = 'Оплачен';
                     $ticketPassenger->save();
-
                 }
 
                 $ticket->status = 'Оплачен';
