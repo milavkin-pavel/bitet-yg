@@ -2,6 +2,8 @@
 
 namespace App\Services\TicketBooking;
 
+use Illuminate\Support\Facades\Cache;
+
 class TicketBookingAggregator
 {
     protected TicketBookingServiceFactory $factory;
@@ -15,17 +17,19 @@ class TicketBookingAggregator
 
     public function from(): array
     {
-        $results = [];
-        
-        foreach ($this->enabledProviders as $provider){
-            $service = $this->factory->create($provider);
-            $result = $service->from();
-            if(!empty($result) && is_array($result)){
-                $results = array_merge($results, $result);
+        return Cache::flexible('providers_results', [3600, 86400], function () {
+            $results = [];
+            
+            foreach ($this->enabledProviders as $provider) {
+                $service = $this->factory->create($provider);
+                $result = $service->from();
+                if (!empty($result) && is_array($result)) {
+                    $results = array_merge($results, $result);
+                }
             }
-        }
-        
-        return $results;
+            
+            return $results;
+        });
     }
 
     public function to(): array
