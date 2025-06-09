@@ -17,6 +17,7 @@ class Home extends Component
     public Collection $partnerBusStations;
     public ?Page $aboutCompany = null;
     public ?Page $homeArticle = null;
+    public array $providersList;
     
     // Использование метода render для подгрузки данных
     public function render()
@@ -69,6 +70,6 @@ class Home extends Component
     // Метод mount оставлен пустым, данные загружаются в render
     public function mount()
     {
-        // Пусто
+        $this->providersList = config('app.enabled_providers', []);
     }
 }

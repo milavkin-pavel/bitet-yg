@@ -47,7 +47,13 @@ class SearchTrip extends Component
         return [$parts[0], $parts[1]];
     }
 
-    public function updatedFromSelected($fromSelected, TicketBookingServiceFactory $bookingFactory){
+    public function updatedFromSelected($fromSelected){
+        $this->updateToList($fromSelected);
+    }
+
+    private function updateToList($fromSelected)
+    {
+        $bookingFactory = app(TicketBookingServiceFactory::class);
         [$providerId, $entityId] = $this->parseSelection($fromSelected);
         $bookingService = $bookingFactory->create($providerId);
         $this->toSelected = null;
@@ -57,6 +63,7 @@ class SearchTrip extends Component
     #[On('start-search-trip')]
     public function searchByParams($fromId, $toId, $tripDate)
     {
+        $this->updateToList($fromId);
         $this->fromSelected = $fromId;
         $this->toSelected = $toId;
         $this->tripDateSelected = $tripDate;
