@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 
 class TicketBookingAggregator
 {
-    protected TicketBookingServiceFactory $factory;
+    public TicketBookingServiceFactory $factory;
     protected array $enabledProviders;
     
     public function __construct(TicketBookingServiceFactory $factory)

@@ -13,6 +13,7 @@ class Location extends Model
     protected $fillable = [
         'title',
         'api_location_id',
+        'provider_id',
     ];
 
 }

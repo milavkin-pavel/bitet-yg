@@ -18,6 +18,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
+use Illuminate\Support\Facades\Log;
 
 class PopularBusRouteResource extends Resource
 {
@@ -35,40 +38,109 @@ class PopularBusRouteResource extends Resource
             ->columns(1)
             ->schema([
 
-                Forms\Components\FileUpload::make('images')->required()
-                    ->label('Изображение')
-                    ->multiple()
-                    ->maxWidth(300)
-                    ->reorderable()
-                    ->appendFiles()
-                    ->minFiles(1)
-                    ->panelLayout('grid'),
+                // Forms\Components\FileUpload::make('images')
+                //     ->required()
+                //     ->label('Изображение')
+                //     ->multiple()
+                //     ->maxWidth(300)
+                //     ->reorderable()
+                //     ->appendFiles()
+                //     ->minFiles(1)
+                //     ->panelLayout('grid'),
 
                 Fieldset::make('Локации')
                     ->schema([
 
+                        Select::make('provider_id')
+                            ->required()
+                            ->label('Провайдер')
+                            ->options(function () {
+                                $enabledProviders = config('app.enabled_providers', []);
+                                $busStations = config('app.bus_stations', []);
+                                
+                                $options = [];
+                                foreach ($busStations as $provider_id => $station) {
+                                    if (in_array($station['code'], $enabledProviders)) {
+                                        $options[$provider_id] = $station['name'];
+                                    }
+                                }
+                                
+                                return $options;
+                            })
+                            ->live()
+                            ->afterStateUpdated(function ($state, Set $set) {
+                                $set('from_location_id', null);
+                                $set('to_location_id', null);
+                            })
+                            ->disabled(fn (string $operation): bool => $operation === 'edit')
+                            ->searchable(),
+
                         Select::make('from_location_id')
                             ->required()
                             ->label('Отправление')
-                            ->options(Location::all()->pluck('title', 'id'))
-                            ->searchable(),
+                            ->options(function (Get $get) {
+                                $providerId = $get('provider_id');
+                                
+                                if (is_null($providerId)) {
+                                    return [];
+                                }
+                                
+                                return Location::where('provider_id', $providerId)
+                                    ->get()
+                                    ->pluck('title', 'id')
+                                    ->toArray();
+                            })
+                            ->getSearchResultsUsing(function (string $search, Get $get): array {
+                                $query = Location::where('title', 'like', "%{$search}%");
+                                
+                                if ($providerId = $get('provider_id')) {
+                                    $query->where('provider_id', $providerId);
+                                }
+                                
+                                return $query->limit(50)->pluck('title', 'id')->toArray();
+                            })
+                            ->getOptionLabelUsing(fn ($value): ?string => Location::find($value)?->title)
+                            ->searchable()
+                            ->live()
+                            ->placeholder('Сначала выберите провайдера'),
 
                         Select::make('to_location_id')
                             ->required()
                             ->label('Прибытие')
-                            ->options(Location::all()->pluck('title', 'id'))
-                            ->searchable(),
+                            ->options(function (Get $get) {
+                                $providerId = $get('provider_id');
+                                
+                                if (is_null($providerId)) {
+                                    return [];
+                                }
+                                
+                                return Location::where('provider_id', $providerId)
+                                    ->get()
+                                    ->pluck('title', 'id')
+                                    ->toArray();
+                            })
+                            ->getSearchResultsUsing(function (string $search, Get $get): array {
+                                $query = Location::where('title', 'like', "%{$search}%");
+                                
+                                if ($providerId = $get('provider_id')) {
+                                    $query->where('provider_id', $providerId);
+                                }
+                                
+                                return $query->limit(50)->pluck('title', 'id')->toArray();
+                            })
+                            ->getOptionLabelUsing(fn ($value): ?string => Location::find($value)?->title)
+                            ->searchable()
+                            ->live()
+                            ->placeholder('Сначала выберите провайдера'),
 
                     ])
-                    ->columns(2),
-
+                    ->columns(3),
 
                 TextInput::make('price')
                     ->required()
                     ->numeric()
                     ->minValue(1)
-                    ->label('Цена билета (руб.)')
-                    ,
+                    ->label('Цена билета (руб.)'),
 
             ]);
     }
@@ -77,23 +149,32 @@ class PopularBusRouteResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('images')->width(120)
-                    ->label('Фото')
-                    ->height(120)
-                    ->stacked()
-                    ->limit(1)
-                    ->limitedRemainingText()
-                    ->square(),
+                // Tables\Columns\ImageColumn::make('images')->width(120)
+                //     ->label('Фото')
+                //     ->height(120)
+                //     ->stacked()
+                //     ->limit(1)
+                //     ->limitedRemainingText()
+                //     ->square(),
+
+                TextColumn::make('provider_id')
+                    ->label('Провайдер')
+                    ->formatStateUsing(function ($state) {
+                        $busStations = config('app.bus_stations', []);
+                        $station = $busStations[$state];
+                        return $station ? $station['name'] : $state;
+                    }),
 
                 TextColumn::make('fromLocation.title')
                     ->label('Отправление'),
+                    
                 TextColumn::make('toLocation.title')
                     ->label('Прибытие'),
+                    
                 TextColumn::make('price')
                     ->label('Цена билета')
                     ->money('RUB'),
-
-
+                    
             ])
             ->filters([
                 //

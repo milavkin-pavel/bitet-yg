@@ -16,6 +16,7 @@ class PopularBusRoute extends Model
         'from_location_id',
         'to_location_id',
         'price',
+        'provider_id',
     ];
 
     protected $casts = [
