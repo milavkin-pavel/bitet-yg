@@ -474,7 +474,25 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         ];
 
-        
+        $listBaggage = [];
+
+        if($passenger->numberBaggage > 0){
+            $transformedData['tarifg'] = $passenger->priceBaggage;
+        }
+
+        for ($bagaje = 0; $bagaje < $passenger->numberBaggage; $bagaje++) {
+            $uidBaggageTicket = md5(uniqid("B", true));
+            $numberBaggageTicket = "FF" . uniqid();
+
+            $bagaje_key = "nbiletg" . ($bagaje + 1);
+            $transformedData[$bagaje_key] = $numberBaggageTicket;
+
+            $listBaggage[] = [
+                "uidBaggageTicket" => $uidBaggageTicket,
+                "numberBaggageTicket" => $numberBaggageTicket,
+            ];
+
+        }
 
         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=sale', $transformedData);
 
@@ -483,7 +501,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
                 [
                     "numberTicket" => $response['ticket']['statement']['@content'],
                     "uidTicket" => $response['ticket']['statement']['@content'],
-                    "listBaggage" => [],
+                    "listBaggage" => $listBaggage,
                 ]
             ];
         }
