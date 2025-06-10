@@ -172,6 +172,10 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         $results = [];
 
         foreach ($response['passage'] as $passage) {
+
+            if (empty($passage['departure']['@content'])) {
+                continue;
+            }
             
             // Извлекаем дату и время отправления
             $departureFull = trim($passage['departure']['@content']);
