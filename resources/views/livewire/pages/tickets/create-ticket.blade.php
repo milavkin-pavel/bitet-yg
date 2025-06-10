@@ -204,12 +204,7 @@
                                     </div>
                                 </div>
 
-                                <div class="buy-ticket__form-line pb-2"
-
-                                    @style([
-                                        'display: none' => $providerId == 'krasnodar'
-                                    ])
-                                >
+                                <div class="buy-ticket__form-line pb-2">
                                     <div class="buy-ticket__form-line-block buy-ticket__form-line-block--double">
                                         <label class="buy-ticket__form-label">
                                             <p><span>*</span>Кол-во багажа</p>
@@ -266,7 +261,11 @@
                     </p>
                 </div>
 
-                <div class="buy-ticket__buttons">
+                <div class="buy-ticket__buttons"
+                    @style([
+                        'display: none' => $providerId == 'krasnodar'
+                    ])
+                >
                     <button wire:click="removePassenger" 
                     @class([
                         'buy-ticket__btn buy-ticket__delete-btn',

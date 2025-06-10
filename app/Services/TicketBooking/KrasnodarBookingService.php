@@ -474,6 +474,8 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         ];
 
+        
+
         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=sale', $transformedData);
 
         if (!empty($response['ticket']['statement']['@content'])) {
