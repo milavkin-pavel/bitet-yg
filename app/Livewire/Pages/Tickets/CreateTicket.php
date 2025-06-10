@@ -24,6 +24,9 @@ class CreateTicket extends Component
     public $trip;
 
     #[Locked]
+    public $providerId;
+
+    #[Locked]
     public $extra_charge_multofactor;
     
     public $totalTicketPrice;
@@ -507,6 +510,7 @@ class CreateTicket extends Component
         $settings = Settings::query()->first();
         $this->extra_charge_multofactor = 1 + $settings->getExtraChargeMultiFactor();
 
+        $this->providerId = session('booking-service-provider-id');
     }
 
 }
