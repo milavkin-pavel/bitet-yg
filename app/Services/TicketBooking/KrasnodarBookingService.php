@@ -110,8 +110,8 @@ class KrasnodarBookingService extends AbstractTicketBookingService
                 "name" => "Краснодарский автовокзал",
                 "id" => "241",
                 "okato" => "",
-                "regionName" => "Краснодарский автовокзал",
-                "address" => "Краснодарский автовокзал",
+                "regionName" => "",
+                "address" => "",
             ]
         ];
 
@@ -132,8 +132,8 @@ class KrasnodarBookingService extends AbstractTicketBookingService
                "searchFullName" => 1,
                "id" => $destination['@attributes']['id'] ?? 0,
                "okato" => "-",
-               "regionName" => trim($destination['@content']) ?? '',
-               "address" => trim($destination['@content']) ?? '',
+               "regionName" => '',
+               "address" => '',
 
             ];
         }
@@ -315,7 +315,14 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         $ustarif = 0;
 
-        [$ser, $nom] = explode(" ", $passenger['numberDocument']);
+        $parts = explode(" ", $passenger['numberDocument']);
+        if (count($parts) >= 2) {
+            [$ser, $nom] = $parts;
+        } else {
+            // Обработка случая, когда недостаточно частей
+            $ser = $parts[0] ?? '';
+            $nom = '';
+        }
 
         $birthdayDateTime = new \DateTime($passenger['birthday']);
 
@@ -328,7 +335,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             "tarif" => $data['total_price'],
             "tipb" => $tipb,
             "ustarif" => $ustarif,
-            "tip" => 1,
+            "tip" => $this->mapDocumentType($passenger['typeDocument']),
             "ser" => $ser,
             "nom" => $nom,
             "fam" => $passenger['family'],
@@ -336,7 +343,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             "otch" => $passenger['otchestvo'],
             "d_birth" => $birthdayDateTime->format('d.m.y'),
             "pol" => strtolower($passenger['gender']),
-            "grajd" => 185,
+            "grajd" => $this->mapCitizenship($passenger['idCitizen']),
             "tel" => $data['phone'],
         ];
     }
@@ -406,7 +413,14 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         }
 
         $ustarif = 0;
-        [$ser, $nom] = explode(" ", $passenger->numberDocument);
+        $parts = explode(" ", $passenger->numberDocument);
+        if (count($parts) >= 2) {
+            [$ser, $nom] = $parts;
+        } else {
+            // Обработка случая, когда недостаточно частей
+            $ser = $parts[0] ?? '';
+            $nom = '';
+        }
 
         $birthdayDateTime = new \DateTime($passenger->birthday);
 
@@ -443,7 +457,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             "tarif" => $ticket->price,
             "tipb" => $tipb,
             "ustarif" => $ustarif,
-            "tip" => 1,
+            "tip" => $this->mapDocumentType($passenger->typeDocument),
             "ser" => $ser,
             "nom" => $nom,
             "fam" => $passenger->family,
@@ -451,7 +465,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             "otch" => $passenger->otchestvo,
             "d_birth" => $birthdayDateTime->format('d.m.y'),
             "pol" => strtolower($passenger->gender),
-            "grajd" => 185,
+            "grajd" => $this->mapCitizenship($passenger->idCitizen),
             "tel" => $passenger->telefon,
 
         ];
@@ -470,6 +484,85 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         return [];
     }
+
+    /**
+     * Сопоставляет тип документа из конфига приложения с типами документов API Краснодара
+     * 
+     * @param int $appDocumentType - тип документа из конфига приложения
+     * @return int - ID типа документа для API Краснодара
+     * @throws \InvalidArgumentException если тип документа не найден
+     */
+    private function mapDocumentType(int $appDocumentType): int
+    {
+        // Получаем типы документов из конфига приложения
+        $appDocumentTypes = config('app.types_of_document', []);
+        
+        // Проверяем, что переданный тип существует в конфиге
+        if (!isset($appDocumentTypes[$appDocumentType])) {
+            throw new \InvalidArgumentException("Неизвестный тип документа: {$appDocumentType}");
+        }
+        
+        // Маппинг типов документов из конфига приложения на типы API Краснодара
+        $documentTypeMapping = [
+            1 => 1,  // "Паспорт гражданина Российской Федерации" -> "Паспорт гражданина РФ"
+            2 => 3,  // "Загранпаспорт гражданина Российской Федерации" -> "Общег.загр.пасп.гр.РФ"
+            4 => 4,  // "Паспорт иностранного гражданина" -> "Паспорт иностр.гражд."
+            5 => 5,  // "Свидетельство о рождении" -> "Свидет-во о рождении"
+            9 => 9,  // "Военный билет военнослужащего срочной службы" -> "Военный билет срочн.с"
+        ];
+        
+        // Проверяем, есть ли маппинг для данного типа документа
+        if (!isset($documentTypeMapping[$appDocumentType])) {
+            throw new \InvalidArgumentException(
+                "Тип документа '{$appDocumentTypes[$appDocumentType]}' не поддерживается API Краснодара"
+            );
+        }
+        
+        return $documentTypeMapping[$appDocumentType];
+    }
+
+    /**
+     * Сопоставляет гражданство из конфига приложения с гражданствами API Краснодара
+     * 
+     * @param string $appCitizen - гражданство из конфига приложения
+     * @return int - ID гражданства для API Краснодара
+     * @throws \InvalidArgumentException если гражданство не найдено
+     */
+    private function mapCitizenship(string $appCitizen): int
+    {
+        // Получаем гражданства из конфига приложения
+        $appCitizens = config('app.сitizens', []);
+        
+        // Проверяем, что переданное гражданство существует в конфиге
+        if (!in_array($appCitizen, array_keys($appCitizens))) {
+            throw new \InvalidArgumentException("Неизвестное гражданство: {$appCitizen}");
+        }
+        
+        // Маппинг гражданств из конфига приложения на ID API Краснодара
+        $citizenshipMapping = [
+            'РОССИЯ' => 185,
+            'БЕЛАРУСЬ' => 34,
+            'КАЗАХСТАН' => 113,
+            'АРМЕНИЯ' => 16,
+            'КИРГИЗИЯ' => 119,
+            'ТАДЖИКИСТАН' => 218,
+            'УЗБЕКИСТАН' => 243,
+            'АЗЕРБАЙДЖАН' => 9,
+            'МОЛДОВА, РЕСПУБЛИКА' => 142,
+            'ТУРКМЕНИЯ' => 227,
+            'УКРАИНА' => 231,
+        ];
+        
+        // Проверяем, есть ли маппинг для данного гражданства
+        if (!isset($citizenshipMapping[$appCitizen])) {
+            throw new \InvalidArgumentException(
+                "Гражданство '{$appCitizen}' не поддерживается API Краснодара"
+            );
+        }
+        
+        return $citizenshipMapping[$appCitizen];
+    }
+
 
     protected function getHeaders(): array
     {

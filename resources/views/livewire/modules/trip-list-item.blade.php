@@ -8,7 +8,7 @@
                 </div>
                 <div class="search-trip__city-name">
                     <p>{{$from['name']}}</p>
-                    <span>{{$from['regionName']}}, {{$from['address']}}</span>
+                    <span>{{ trim("{$from['regionName']}, {$from['address']}", ",") }}</span>
                 </div>
             </div>
             <div class="search-trip__top-half-right">
@@ -30,9 +30,7 @@
                 </div>
                 <div class="search-trip__city-name">
                     <p>{{$to['name']}}</p>
-                    <span>
-                        {{$to['regionName']}}, {{$to['address']}}
-                    </span>
+                    <span>{{ trim("{$to['regionName']}, {$to['address']}", ",") }}</span>
                 </div>
             </div>
             <div class="search-trip__top-half-right">

@@ -11,7 +11,7 @@
                 <option value="" selected>Откуда</option>
 
                 @foreach($from as $fromItem)
-                    <option value="{{$fromItem['_uid']}}">{{$fromItem['name']}} ({{$fromItem['address']}})</option>
+                    <option value="{{$fromItem['_uid']}}">{{$fromItem['name']}} @if(!empty($fromItem['address'])) ({{$fromItem['address']}}) @endif</option>
                 @endforeach    
             </select>
             {{-- <div class="tickets__switch-btn icon-two-arrows"></div> --}}
