@@ -10,38 +10,51 @@
         <section class="slide-block">
             <h2>Популярные рейсы</h2>
             <div class="mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
-                @foreach($popularBusRoutes as $popularBusRoute)
-                    <div
-                        @click.prevent="$dispatch('start-search-trip', {
-                            fromId : {{ Js::from($providersList[$popularBusRoute->provider_id] . '-' . $popularBusRoute->fromLocation->api_location_id) }}, 
-                            toId : {{ Js::from($popularBusRoute->toLocation->api_location_id) }}, 
-                            tripDate : {{ Js::from(date('d.m.Y')) }} 
-                        }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
-                        class="grid grid-cols-[auto_1fr_auto] items-center border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4"
-                    >
-                        <div class="relative z-10">
-                            <i class="fas fa-bus text-blue-500 mr-3 group-hover:text-blue-600 transition-colors duration-300"></i>
-                        </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-[auto_auto_auto] items-center">
-                            <span class="md:w-[50%] text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">
-                                {{ $popularBusRoute->fromLocation->title }}
-                            </span>
-                            <span class="md:mx-2 my-1 md:my-0 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
-                                <i class="fas fa-long-arrow-alt-down md:!hidden"></i>
-                                <i class="!hidden md:!inline fas fa-long-arrow-alt-right"></i>
-                            </span>
-                            <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">
-                                {{ $popularBusRoute->toLocation->title }}
-                            </span>
-                        </div>
+                @foreach($popularBusRoutes ?? [] as $popularBusRoute)
+                    @if($popularBusRoute && 
+                        isset($popularBusRoute->fromLocation, $popularBusRoute->toLocation) && 
+                        $popularBusRoute->fromLocation && 
+                        $popularBusRoute->toLocation)
+                        <div
+                            @click.prevent="$dispatch('start-search-trip', {
+                                fromId : {{ Js::from(
+                                    (isset($providersList[$popularBusRoute->provider_id]) ? 
+                                        $providersList[$popularBusRoute->provider_id] . '-' : '') . 
+                                    ($popularBusRoute->fromLocation->api_location_id ?? '')
+                                ) }}, 
+                                toId : {{ Js::from($popularBusRoute->toLocation->api_location_id ?? '') }}, 
+                                tripDate : {{ Js::from(date('d.m.Y')) }} 
+                            }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
+                            class="grid grid-cols-[auto_1fr_auto] items-center border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4"
+                        >
+                            <div class="relative z-10">
+                                <i class="fas fa-bus text-blue-500 mr-3 group-hover:text-blue-600 transition-colors duration-300"></i>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-[auto_auto_auto] items-center">
+                                <span class="md:w-[50%] text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">
+                                    {{ $popularBusRoute->fromLocation->title ?? 'Неизвестно' }}
+                                </span>
+                                <span class="md:mx-2 my-1 md:my-0 text-blue-400 group-hover:text-blue-500 transition-colors duration-300">
+                                    <i class="fas fa-long-arrow-alt-down md:!hidden"></i>
+                                    <i class="!hidden md:!inline fas fa-long-arrow-alt-right"></i>
+                                </span>
+                                <span class="text-gray-700 font-medium group-hover:text-blue-700 transition-colors duration-300">
+                                    {{ $popularBusRoute->toLocation->title ?? 'Неизвестно' }}
+                                </span>
+                            </div>
 
-                        <div class="text-red-500 font-semibold group-hover:text-red-600 transition-colors duration-300">
-                            от @money($popularBusRoute->price, 0) руб
-                        </div>
+                            <div class="text-red-500 font-semibold group-hover:text-red-600 transition-colors duration-300">
+                                @if(isset($popularBusRoute->price) && $popularBusRoute->price > 0)
+                                    от @money($popularBusRoute->price, 0) руб
+                                @else
+                                    Уточняйте цену
+                                @endif
+                            </div>
 
-                        <div class="absolute bottom-0 left-0 h-0.5 w-0 bg-blue-400 group-hover:w-full transition-all duration-500 ease-in-out"></div>
-                    </div>
+                            <div class="absolute bottom-0 left-0 h-0.5 w-0 bg-blue-400 group-hover:w-full transition-all duration-500 ease-in-out"></div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
         </section>
