@@ -383,7 +383,20 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         // Возврат багажного билета
         // if (!empty($data['passenger']->listBaggage) && is_array($data['passenger']->listBaggage)) {
             
-        //     foreach ($data['passenger']->listBaggage as $baggage) {
+        //     foreach ($data['passenger']->listBaggage as $baggageKey => $baggage) {
+
+        //         $transformedData = [
+        //             "kodp" => $data['ticket']->idDepartPlace,
+        //             "nved" => $data['ticket']->uidVedomost,
+        //             "vbilet" => 1,
+        //             "nbilet" => $data['ticket']->id,
+        //             "mesto" => $data['passenger']->numberSeat,
+        //             "tbilet" => $data['ticket']->created_at->format("Y-m-d H:i"),
+        //         ];
+
+        //         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=refu', $transformedData);
+
+        //         dd($response);
                 
         //     }
 
