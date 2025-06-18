@@ -380,27 +380,31 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             ];
         }
 
+        $totalReturn = 0;
+
         // Возврат багажного билета
-        // if (!empty($data['passenger']->listBaggage) && is_array($data['passenger']->listBaggage)) {
+        if (!empty($data['passenger']->listBaggage) && is_array($data['passenger']->listBaggage)) {
             
-        //     foreach ($data['passenger']->listBaggage as $baggageKey => $baggage) {
+            foreach ($data['passenger']->listBaggage as $baggageKey => $baggage) {
 
-        //         $transformedData = [
-        //             "kodp" => $data['ticket']->idDepartPlace,
-        //             "nved" => $data['ticket']->uidVedomost,
-        //             "vbilet" => 1,
-        //             "nbilet" => $data['ticket']->id,
-        //             "mesto" => $data['passenger']->numberSeat,
-        //             "tbilet" => $data['ticket']->created_at->format("Y-m-d H:i"),
-        //         ];
+                $transformedData = [
+                    "kodp" => $data['ticket']->idDepartPlace,
+                    "nved" => $data['ticket']->uidVedomost,
+                    "vbilet" => 1,
+                    "nbilet" => $baggage['numberBaggageTicket'],
+                    "mesto" => $data['passenger']->numberSeat,
+                    "tbilet" => $data['ticket']->created_at->format("Y-m-d H:i"),
+                ];
 
-        //         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=refu', $transformedData);
+                $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=refu', $transformedData);
 
-        //         dd($response);
+                // if (!empty($response['ticket']['reftariff']['@content'])) {
+                //     $totalReturn += (float) $response['ticket']['reftariff']['@content'];
+                // }
                 
-        //     }
+            }
 
-        // }
+        }
 
         // Возврат пассажирского билета
         $transformedData = [
@@ -415,14 +419,14 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         $response = $this->makeRequest('GET', '/cgi-bin/sale.cgi?act=refu', $transformedData);
 
         if (!empty($response['ticket']['reftariff']['@content'])) {
-            return [
-                [
-                    'totalReturn' => (float) $response['ticket']['reftariff']['@content'],
-                ]
-            ];
+            $totalReturn += (float) $response['ticket']['reftariff']['@content'];
         }
 
-        return [];
+        return [
+            [
+                'totalReturn' => $totalReturn,
+            ]
+        ];
     }
 
     public function getBookingDetails(string $bookingId): ?array
@@ -503,9 +507,11 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             $transformedData['tarifg'] = $passenger->priceBaggage;
         }
 
+        $bagajeTime = time();
+
         for ($bagaje = 0; $bagaje < $passenger->numberBaggage; $bagaje++) {
             $uidBaggageTicket = md5(uniqid("B", true));
-            $numberBaggageTicket = "FF" . uniqid();
+            $numberBaggageTicket = $bagajeTime + $bagaje;
 
             $bagaje_key = "nbiletg" . ($bagaje + 1);
             $transformedData[$bagaje_key] = $numberBaggageTicket;
