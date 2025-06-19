@@ -2,6 +2,7 @@
 
 namespace App\Services\TicketBooking;
 use App\Services\BiletAPI\BiletAPIException;
+use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -68,6 +69,12 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         // Собираем ссылку обратно
         $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'] . $parsed_url['path'] . '?' . http_build_query($encoded_params);
+
+        if (app()->isLocal()) {
+            Log::info("KrasnodarBookingService", [
+                "new_url" => $new_url
+            ]);
+        }
 
         $response = Http::withoutVerifying()
             ->withHeaders([

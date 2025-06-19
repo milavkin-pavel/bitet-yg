@@ -7,7 +7,7 @@
     <h1>Купить билеты на автобус</h1>
     <form id="sectionSearchTripMainBlock" wire:submit="search" action="#" class="tickets__main-block relative">
         <div class="tickets__selects">
-            <select wire:model.change="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
+            <select data-init-js wire:model.change="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
                 <option value="" selected>Откуда</option>
 
                 @foreach($from as $fromItem)
@@ -16,7 +16,7 @@
             </select>
             {{-- <div class="tickets__switch-btn icon-two-arrows"></div> --}}
             <div style="width: 0.75rem;height: 0.3rem;"></div>
-            <select wire:model="toSelected" data-search data-show-selected data-scroll id="toCity" name="toCity" class="tickets__select">
+            <select data-init-js wire:model="toSelected" data-search data-show-selected data-scroll id="toCity" name="toCity" class="tickets__select">
                 <option value="" selected>Куда</option>
                 @foreach($to as $toItem)
                     <option value="{{$toItem['_selector']}}">{{$toItem['_name']}}</option>
