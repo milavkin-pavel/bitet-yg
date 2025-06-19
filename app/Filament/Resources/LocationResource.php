@@ -6,6 +6,7 @@ use App\Filament\Resources\LocationResource\Pages;
 use App\Filament\Resources\LocationResource\RelationManagers;
 use App\Models\Location;
 use Filament\Forms;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -24,15 +25,39 @@ class LocationResource extends Resource
     protected static ?string $navigationLabel = 'Локации';
     protected static ?string $pluralLabel = 'Локации';
     protected static ?string $pluralModelLabel = 'Локации';
-    protected static bool $shouldRegisterNavigation = false;
+    protected static ?string $navigationGroup = 'Локации';
+    // protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Form $form): Form
     {
+        $busStations = config('app.bus_stations', []);
+        $providerOptions = collect($busStations)->mapWithKeys(function ($station, $index) {
+            return [$index => $station['name']];
+        })->toArray();
+
         return $form
+            ->columns(1)
             ->schema([
                 TextInput::make('title')
                     ->required()
+                    ->disabled()
                     ->label('Локация'),
+                
+                TextInput::make('title_custom')
+                    ->label('Пользовательское название')
+                    ->maxLength(255)
+                    ->nullable(),
+                
+                TextInput::make('region_title')
+                    ->label('Название региона')
+                    ->maxLength(255)
+                    ->nullable(),
+
+                Select::make('provider_id')
+                    ->label('Провайдер')
+                    ->options($providerOptions)
+                    ->nullable()
+                    ->searchable(),
             ]);
     }
 
@@ -41,7 +66,38 @@ class LocationResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Локация'),
+                    ->label('Локация')
+                    ->sortable()
+                    ->searchable(),
+                
+                TextColumn::make('title_custom')
+                    ->label('Пользовательское название')
+                    ->sortable()
+                    ->searchable()
+                    ->placeholder('Не указано'),
+                
+                TextColumn::make('region_title')
+                    ->label('Регион')
+                    ->sortable()
+                    ->searchable()
+                    ->placeholder('Не указано'),
+
+                TextColumn::make('provider_id')
+                    ->label('Провайдер')
+                    ->sortable()
+                    ->formatStateUsing(function ($state) {
+                        if ($state === null) {
+                            return 'Не указан';
+                        }
+                        
+                        $busStations = config('app.bus_stations', []);
+                        
+                        if (isset($busStations[$state])) {
+                            return $busStations[$state]['name'];
+                        }
+                        
+                        return "ID: {$state}";
+                    }),
             ])
             ->filters([
                 //
@@ -50,11 +106,10 @@ class LocationResource extends Resource
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+               
             ])
-            ->defaultSort('id', 'desc');
+            ->defaultSort('id', 'desc')
+            ->defaultPaginationPageOption(50);
     }
 
     public static function getRelations(): array
@@ -68,8 +123,6 @@ class LocationResource extends Resource
     {
         return [
             'index' => Pages\ListLocations::route('/'),
-            'create' => Pages\CreateLocation::route('/create'),
-            'edit' => Pages\EditLocation::route('/{record}/edit'),
         ];
     }
 }
