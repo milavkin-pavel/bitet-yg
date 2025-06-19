@@ -217,7 +217,10 @@ class TicketBookingAggregator
 
                     foreach ($trips as $key => $trip) {
                         $trips[$key]['_from_location_name'] = $fromLocation->display_name;
+                        $trips[$key]['_from_location_api_id'] = $fromLocation->api_location_id;
                         $trips[$key]['_to_location_name'] = $toLocation->display_name;
+                        $trips[$key]['_to_location_api_id'] = $toLocation->api_location_id;
+                        $trips[$key]['_provider'] = $this->enabledProviders[$provider_id];
                     }
 
                     $results = array_merge($results, $trips);
@@ -225,6 +228,11 @@ class TicketBookingAggregator
 
             }
         }
+
+        // Сортировка по полю departTime
+        usort($results, function($a, $b) {
+            return $a['departTime'] <=> $b['departTime'];
+        });
 
         return $results;
     }

@@ -31,6 +31,9 @@ class TripListItem extends Component
 
     public function buyTicket(): void{
         session()->put('new-trip', $this->trip);
+        session()->put('idDepartPlace', $this->trip['_from_location_api_id']);
+        session()->put('idArrivePlace', $this->trip['_to_location_api_id']);
+        session()->put('booking-service-provider-id', $this->trip['_provider']);
         $this->redirectRoute('buy-ticket');
     }
 

@@ -35,13 +35,11 @@ class TripList extends Component
     #[On(event: 'show-trip-list')]
     public function showTripList($fromId, $toId, $tripDate, TicketBookingServiceFactory $bookingFactory): void
     {
-        [$providerId, $fromEntityId] = $this->parseSelection($fromId);
-
         $this->dispatch('done-search-trip');
 
         Validator::make(
             [
-                "fromId" => $fromEntityId,
+                "fromId" => $fromId,
                 "toId" => $toId,
                 "tripDate" => $tripDate,
             ],
@@ -63,16 +61,6 @@ class TripList extends Component
             return;
         }
 
-        $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
-
-        // $bookingService = $bookingFactory->create($providerId);
-        
-        // $this->trips = $bookingService->searchTickets([
-        //     "fromId" => $fromEntityId,
-        //     "toId" => $toId,
-        //     "date" => $tripDateSecondFormat,
-        // ]);
-
         $aggregator = app(TicketBookingAggregator::class);
         
         $this->trips = $aggregator->searchAllProviders([
@@ -85,10 +73,6 @@ class TripList extends Component
             $this->addError('not-found-trips', 'Билетов не найдено. Попробуйте другую дату');
             return;
         }
-
-        session()->put('idDepartPlace', $fromEntityId);
-        session()->put('idArrivePlace', $toId);
-        session()->put('booking-service-provider-id', $providerId);
     }
 
 }
