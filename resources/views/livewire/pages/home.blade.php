@@ -17,12 +17,8 @@
                         $popularBusRoute->toLocation)
                         <div
                             @click.prevent="$dispatch('start-search-trip', {
-                                fromId : {{ Js::from(
-                                    (isset($providersList[$popularBusRoute->provider_id]) ? 
-                                        $providersList[$popularBusRoute->provider_id] . '-' : '') . 
-                                    ($popularBusRoute->fromLocation->api_location_id ?? '')
-                                ) }}, 
-                                toId : {{ Js::from($popularBusRoute->toLocation->api_location_id ?? '') }}, 
+                                fromId : 'location-{{$popularBusRoute->fromLocation->id}}', 
+                                toId : 'location-{{$popularBusRoute->toLocation->id}}', 
                                 tripDate : {{ Js::from(date('d.m.Y')) }} 
                             }); $('html, body').animate({scrollTop: $('#sectionSearchTripMainBlock').offset().top - 40}, 1000)"
                             class="grid grid-cols-[auto_1fr_auto] items-center border-b border-gray-100 group cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out hover:bg-blue-50 rounded-lg py-2 md:py-4 md:p-4"
