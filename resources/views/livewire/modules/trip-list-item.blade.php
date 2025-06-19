@@ -7,8 +7,8 @@
                     <p class="search-trip__date">@day_and_month_rus(strtotime($trip['departDate']))</p>
                 </div>
                 <div class="search-trip__city-name">
-                    <p>{{$from['name']}}</p>
-                    <span>{{ trim("{$from['regionName']}, {$from['address']}", ",") }}</span>
+                    <p>{{$trip['_from_location_name']}}</p>
+                    {{-- <span>{{ trim("{$from['regionName']}, {$from['address']}", ",") }}</span> --}}
                 </div>
             </div>
             <div class="search-trip__top-half-right">
@@ -29,8 +29,8 @@
                     <p class="search-trip__date">@day_and_month_rus(strtotime($trip['arriveDate']))</p>
                 </div>
                 <div class="search-trip__city-name">
-                    <p>{{$to['name']}}</p>
-                    <span>{{ trim("{$to['regionName']}, {$to['address']}", ",") }}</span>
+                    <p>{{$trip['_to_location_name']}}</p>
+                    {{-- <span>{{ trim("{$to['regionName']}, {$to['address']}", ",") }}</span> --}}
                 </div>
             </div>
             <div class="search-trip__top-half-right">
@@ -101,17 +101,17 @@
                                 <span>Отправление</span>
                                 {{$trip['departTime']}} ({{ $trip['departDate'] }})
                             </p>
-                            <p>{{$from['name']}}</p>
-                            <p>{{$from['regionName']}}, {{$from['address']}}</p>
+                            <p>{{$trip['_from_location_name']}}</p>
+                            {{-- <p>{{$from['regionName']}}, {{$from['address']}}</p> --}}
                         </div>
                         <div class="search-trip__showmore-destination-block-half">
                             <p>
                                 <span>Прибытие</span>
                                 {{$trip['arriveTime']}} ({{ $trip['arriveDate'] }})
                             </p>
-                            <p>{{$to['name']}}
+                            <p>{{$trip['_to_location_name']}}
                             </p>
-                            <p>{{$to['regionName']}}, {{$to['address']}}</p>
+                            {{-- <p>{{$to['regionName']}}, {{$to['address']}}</p> --}}
                         </div>
                     </div>
                     <ul class="search-trip__stops">

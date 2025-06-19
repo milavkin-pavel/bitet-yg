@@ -54,9 +54,6 @@ class SearchTrip extends Component
     private function updateToList($fromSelected)
     {
         $aggregator = app(TicketBookingAggregator::class);
-        // [$providerId, $entityId] = $this->parseSelection($fromSelected);
-        // $bookingService = $bookingFactory->create($providerId);
-        // $this->toSelected = null;
         $this->to = $aggregator->to($fromSelected);
     }
 
@@ -79,16 +76,17 @@ class SearchTrip extends Component
     public function search()
     {
         $this->inSearchState = true;
+        
         $fromSelected = $this->fromSelected;
         $toSelected = $this->toSelected;
 
         $fromSelectedItem = Arr::first($this->from, function($value) use($fromSelected){
-            return $value['_uid'] == $fromSelected;
+            return $value['_selector'] == $fromSelected;
         });
         session()->put('trip-from-selected', $fromSelectedItem);
 
         $toSelectedItem = Arr::first($this->to, function($value) use($toSelected){
-            return $value['id'] == $toSelected;
+            return $value['_selector'] == $toSelected;
         });
         session()->put('trip-to-selected', $toSelectedItem);
 

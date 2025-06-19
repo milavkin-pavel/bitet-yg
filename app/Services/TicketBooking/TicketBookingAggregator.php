@@ -153,33 +153,80 @@ class TicketBookingAggregator
     
     public function searchAllProviders(array $criteria): array
     {
-        $results = collect();
-        $promises = [];
+        $results = [];
         
-        foreach ($this->enabledProviders as $provider) {
-            $service = $this->factory->create($provider);
-            
-            // Асинхронный поиск через promises/concurrent requests
-            $promises[] = async(function () use ($service, $criteria) {
-                try {
-                    return $service->searchTickets($criteria);
-                } catch (\Exception $e) {
-                    return [];
+        $fromParts = explode("-", $criteria['from'], 2);
+        $toParts = explode("-", $criteria['to'], 2);
+        $tripDateSecondFormat = date('Y-m-d', strtotime($criteria['date']));
+
+        // From
+        $fromLocationIds = [];
+
+        if ($fromParts[0] == 'location') {
+            $fromLocationIds[] = $fromParts[1];
+        }
+
+        if ($fromParts[0] == 'location_group') {
+            $locationGroup = LocationGroup::query()->find($fromParts[1], ['id']);
+            foreach($locationGroup->locations as $location){
+                $fromLocationIds[] = $location->id;
+            }
+        }
+
+        $fromLocations = Location::query()
+            ->whereIn('id', $fromLocationIds)
+            ->get();
+
+        // To
+        $toLocationIds = [];
+
+        if ($toParts[0] == 'location') {
+            $toLocationIds[] = $toParts[1];
+        }
+
+        if ($toParts[0] == 'location_group') {
+            $locationGroup = LocationGroup::query()->find($toParts[1], ['id']);
+            foreach($locationGroup->locations as $location){
+                $toLocationIds[] = $location->id;
+            }
+        }
+
+        $toLocations = Location::query()
+            ->whereIn('id', $toLocationIds)
+            ->get();
+
+        // Getting trips
+        foreach($fromLocations as $fromLocation) {
+            foreach($toLocations as $toLocation) {
+                
+                if ($fromLocation->provider_id != $toLocation->provider_id) {
+                    continue;
                 }
-            });
+
+                $provider_id = $fromLocation->provider_id;
+
+                $bookingService = $this->factory->create($this->enabledProviders[$provider_id]);
+
+                $trips = $bookingService->searchTickets([
+                    "fromId" => $fromLocation->api_location_id,
+                    "toId" => $toLocation->api_location_id,
+                    "date" => $tripDateSecondFormat,
+                ]);
+
+                if (is_array($trips)) {
+
+                    foreach ($trips as $key => $trip) {
+                        $trips[$key]['_from_location_name'] = $fromLocation->display_name;
+                        $trips[$key]['_to_location_name'] = $toLocation->display_name;
+                    }
+
+                    $results = array_merge($results, $trips);
+                }
+
+            }
         }
-        
-        // Ожидание всех результатов и их объединение
-        foreach ($promises as $promise) {
-            $results = $results->merge(await($promise));
-        }
-        
-        return $results->sortBy('price');
+
+        return $results;
     }
-    
-    // public function bookWithProvider(string $provider, array $bookingData): BookingResult
-    // {
-    //     $service = $this->factory->create($provider);
-    //     return $service->bookTicket($bookingData);
-    // }
+
 }

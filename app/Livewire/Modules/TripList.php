@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Modules;
 
+use App\Services\TicketBooking\TicketBookingAggregator;
 use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -45,8 +46,8 @@ class TripList extends Component
                 "tripDate" => $tripDate,
             ],
             [
-                "fromId" => "required|int",
-                "toId" => "required|int",
+                "fromId" => "required|string",
+                "toId" => "required|string",
                 "tripDate" => "required",
             ],
             [
@@ -64,12 +65,20 @@ class TripList extends Component
 
         $tripDateSecondFormat = date('Y-m-d', strtotime($tripDate));
 
-        $bookingService = $bookingFactory->create($providerId);
+        // $bookingService = $bookingFactory->create($providerId);
         
-        $this->trips = $bookingService->searchTickets([
-            "fromId" => $fromEntityId,
-            "toId" => $toId,
-            "date" => $tripDateSecondFormat,
+        // $this->trips = $bookingService->searchTickets([
+        //     "fromId" => $fromEntityId,
+        //     "toId" => $toId,
+        //     "date" => $tripDateSecondFormat,
+        // ]);
+
+        $aggregator = app(TicketBookingAggregator::class);
+        
+        $this->trips = $aggregator->searchAllProviders([
+            "from" => $fromId,
+            "to" => $toId,
+            "date" => $tripDate,
         ]);
 
         if (empty($this->trips)) {
