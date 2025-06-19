@@ -53,11 +53,11 @@ class SearchTrip extends Component
 
     private function updateToList($fromSelected)
     {
-        $bookingFactory = app(TicketBookingServiceFactory::class);
-        [$providerId, $entityId] = $this->parseSelection($fromSelected);
-        $bookingService = $bookingFactory->create($providerId);
-        $this->toSelected = null;
-        $this->to = $bookingService->to($entityId);
+        $aggregator = app(TicketBookingAggregator::class);
+        // [$providerId, $entityId] = $this->parseSelection($fromSelected);
+        // $bookingService = $bookingFactory->create($providerId);
+        // $this->toSelected = null;
+        $this->to = $aggregator->to($fromSelected);
     }
 
     #[On('start-search-trip')]

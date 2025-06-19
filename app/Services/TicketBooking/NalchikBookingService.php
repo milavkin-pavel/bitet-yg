@@ -10,7 +10,8 @@ class NalchikBookingService extends AbstractTicketBookingService
         return array_map(
             static fn(array $item): array => [
                 ...$item,
-                '_uid' => 'nalchik-' . ($item['id'] ?? '')
+                '_uid' => 'nalchik-' . ($item['id'] ?? ''),
+                '_provider' => 0,
             ],
             $data
         );

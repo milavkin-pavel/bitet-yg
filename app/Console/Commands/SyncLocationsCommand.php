@@ -95,31 +95,15 @@ class SyncLocationsCommand extends Command
             // Создаем сервис для конкретного провайдера
             $service = $this->aggregator->factory->create($provider);
             
-            // Получаем данные from() и to()
+            // Синхронизация From location
             $this->line("  Fetching 'from' locations...");
             $fromLocations = $service->from();
 
-            $allLocations = collect($fromLocations);
-
-            foreach ($fromLocations as $fromLocation) {
-                $this->line("  Fetching 'to' locations...");
-                $toLocations = $service->to($fromLocation['id']);
-                $allLocations = $allLocations->merge($toLocations);
-            }
-            
-            // Объединяем все локации
-            $allLocations = $allLocations->unique(function ($location) {
-                // Предполагаем, что каждая локация имеет уникальный ID
-                return $location['id'] . '_' . $location['name'];
-            });
-            
-            $this->line("  Found " . $allLocations->count() . " unique locations");
-            
-            $progressBar = $this->output->createProgressBar($allLocations->count());
+            $progressBar = $this->output->createProgressBar( count($fromLocations) );
             $progressBar->start();
             
-            foreach ($allLocations as $locationData) {
-                $result = $this->syncLocation($provider, $provider_id, $locationData, $force, $dryRun);
+            foreach ($fromLocations as $locationData) {
+                $result = $this->syncLocation($provider, $provider_id, $locationData, $force, $dryRun, true);
                 
                 if ($result === 'synced') {
                     $synced++;
@@ -132,6 +116,33 @@ class SyncLocationsCommand extends Command
             
             $progressBar->finish();
             $this->newLine();
+
+            // Синхронизация To location
+            foreach ($fromLocations as $fromLocation) {
+                $this->line("  Fetching 'to' locations...");
+                $toLocations = $service->to($fromLocation['id']);
+                
+                $this->line("  Found " . count($toLocations) . " unique locations");
+            
+                $progressBar = $this->output->createProgressBar(count($toLocations));
+                $progressBar->start();
+                
+                foreach ($toLocations as $locationData) {
+                    $result = $this->syncLocation($provider, $provider_id, $locationData, $force, $dryRun, false);
+                    
+                    if ($result === 'synced') {
+                        $synced++;
+                    } else {
+                        $skipped++;
+                    }
+                    
+                    $progressBar->advance();
+                }
+                
+                $progressBar->finish();
+                $this->newLine();
+
+            }
             
         } catch (\Exception $e) {
             $this->error("  Failed to sync locations for provider {$provider}: " . $e->getMessage());
@@ -144,7 +155,7 @@ class SyncLocationsCommand extends Command
         return ['synced' => $synced, 'skipped' => $skipped];
     }
 
-    protected function syncLocation(string $provider, int $provider_id, array $locationData, bool $force, bool $dryRun): string
+    protected function syncLocation(string $provider, int $provider_id, array $locationData, bool $force, bool $dryRun, $is_from = false): string
     {
 
         // Извлекаем необходимые данные из ответа API
@@ -182,6 +193,7 @@ class SyncLocationsCommand extends Command
             ],
             [
                 'title' => $title,
+                'is_from' => $is_from,
                 'updated_at' => now()
             ]
         );

@@ -6,6 +6,7 @@ use App\Filament\Resources\LocationResource\Pages;
 use App\Filament\Resources\LocationResource\RelationManagers;
 use App\Models\Location;
 use Filament\Forms;
+use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
@@ -38,13 +39,26 @@ class LocationResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-                TextInput::make('title')
-                    ->required()
-                    ->disabled()
-                    ->label('Локация'),
-                
+
+                Grid::make()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('title')
+                            ->required()
+                            ->disabled()
+                            ->label('Локация'),
+
+                        Select::make('provider_id')
+                            ->label('Провайдер')
+                            ->options($providerOptions)
+                            ->nullable()
+                            ->disabled()
+                            ->searchable(),
+
+                    ]),
+
                 TextInput::make('title_custom')
-                    ->label('Пользовательское название')
+                    ->label('Кастомное название')
                     ->maxLength(255)
                     ->nullable(),
                 
@@ -53,11 +67,19 @@ class LocationResource extends Resource
                     ->maxLength(255)
                     ->nullable(),
 
-                Select::make('provider_id')
-                    ->label('Провайдер')
-                    ->options($providerOptions)
+                Select::make('location_group_id')
+                    ->label('Группа локаций')
+                    ->relationship('locationGroup', 'name')
+                    ->searchable()
+                    ->preload()
                     ->nullable()
-                    ->searchable(),
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Название группы')
+                            ->required()
+                            ->maxLength(255),
+                    ]),
+                
             ]);
     }
 
@@ -71,7 +93,7 @@ class LocationResource extends Resource
                     ->searchable(),
                 
                 TextColumn::make('title_custom')
-                    ->label('Пользовательское название')
+                    ->label('Кастомное название')
                     ->sortable()
                     ->searchable()
                     ->placeholder('Не указано'),
@@ -81,6 +103,12 @@ class LocationResource extends Resource
                     ->sortable()
                     ->searchable()
                     ->placeholder('Не указано'),
+
+                TextColumn::make('locationGroup.name')
+                    ->label('Группа')
+                    ->sortable()
+                    ->searchable()
+                    ->placeholder('Без группы'),
 
                 TextColumn::make('provider_id')
                     ->label('Провайдер')

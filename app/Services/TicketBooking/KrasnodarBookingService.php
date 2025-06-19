@@ -97,7 +97,8 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         return array_map(
             static fn(array $item): array => [
                 ...$item,
-                '_uid' => 'krasnodar-' . ($item['id'] ?? '')
+                '_uid' => 'krasnodar-' . ($item['id'] ?? ''),
+                '_provider' => 2,
             ],
             $data
         );

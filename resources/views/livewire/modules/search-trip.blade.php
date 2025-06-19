@@ -11,7 +11,7 @@
                 <option value="" selected>Откуда</option>
 
                 @foreach($from as $fromItem)
-                    <option value="{{$fromItem['_uid']}}">{{$fromItem['name']}} @if(!empty($fromItem['address'])) ({{$fromItem['address']}}) @endif</option>
+                    <option value="{{$fromItem['_selector']}}">{{$fromItem['_name']}}</option>
                 @endforeach    
             </select>
             {{-- <div class="tickets__switch-btn icon-two-arrows"></div> --}}
@@ -19,7 +19,7 @@
             <select wire:model="toSelected" data-search data-show-selected data-scroll id="toCity" name="toCity" class="tickets__select">
                 <option value="" selected>Куда</option>
                 @foreach($to as $toItem)
-                    <option value="{{$toItem['id']}}">{{$toItem['name']}} {{$toItem['regionName']}}</option>
+                    <option value="{{$toItem['_selector']}}">{{$toItem['_name']}}</option>
                 @endforeach
             </select>
         </div>
