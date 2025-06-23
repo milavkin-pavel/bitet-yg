@@ -47,7 +47,7 @@ class TicketBookingAggregator
                     ->where('is_from', true)
                     ->first();
 
-                if ($location->location_group_id > 0) {
+                if ($location && $location->location_group_id > 0) {
                     $location_group_ids[] = $location->location_group_id;
                 }
 
