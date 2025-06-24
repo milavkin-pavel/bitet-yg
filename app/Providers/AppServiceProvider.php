@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Opcodes\LogViewer\Facades\LogViewer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +57,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Carbon::setLocale('ru');
+
+        LogViewer::auth(function ($request) {        
+            return $request->user() && in_array($request->user()->email, ['admin@admin.com']);    
+        });
 
     }
 }
