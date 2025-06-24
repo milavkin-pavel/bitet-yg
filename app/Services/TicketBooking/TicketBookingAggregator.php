@@ -207,12 +207,18 @@ class TicketBookingAggregator
 
                 $bookingService = $this->factory->create($this->enabledProviders[$provider_id]);
 
-                $trips = $bookingService->searchTickets([
-                    "fromId" => $fromLocation->api_location_id,
-                    "toId" => $toLocation->api_location_id,
-                    "date" => $tripDateSecondFormat,
-                ]);
+                try {
 
+                    $trips = $bookingService->searchTickets([
+                        "fromId" => $fromLocation->api_location_id,
+                        "toId" => $toLocation->api_location_id,
+                        "date" => $tripDateSecondFormat,
+                    ]);
+                    
+                } catch (\App\Services\BiletAPI\BiletAPIException $e) {
+                    $trips =[];
+                }
+                
                 if (is_array($trips)) {
 
                     foreach ($trips as $key => $trip) {
