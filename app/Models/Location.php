@@ -35,7 +35,7 @@ class Location extends Model
     {
         return Attribute::make(
             get: fn () => !empty($this->title_custom) 
-                ? $this->title_custom . ' ' . $this->region_title 
+                ? $this->title_custom . ', ' . $this->region_title 
                 : $this->title
         );
     }
