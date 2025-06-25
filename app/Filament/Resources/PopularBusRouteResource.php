@@ -86,6 +86,7 @@ class PopularBusRouteResource extends Resource
                                 }
                                 
                                 return Location::where('provider_id', $providerId)
+                                    ->where("is_from", true)
                                     ->get()
                                     ->pluck('title', 'id')
                                     ->toArray();
@@ -115,6 +116,7 @@ class PopularBusRouteResource extends Resource
                                 }
                                 
                                 return Location::where('provider_id', $providerId)
+                                    ->where("is_from", false)
                                     ->get()
                                     ->pluck('title', 'id')
                                     ->toArray();
