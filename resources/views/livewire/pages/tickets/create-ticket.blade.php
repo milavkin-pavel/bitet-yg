@@ -24,9 +24,9 @@
                     <p class="buy-ticket__header-title">Информация о рейсе</p>
                     <div class="buy-ticket__info-main">
                         <div class="buy-ticket__cities">
-                            <p>{{$routeNameArr[0]}}</p>
+                            <p>{{ $from['_name'] ?? '-' }}</p>
                             <i class="icon-arrow"></i>
-                            <p>{{$routeNameArr[1]}}</p>
+                            <p>{{ $to['_name'] ?? '-' }}</p>
                         </div>
                         <div class="buy-ticket__date">
                             <div class="buy-ticket__date-block">
@@ -188,7 +188,11 @@
                                             @endswitch
                                         
                                         </label>
-                                        <label class="buy-ticket__form-label">
+                                        <label class="buy-ticket__form-label"
+                                        @style([
+                                                'display: none' => !empty($trip['transit'])
+                                            ])
+                                        >
                                             <p><span>*</span>Место</p>
                                             <select wire:model="passengers.{{$k}}.numberSeat" data-no-js class="buy-ticket__select">
                                                 @foreach( $trip['mapSeats'] as $seat )

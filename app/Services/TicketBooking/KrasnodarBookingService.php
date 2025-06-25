@@ -230,6 +230,11 @@ class KrasnodarBookingService extends AbstractTicketBookingService
                     ];
                 }
             }
+
+            $transit = 0;
+            if (!empty($passage['tranzit']['@content'])) {
+                $transit = 1;
+            }
             
             // Формируем результирующий массив
             $results[] = [
@@ -267,7 +272,8 @@ class KrasnodarBookingService extends AbstractTicketBookingService
                 "atpTrastAddress" => "",
                 "atpTrastTelefon" => "",
                 "bonuses" => "0", // Нет в исходных данных
-                "stoppingPoints" => [] // Нет в исходных данных, можно добавить при необходимости
+                "stoppingPoints" => [], // Нет в исходных данных, можно добавить при необходимости
+                "transit" => $transit,
             ];
 
         }
@@ -314,8 +320,12 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         $mesto = 0;
         foreach($data['seats'] as $seat){
-            $mesto = (int) $seat['numberSeat'];
+            $mesto = $seat['numberSeat'];
             break;
+        }
+
+        if (is_numeric($mesto)) {
+            $mesto = (int) $mesto;
         }
 
         $passenger = current($data['passengers']);

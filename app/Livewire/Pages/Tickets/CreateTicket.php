@@ -23,6 +23,9 @@ class CreateTicket extends Component
     #[Locked]
     public $trip;
 
+    public $from;
+    public $to;
+
     #[Locked]
     public $providerId;
 
@@ -337,7 +340,15 @@ class CreateTicket extends Component
 
         $listSeats = [];
         foreach ($this->passengers as $passenger) {
+
+            // if (!empty($this->trip['transit'])) {
+            //     $listSeats[] = ['numberSeat' => 'б/м'];
+            // }else{
+            //     $listSeats[] = ['numberSeat' => $passenger['numberSeat']];
+            // }
+
             $listSeats[] = ['numberSeat' => $passenger['numberSeat']];
+            
         }
 
         $fromLocations = $bookingService->from();
@@ -499,6 +510,8 @@ class CreateTicket extends Component
 
     public function mount(): void
     {
+        $this->from = session('trip-from-selected');
+        $this->to = session('trip-to-selected');
         $this->trip = session('new-trip');
         $this->passengers[] = $this->getNewPassangerData();
         $this->calculateTotalPrice();
