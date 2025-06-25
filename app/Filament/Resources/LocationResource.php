@@ -87,6 +87,12 @@ class LocationResource extends Resource
     {
         return $table
             ->columns([
+                
+                TextColumn::make('api_location_id')
+                    ->label('API ID')
+                    ->sortable()
+                    ->searchable(),
+
                 TextColumn::make('title')
                     ->label('Локация')
                     ->sortable()

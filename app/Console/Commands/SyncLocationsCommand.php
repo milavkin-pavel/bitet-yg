@@ -161,6 +161,8 @@ class SyncLocationsCommand extends Command
         // Извлекаем необходимые данные из ответа API
         $apiLocationId = $locationData['id'] ?? null;
         $title = $locationData['name'] ?? 'Unknown';
+
+        $this->info("Sync provider($provider) id($apiLocationId) location($title)");
         
         if (!$apiLocationId) {
             $this->warn("  Skipping location without API ID: {$title}");
