@@ -145,7 +145,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
     {
         $original_url = $this->config['url'] . $endpoint;
         $parsed_url = parse_url($original_url);
-        parse_str($parsed_url['query'], $query_params);
+        parse_str($parsed_url['query'] ?? '', $query_params);
 
         // Добавляем новые параметры
         $query_params['login'] = $this->config['login'];
@@ -162,8 +162,15 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             }
         }
 
-        // Собираем ссылку обратно
-        $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'] . $parsed_url['path'] . '?' . http_build_query($encoded_params);
+        // Собираем ссылку обратно с учетом порта
+        $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'];
+        
+        // Добавляем порт, если он есть
+        if (isset($parsed_url['port'])) {
+            $new_url .= ':' . $parsed_url['port'];
+        }
+        
+        $new_url .= $parsed_url['path'] . '?' . http_build_query($encoded_params);
 
         if (app()->isLocal()) {
             Log::info("KrasnodarBookingService Request", [
@@ -214,6 +221,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         return $array;
     }
+
 
     protected function transformFromResponse(array $data): array
     {
