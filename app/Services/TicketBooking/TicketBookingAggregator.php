@@ -108,7 +108,12 @@ class TicketBookingAggregator
             $provider_id = $location['provider_id'];
             $provider = $enabled_providers[$provider_id];
             $service = $this->factory->create($provider);
-            $results = $service->to($location->api_location_id);
+            
+            try {
+                $results = $service->to($location->api_location_id);
+            } catch (\Exception $e) {
+                $results = [];
+            }
 
             foreach($results as $key => $result){
 
