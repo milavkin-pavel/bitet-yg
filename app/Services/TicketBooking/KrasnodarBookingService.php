@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services\TicketBooking;
+
 use App\Services\BiletAPI\BiletAPIException;
 use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Http;
@@ -46,6 +47,100 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         return $array;
     }
 
+    /**
+     * Валидация HTTP ответа перед парсингом
+     */
+    private function validateResponse(string $response): void
+    {
+        // Проверяем, что ответ не пустой
+        if (empty(trim($response))) {
+            throw new \Exception('Empty response from API');
+        }
+        
+        // Проверяем размер ответа
+        if (strlen($response) > 10 * 1024 * 1024) { // 10MB limit
+            throw new \Exception('Response too large: ' . strlen($response) . ' bytes');
+        }
+        
+        // Проверяем на наличие HTML ошибок
+        if (stripos($response, '<html') !== false && stripos($response, 'error') !== false) {
+            Log::warning("KrasnodarBookingService: Received HTML error page", [
+                'response_preview' => substr($response, 0, 500)
+            ]);
+            throw new \Exception('Received HTML error page instead of XML');
+        }
+    }
+
+    /**
+     * Очистка XML строки от проблемных символов
+     */
+    private function cleanXmlString(string $xmlString): string
+    {
+        // Удаляем BOM если есть
+        $xmlString = str_replace(["\xEF\xBB\xBF", "\xFF\xFE", "\xFE\xFF"], '', $xmlString);
+        
+        // Удаляем управляющие символы (кроме табуляции, переноса строки и возврата каретки)
+        $xmlString = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $xmlString);
+        
+        // Проверяем, что строка начинается с XML тега
+        $trimmed = trim($xmlString);
+        if (!preg_match('/^<\?xml|^<[a-zA-Z]/', $trimmed)) {
+            // Если не XML, логируем и выбрасываем ошибку
+            Log::error("KrasnodarBookingService: Response is not XML", [
+                'content_preview' => substr($trimmed, 0, 200),
+                'starts_with' => substr($trimmed, 0, 10)
+            ]);
+            
+            throw new \Exception('Response is not valid XML format');
+        }
+        
+        return $xmlString;
+    }
+
+    /**
+     * Безопасный парсинг XML с обработкой ошибок
+     */
+    private function parseXMLSafely(string $xmlString): \SimpleXMLElement
+    {
+        // Включаем внутренние ошибки libxml
+        libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        
+        // Очищаем строку от возможных проблемных символов
+        $cleanedXml = $this->cleanXmlString($xmlString);
+        
+        // Пытаемся парсить XML
+        $xml = @simplexml_load_string($cleanedXml, 'SimpleXMLElement');
+        
+        if ($xml === false) {
+            $errors = libxml_get_errors();
+            $errorMessages = [];
+            
+            foreach ($errors as $error) {
+                $errorMessages[] = [
+                    'message' => trim($error->message),
+                    'line' => $error->line,
+                    'column' => $error->column,
+                    'level' => $error->level,
+                    'code' => $error->code
+                ];
+            }
+            
+            libxml_clear_errors();
+            
+            // Формируем детальное сообщение об ошибке
+            $errorMsg = 'XML parsing failed';
+            if (!empty($errorMessages)) {
+                $firstError = $errorMessages[0];
+                $errorMsg .= ": {$firstError['message']} на строке {$firstError['line']}";
+            }
+            
+            throw new \Exception($errorMsg . '. Errors: ' . json_encode($errorMessages, JSON_UNESCAPED_UNICODE));
+        }
+        
+        return $xml;
+    }
+
     protected function makeRequest(string $method, string $endpoint, array $data = []): array
     {
         $original_url = $this->config['url'] . $endpoint;
@@ -71,7 +166,7 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         $new_url = $parsed_url['scheme'] . '://' . $parsed_url['host'] . $parsed_url['path'] . '?' . http_build_query($encoded_params);
 
         if (app()->isLocal()) {
-            Log::info("KrasnodarBookingService", [
+            Log::info("KrasnodarBookingService Request", [
                 "new_url" => $new_url
             ]);
         }
@@ -84,12 +179,34 @@ class KrasnodarBookingService extends AbstractTicketBookingService
             ->get($new_url)
             ->body();
 
+        // Логируем сырой ответ для отладки
+        if (app()->isLocal()) {
+            Log::info("KrasnodarBookingService Raw Response", [
+                "response_length" => strlen($response),
+                "response_preview" => substr($response, 0, 500)
+            ]);
+        }
+
         // Конвертируем полученный ответ из KOI8-R в UTF-8
-        // $response_utf8 = iconv('KOI8-R', 'UTF-8//IGNORE', $response);
         $response_utf8 = $response;
         
-        $response = simplexml_load_string($response_utf8, 'SimpleXMLElement');
-        $array = $this->xmlToArray($response);
+        // Обработка XML с ловлей ошибок
+        try {
+            $this->validateResponse($response_utf8);
+            $xmlResponse = $this->parseXMLSafely($response_utf8);
+            $array = $this->xmlToArray($xmlResponse);
+        } catch (\Exception $e) {
+            // Логируем ошибку парсинга XML
+            Log::error("KrasnodarBookingService XML Parse Error", [
+                'error_message' => $e->getMessage(),
+                'url' => $new_url,
+                'response_raw' => $response,
+                'response_utf8' => $response_utf8,
+                'response_length' => strlen($response_utf8)
+            ]);
+            
+            throw new BiletAPIException('Ошибка парсинга ответа от API: ' . $e->getMessage(), 1);
+        }
 
         if (!empty($array['error'])) {
             throw new BiletAPIException($array['error']['@attributes']['code'] ?? 'Неизвестная ошибка АПИ', 1);
@@ -97,7 +214,6 @@ class KrasnodarBookingService extends AbstractTicketBookingService
 
         return $array;
     }
-
 
     protected function transformFromResponse(array $data): array
     {
@@ -633,7 +749,6 @@ class KrasnodarBookingService extends AbstractTicketBookingService
         
         return $citizenshipMapping[$appCitizen];
     }
-
 
     protected function getHeaders(): array
     {
