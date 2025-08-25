@@ -8,7 +8,7 @@
         <livewire:modules.trip-list />
 
         <section class="slide-block">
-            <h2>Популярные рейсы</h2>
+            <div class="h2">Популярные рейсы</div>
             <div class="mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
                 @foreach($popularBusRoutes ?? [] as $popularBusRoute)
                     @if($popularBusRoute && 
@@ -60,7 +60,7 @@
                     <img src="{{Vite::image('icons/1.svg')}}" alt="{{ __('bus_ticket.online_purchase') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>{{ __('bus_ticket.online_purchase') }}</h4>
+                    <div class="h4">{{ __('bus_ticket.online_purchase') }}</div>
                     <p>
                         {{ __('bus_ticket.buy_ticket_home') }}
                     </p>
@@ -71,7 +71,7 @@
                     <img src="{{Vite::image('icons/2.svg')}}" alt="{{ __('bus_ticket.secure_payment') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>{{ __('bus_ticket.secure_payment') }}</h4>
+                    <div class="h4">{{ __('bus_ticket.secure_payment') }}</div>
                     <p>
                         {{ __('bus_ticket.payment_security_text') }}
                     </p>
@@ -82,7 +82,7 @@
                     <img src="{{Vite::image('icons/3.svg')}}" alt="{{ __('bus_ticket.directions_count') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>{{ __('bus_ticket.directions_count') }}</h4>
+                    <div class="h4">{{ __('bus_ticket.directions_count') }}</div>
                     <p>
                         {{ __('bus_ticket.carriers_choice') }}
                     </p>
@@ -93,7 +93,7 @@
                     <img src="{{Vite::image('icons/4.svg')}}" alt="{{ __('bus_ticket.insurance') }}">
                 </div>
                 <div class="benefits__text-wrapper">
-                    <h4>{{ __('bus_ticket.insurance') }}</h4>
+                    <div class="h4">{{ __('bus_ticket.insurance') }}</div>
                     <p>
                         {{ __('bus_ticket.insurance_amount') }}
                     </p>
@@ -101,7 +101,7 @@
             </div>
         </section>
         <section class="rent">
-            <h2>Аренда автобусов</h2>
+            <div class="h2">Аренда автобусов</div>
             <p>
                 Современные автобусы с водителем на свадьбу, <br> школьную экскурсию или другое событие
             </p>
@@ -114,9 +114,9 @@
                 </picture>
             </div>
             <div class="about__text-block">
-                <h2>
+                <div class="h2">
                     О компании
-                </h2>
+                </div>
                 <p>
                     {!! nl2br($aboutCompany->description) !!}
                 </p>
@@ -124,7 +124,7 @@
             </div>
         </section>
         <section class="spoiler">
-            <h2>Справочная</h2>
+            <div class="h2">Справочная</div>
             <div data-spollers class="spollers">
 
                 @foreach($references as $reference)
@@ -141,7 +141,7 @@
             </div>
         </section>
         <section class="slide-block">
-            <h2>Автовокзалы партнеры</h2>
+            <div class="h2">Автовокзалы партнеры</div>
             <div class="slide-block__slider slide-block__slider--triple">
                 <div class="slide-block__nav-btns">
                     <div class="slide-block__prev-btn icon-arrow"></div>

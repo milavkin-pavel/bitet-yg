@@ -4,7 +4,7 @@
             <img src="{{Vite::image('main_bg_new.png')}}" alt="Купить билеты на автобус">
         </picture>
     </div>
-    <h1>Купить билеты на автобус</h1>
+    <div class="title">Купить билеты на автобус</div>
     <form id="sectionSearchTripMainBlock" wire:submit="search" action="#" class="tickets__main-block relative">
         <div class="tickets__selects">
             <select data-init-js wire:model.change="fromSelected" data-search data-show-selected data-scroll id="fromCity" name="fromCity" class="tickets__select">
