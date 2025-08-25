@@ -25,7 +25,7 @@
                     @foreach($news as $newsChunk)
                     <div class="slide-block__slide swiper-slide swiper-slide-active" >
                         @foreach($newsChunk as $newsItem)
-                        <a href="{{route('news-item', ['id' => $newsItem->id])}}" class="slide-block__block">
+                        <a href="{{$newsItem->url}}" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture><img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($newsItem->images[0], 450)}}" alt="placeholder image"></picture>
                             </div>

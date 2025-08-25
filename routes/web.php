@@ -21,9 +21,10 @@ Route::get('/partner-station/{id}', PartnerBusStationsItem::class)
 	->name('partner-station');
 
 Route::get('/news', NewsList::class)->name('news');
-Route::get('/news/{id}', NewsItem::class)
-	->whereNumber('id')
-	->name('news-item');
+Route::get('/news/{id}-{slug?}', NewsItem::class)
+    ->whereNumber('id')
+    ->where('slug', '[a-z0-9\-]+')
+    ->name('news-item');
 
 Route::get('/articles', ArticlesList::class)->name('articles');
 Route::get('/article/{id}-{slug?}', ArticlesItem::class)

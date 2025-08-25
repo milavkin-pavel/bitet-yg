@@ -14,9 +14,13 @@ class NewsItem extends Component
         return view('livewire.pages.news.news-item');
     }
 
-    public function mount($id)
+    public function mount(int $id, ?string $slug = null)
     {
-        $this->news = News::query()->findOrFail($id);
+        $this->news = News::findOrFail($id);
+        
+        // Редирект на правильный URL, если slug не совпадает или отсутствует
+        if ($slug !== $this->news->slug) {
+            return redirect()->to($this->news->url);
+        }
     }
-
 }
