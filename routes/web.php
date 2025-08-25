@@ -26,9 +26,10 @@ Route::get('/news/{id}', NewsItem::class)
 	->name('news-item');
 
 Route::get('/articles', ArticlesList::class)->name('articles');
-Route::get('/article/{id}', ArticlesItem::class)
-	->whereNumber('id')
-	->name('article');
+Route::get('/article/{id}-{slug?}', ArticlesItem::class)
+    ->whereNumber('id')
+    ->where('slug', '[a-z0-9\-]+')
+    ->name('article');
 
 Route::get('/buy-ticket', CreateTicket::class)->name('buy-ticket');
 Route::get('/pay-ticket/{id}', PayTicket::class)->name('pay-ticket');
