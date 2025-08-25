@@ -6,9 +6,9 @@
         <section class="article">
             <div class="article__img-block">
                 <picture><img src="{{Storage::url($page->images[0])}}" alt="placeholder-img"></picture>
-                <h1>
+                <div class="h1">
                     {{$page->title}}
-                </h1>
+                </div>
                 @if($page->slug == 'bus-rental')
                     <a href="#" data-popup="#rent" class="rent__btn">Заказать автобус</a>
                 @endif

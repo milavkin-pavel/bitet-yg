@@ -46,6 +46,25 @@ class NewsResource extends Resource
                     ->default(date('d.m.Y')),
 
                 RichEditor::make('content')
+                    ->toolbarButtons([
+                        'blockquote',
+                        'bold',
+                        'bulletList',
+                        'codeBlock',
+                        'h1',  // Добавляем H1
+                        'h2',
+                        'h3',
+                        'h4',
+                        'h5',
+                        'h6',
+                        'italic',
+                        'link',
+                        'orderedList',
+                        'redo',
+                        'strike',
+                        'underline',
+                        'undo',
+                    ])
                     ->required(),
 
                 Forms\Components\FileUpload::make('images')

@@ -48,6 +48,25 @@ class PartnerBusStationResource extends Resource
                     ->panelLayout('grid'),
 
                 RichEditor::make('content')
+                    ->toolbarButtons([
+                        'blockquote',
+                        'bold',
+                        'bulletList',
+                        'codeBlock',
+                        'h1',  // Добавляем H1
+                        'h2',
+                        'h3',
+                        'h4',
+                        'h5',
+                        'h6',
+                        'italic',
+                        'link',
+                        'orderedList',
+                        'redo',
+                        'strike',
+                        'underline',
+                        'undo',
+                    ])
                     ->label('Содержимое страницы')
                     ->required(),
                 
