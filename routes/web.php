@@ -47,5 +47,5 @@ Route::group(['middleware' => ['auth']], function () {
 });
 
 Route::fallback(function () {
-    return redirect(\route('not.found', ['locale' => app()->getLocale()]));
+    return redirect(\route('not.found'));
 });
