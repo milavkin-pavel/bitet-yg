@@ -1,8 +1,13 @@
 <section id="sectionSearchTrip" class="tickets mt-2">
     <div class="tickets__bg">
-        <picture>
-            <img src="{{Vite::image('main_bg_new.png')}}" alt="Купить билеты на автобус">
-        </picture>
+        <x-responsive-picture 
+            image="main_bg_new"
+            alt="Купить билеты на автобус"
+            :width="1920"
+            :height="1080"
+            priority
+            class="w-full h-auto"
+        />
     </div>
     <div class="title">Купить билеты на автобус</div>
     <form id="sectionSearchTripMainBlock" wire:submit="search" action="#" class="tickets__main-block relative">
