@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', Home::class)->name('home');
 Route::get('/p/{slug}', Page::class)->name('page');
-Route::get('/partner-station/{id}', PartnerBusStationsItem::class)
-	->whereNumber('id')
-	->name('partner-station');
+Route::get('/partner-station/{id}-{slug?}', PartnerBusStationsItem::class)
+    ->whereNumber('id')
+    ->where('slug', '[a-z0-9\-]+')
+    ->name('partner-station');
 
 Route::get('/news', NewsList::class)->name('news');
 Route::get('/news/{id}-{slug?}', NewsItem::class)

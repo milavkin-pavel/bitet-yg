@@ -14,9 +14,13 @@ class PartnerBusStationsItem extends Component
         return view('livewire.pages.partner-bus-stations.partner-bus-stations-item');
     }
 
-    public function mount($id)
+    public function mount(int $id, ?string $slug = null)
     {
-        $this->partnerBusStation = PartnerBusStation::query()->findOrFail($id);
+        $this->partnerBusStation = PartnerBusStation::findOrFail($id);
+        
+        // Редирект на правильный URL, если slug не совпадает или отсутствует
+        if ($slug !== $this->partnerBusStation->slug) {
+            return redirect()->to($this->partnerBusStation->url);
+        }
     }
-
 }
