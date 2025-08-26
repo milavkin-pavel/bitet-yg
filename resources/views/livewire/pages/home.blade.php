@@ -171,7 +171,7 @@
         </section>
         <section class="article">
             <div data-showmore="items" class="article__wrapper">
-                <div data-showmore-content="3" class="article__content">
+                <div data-showmore-content="3" class="article__content" style="height: 248px; overflow: hidden;">
                     {!! str($homeArticle->content)->sanitizeHtml() !!}
                 </div>
                 <button data-showmore-button type="button" class="article__more">
