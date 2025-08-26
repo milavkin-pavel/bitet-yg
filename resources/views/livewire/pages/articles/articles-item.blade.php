@@ -17,7 +17,12 @@
         </div>
         <section class="article">
             <div class="article__img-block">
-                <picture><img src="{{Storage::url($article->images[0])}}" alt="placeholder-img"></picture>
+                <picture>
+                    <img src="{{$article->firstImage()->url}}"
+                        alt="{{ $article->firstImage()->alt }}" 
+                        title="{{ $article->firstImage()->title }}"
+                    >
+                </picture>
                 <div class="h1">
                     {{$article->title}}
                 </div>

@@ -15,8 +15,6 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ArticleResource extends Resource
 {
@@ -37,23 +35,13 @@ class ArticleResource extends Resource
                     ->label('Название')
                     ->required(),
 
-                Forms\Components\FileUpload::make('images')
-                    ->label('Изображение')
-                    ->required()
-                    ->multiple()
-                    ->maxWidth(300)
-                    ->reorderable()
-                    ->appendFiles()
-                    ->minFiles(1)
-                    ->panelLayout('grid'),
-
                 RichEditor::make('content')
                     ->toolbarButtons([
                         'blockquote',
                         'bold',
                         'bulletList',
                         'codeBlock',
-                        'h1',  // Добавляем H1
+                        'h1',
                         'h2',
                         'h3',
                         'h4',
@@ -86,17 +74,25 @@ class ArticleResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('images')
+                Tables\Columns\ImageColumn::make('first_image')
                     ->label('Изображение')
                     ->width(120)
                     ->height(120)
-                    ->stacked()
-                    ->limit(1)
-                    ->limitedRemainingText()
-                    ->square(),
-                    
+                    ->square()
+                    ->getStateUsing(function ($record) {
+                        $firstImage = $record->images()->orderBy('order')->first();
+                        return $firstImage ? $firstImage->path : null;
+                    })
+                    ->defaultImageUrl(url('/images/placeholder.png')),
+
                 TextColumn::make('title')
-                    ->label('Название'),
+                    ->label('Название')
+                    ->searchable(),
+
+                Tables\Columns\TextColumn::make('images_count')
+                    ->label('Изображений')
+                    ->counts('images')
+                    ->badge(),
             ])
             ->filters([
                 //
@@ -115,7 +111,7 @@ class ArticleResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ImagesRelationManager::class,
         ];
     }
 

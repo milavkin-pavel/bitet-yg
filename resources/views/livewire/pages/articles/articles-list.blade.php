@@ -27,7 +27,12 @@
                         @foreach($articleChunk as $article)
                         <a href="{{route('article', ['id' => $article->id, 'slug' => $article->slug])}}" class="slide-block__block">
                             <div class="slide-block__img-block">
-                                <picture><img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($article->images[0], 450)}}" alt="placeholder image"></picture>
+                                <picture>
+                                        <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($article->firstImage()->path, 450)}}" 
+                                                 alt="{{ $article->firstImage()->alt }}" 
+                                                 title="{{ $article->firstImage()->title }}" >
+
+                                </picture>
                             </div>
                             <p class="slide-block__block-title">
                                 {{$article->title}}
