@@ -154,7 +154,8 @@
                         <a href="{{$partnerBusStation->url}}" class="slide-block__block">
                             <div class="slide-block__img-block">
                                 <picture>
-                                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($partnerBusStation->images[0], 300)}}" alt="placeholder image">
+                                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($partnerBusStation->firstImage()->path, 300)}}" alt="{{ $partnerBusStation->firstImage()->alt }}" 
+                                                 title="{{ $partnerBusStation->firstImage()->title }}">
                                 </picture>
                             </div>
                             <div class="slide-block__title">

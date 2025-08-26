@@ -5,7 +5,11 @@
     <div class="page__container">
         <section class="article">
             <div class="article__img-block">
-                <picture><img src="{{Storage::url($partnerBusStation->images[0])}}" alt="placeholder-img"></picture>
+                <picture>
+                    <img src="{{$partnerBusStation->firstImage()->url}}"
+                        alt="{{ $partnerBusStation->firstImage()->alt }}" 
+                        title="{{ $partnerBusStation->firstImage()->title }}">
+                </picture>
                 <div class="h1">
                     {{$partnerBusStation->title}}
                 </div>

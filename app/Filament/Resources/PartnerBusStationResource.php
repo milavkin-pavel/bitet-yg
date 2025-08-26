@@ -6,7 +6,6 @@ use App\Filament\Resources\PartnerBusStationResource\Pages;
 use App\Filament\Resources\PartnerBusStationResource\RelationManagers;
 use App\Models\PartnerBusStation;
 use Filament\Forms;
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
@@ -15,8 +14,6 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class PartnerBusStationResource extends Resource
 {
@@ -37,23 +34,13 @@ class PartnerBusStationResource extends Resource
                     ->label('Автовокзал партнер')
                     ->required(),
 
-                Forms\Components\FileUpload::make('images')
-                    ->label('Изображение')
-                    ->required()
-                    ->multiple()
-                    ->maxWidth(300)
-                    ->reorderable()
-                    ->appendFiles()
-                    ->minFiles(1)
-                    ->panelLayout('grid'),
-
                 RichEditor::make('content')
                     ->toolbarButtons([
                         'blockquote',
                         'bold',
                         'bulletList',
                         'codeBlock',
-                        'h1',  // Добавляем H1
+                        'h1',
                         'h2',
                         'h3',
                         'h4',
@@ -71,7 +58,6 @@ class PartnerBusStationResource extends Resource
                     ->required(),
                 
                 Section::make('SEO')
-                    // ->description('Prevent abuse by limiting the number of requests per period')
                     ->schema([
                         TextInput::make('seo_title')
                             ->label('SEO заголовок')
@@ -80,25 +66,29 @@ class PartnerBusStationResource extends Resource
                             ->label('SEO описание')
                             ->required(),
                     ]),
-
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->withFirstImage())
             ->columns([
-                Tables\Columns\ImageColumn::make('images')
+                Tables\Columns\ImageColumn::make('first_image_path')
                     ->label('Изображение')
                     ->width(120)
                     ->height(120)
-                    ->stacked()
-                    ->limit(1)
-                    ->limitedRemainingText()
-                    ->square(),
+                    ->square()
+                    ->defaultImageUrl(asset('images/placeholder-bus-station.png')),
 
                 Tables\Columns\TextColumn::make('title')
-                    ->label('Автовокзал партнер'),
+                    ->label('Автовокзал партнер')
+                    ->searchable(),
+
+                Tables\Columns\TextColumn::make('images_count')
+                    ->label('Изображений')
+                    ->counts('images')
+                    ->badge(),
             ])
             ->filters([
                 //
@@ -110,13 +100,14 @@ class PartnerBusStationResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->defaultSort('id', 'desc');
     }
 
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ImagesRelationManager::class,
         ];
     }
 
