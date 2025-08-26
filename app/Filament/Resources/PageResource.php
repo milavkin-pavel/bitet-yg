@@ -6,7 +6,6 @@ use App\Filament\Resources\PageResource\Pages;
 use App\Filament\Resources\PageResource\RelationManagers;
 use App\Models\Page;
 use Filament\Forms;
-use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
@@ -16,8 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 
 class PageResource extends Resource
 {
@@ -37,26 +35,27 @@ class PageResource extends Resource
             ->schema([
                 TextInput::make('title')
                     ->label('Название')
-                    ->required(),
+                    ->required()
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function (string $operation, $state, Forms\Set $set) {
+                        if ($operation !== 'create') {
+                            return;
+                        }
+                        $set('slug', Str::slug($state));
+                    }),
 
                 TextInput::make('slug')
-                    ->disabledOn('edit')
-                    ->label('URL')
-                    ->required(),
-
-                Forms\Components\FileUpload::make('images')
-                    ->label('Изображение')
+                    ->label('URL (slug)')
                     ->required()
-                    ->multiple()
-                    ->maxWidth(300)
-                    ->reorderable()
-                    ->appendFiles()
-                    ->minFiles(1)
-                    ->panelLayout('grid'),
+                    ->unique(Page::class, 'slug', ignoreRecord: true)
+                    ->rules(['regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'])
+                    ->helperText('Только строчные буквы, цифры и дефисы')
+                    ->disabled(fn (string $operation): bool => $operation === 'edit'),
 
                 Textarea::make('description')
                     ->label('Краткое описание')
-                    ->autosize(),
+                    ->rows(3)
+                    ->helperText('Краткое описание страницы для превью'),
 
                 RichEditor::make('content')
                     ->label('Содержимое страницы')
@@ -66,7 +65,7 @@ class PageResource extends Resource
                         'bold',
                         'bulletList',
                         'codeBlock',
-                        'h1',  // Добавляем H1
+                        'h1',
                         'h2',
                         'h3',
                         'h4',
@@ -83,50 +82,98 @@ class PageResource extends Resource
                     ->columnSpanFull(),
 
                 Section::make('SEO')
+                    ->description('Настройки поисковой оптимизации')
                     ->schema([
                         TextInput::make('seo_title')
                             ->label('SEO заголовок')
-                            ->required(),
+                            ->required()
+                            ->maxLength(60)
+                            ->helperText('Рекомендуемая длина: до 60 символов'),
+                        
                         Textarea::make('seo_description')
                             ->label('SEO описание')
-                            ->required(),
-                    ]),
+                            ->required()
+                            ->rows(3)
+                            ->maxLength(160)
+                            ->helperText('Рекомендуемая длина: до 160 символов'),
+                    ])
+                    ->collapsible(),
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->withFirstImage())
             ->columns([
-                Tables\Columns\ImageColumn::make('images')
+                Tables\Columns\ImageColumn::make('first_image_path')
                     ->label('Изображение')
-                    ->width(120)
-                    ->height(120)
-                    ->stacked()
-                    ->limit(1)
-                    ->limitedRemainingText()
-                    ->square(),
+                    ->width(80)
+                    ->height(80)
+                    ->square()
+                    ->defaultImageUrl(asset('images/placeholder-page.png')),
                     
                 TextColumn::make('title')
-                    ->label('Название'),
+                    ->label('Название')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('slug')
+                    ->label('URL')
+                    ->searchable()
+                    ->copyable()
+                    ->copyMessage('URL скопирован!')
+                    ->badge()
+                    ->color('gray'),
+
+                Tables\Columns\TextColumn::make('images_count')
+                    ->label('Изображений')
+                    ->counts('images')
+                    ->badge()
+                    ->color('success'),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Создано')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('updated_at')
+                    ->label('Обновлено')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\Filter::make('has_images')
+                    ->label('С изображениями')
+                    ->query(fn ($query) => $query->has('images')),
+                
+                Tables\Filters\Filter::make('without_images')
+                    ->label('Без изображений')
+                    ->query(fn ($query) => $query->doesntHave('images')),
             ])
             ->actions([
+                // Tables\Actions\ViewAction::make()
+                //     ->url(fn (Page $record): string => route('page.show', $record->slug))
+                //     ->openUrlInNewTab(),
+                
                 Tables\Actions\EditAction::make(),
+                
+                // Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
-                // Tables\Actions\BulkActionGroup::make([
-                //     Tables\Actions\DeleteBulkAction::make(),
-                // ]),
-            ]);
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ImagesRelationManager::class,
         ];
     }
 

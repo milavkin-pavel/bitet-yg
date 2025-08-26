@@ -5,7 +5,14 @@
     <div class="page__container">
         <section class="article">
             <div class="article__img-block">
-                <picture><img src="{{Storage::url($page->images[0])}}" alt="placeholder-img"></picture>
+                <picture>
+
+                    <img src="{{$page->firstImage()->url}}"
+                        alt="{{ $page->firstImage()->alt }}" 
+                        title="{{ $page->firstImage()->title }}"
+                    >
+
+                </picture>
                 <div class="h1">
                     {{$page->title}}
                 </div>
