@@ -118,12 +118,14 @@ class OrdersItem extends Component
             $client = new \YooKassa\Client();
             $client->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
 
+            $yooKassaReturnAmount = $this->ticket->price;
+
             try{
                 $response = $client->createRefund(
                     array(
                         'payment_id' => $this->ticket->yoo_payment_id,
                         'amount' => array(
-                            'value' => $this->ticket->totalReturn,
+                            'value' => $this->yooKassaReturnAmount,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
                         ),
                         'receipt' => array(
@@ -136,7 +138,7 @@ class OrdersItem extends Component
                                     'description' => 'Билет на автобус №' . $this->ticket->id,
                                     'quantity' => '1.00',
                                     'amount' => array(
-                                        'value' => $this->ticket->totalReturn,
+                                        'value' => $this->yooKassaReturnAmount,
                                         'currency' => 'RUB'
                                     ),
                                     'vat_code' => '2',
