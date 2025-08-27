@@ -170,14 +170,19 @@ return [
         2 => [
             "code" => "krasnodar",
             "name" => "Краснодар",
+        ], 
+                 
+        3 => [
+            "code" => "regionbilet",
+            "name" => "РегионБИлет",
         ],
-
     ],
 
     "enabled_providers" => [
         0 => "nalchik",
         1 => "nalchik_south",
-        2 => "krasnodar",
+        2 => "krasnodar",   
+        3 => "regionbilet",
     ],
 
 ];

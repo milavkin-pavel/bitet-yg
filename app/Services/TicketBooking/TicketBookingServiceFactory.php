@@ -37,10 +37,17 @@ class TicketBookingServiceFactory
             'password' => $settings->krasnodar_api_password,
         ];
 
+        $regionBiletConfig = [
+            'url' => $settings->regionbilet_api_url,
+            'user' => $settings->regionbilet_api_user,
+            'skey' => $settings->regionbilet_api_skey,
+        ];
+
         return match($provider) {
             'nalchik' => $this->container->make(NalchikBookingService::class, [ 'config' => $nalchikConfig ]),
             'nalchik_south' => $this->container->make(NalchikSouthBookingService::class, [ 'config' => $nalchikSouthConfig ]),
             'krasnodar' => $this->container->make(KrasnodarBookingService::class, [ 'config' => $krasnodarConfig ]),
+            'regionbilet' => $this->container->make(RegionBiletBookingService::class, [ 'config' => $regionBiletConfig ]),
             default => throw new \Exception("Unknown provider: $provider")
         };
     }

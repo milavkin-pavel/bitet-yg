@@ -20,6 +20,9 @@ class Settings extends Model
         'krasnodar_api_url',
         'krasnodar_api_login',
         'krasnodar_api_password',
+        'regionbilet_api_url',
+        'regionbilet_api_user',
+        'regionbilet_api_skey',
     ];
 
     // Все шифруемые поля
@@ -35,7 +38,10 @@ class Settings extends Model
         'nalchik_south_api_password',
         'krasnodar_api_url',
         'krasnodar_api_login',
-        'krasnodar_api_password',
+        'krasnodar_api_password',   
+        'regionbilet_api_url',
+        'regionbilet_api_user',
+        'regionbilet_api_skey',
     ];
 
     protected $casts = [

@@ -136,6 +136,24 @@ class EditSettings extends Page
                             ->revealable()
                             ->required(),
                     ]),
+
+                Section::make('API РегионБилет')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('regionbilet_api_url')
+                            ->label('API URL')
+                            ->autocomplete(false)
+                            ->url()
+                            ->required(),
+                        TextInput::make('regionbilet_api_user')
+                            ->label('Пользователь')
+                            ->autocomplete(false)
+                            ->required(),
+                        TextInput::make('regionbilet_api_skey')
+                            ->label('SKey')
+                            ->autocomplete(false)
+                            ->required(),
+                    ]),
             ])
             ->statePath('data');
     }
