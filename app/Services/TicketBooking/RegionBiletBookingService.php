@@ -246,7 +246,7 @@ class RegionBiletBookingService extends AbstractTicketBookingService
     {
         $resp = $this->makeRequest('GET', 'status_ticket', ['id_booking' => $bookingId]);
         return $resp ?: null;
-    }config
+    }
 
     public function payTicket(array $bookingData): array
     {
