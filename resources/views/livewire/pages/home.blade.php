@@ -110,7 +110,8 @@
         <section class="about">
             <div class="about__img-block">
                 <picture>
-                    <img src="{{\App\Services\ImageCompress\ImageCompressFacade::compress($aboutCompany->images[0], 700)}}" alt="О компании">
+                    <source srcset="{{ \App\Services\ImageCompress\ImageCompressFacade::compress($aboutCompany->images[0], 350) }}" media="(max-width: 600px)">
+                    <img src="{{ \App\Services\ImageCompress\ImageCompressFacade::compress($aboutCompany->images[0], 700) }}" alt="О компании">
                 </picture>
             </div>
             <div class="about__text-block">
