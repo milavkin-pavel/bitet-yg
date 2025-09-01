@@ -23,6 +23,10 @@ class PartnerBusStation extends Model
         'images' => 'array',
     ];
 
+    protected $attributes = [
+        'images' => '[]',
+    ];
+
     /**
      * Получить slug из title без сохранения в БД
      */

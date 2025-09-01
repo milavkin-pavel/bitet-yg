@@ -24,6 +24,10 @@ class Page extends Model
         'images' => 'array',
     ];
 
+    protected $attributes = [
+        'images' => '[]',
+    ];
+
     // Scope для загрузки первого изображения
     public function scopeWithFirstImage($query)
     {

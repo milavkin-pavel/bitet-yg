@@ -24,6 +24,10 @@ class Article extends Model
         'images' => 'array',
     ];
 
+    protected $attributes = [
+        'images' => '[]',
+    ];
+
     public function getSlugAttribute(): string
     {
         return Str::slug(Str::transliterate($this->title));
