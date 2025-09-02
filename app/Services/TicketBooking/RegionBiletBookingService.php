@@ -473,8 +473,8 @@ class RegionBiletBookingService extends AbstractTicketBookingService
         $payload = [
             'date_trip' => $dateFormatted,
             'id_trip' => $data['idTrip'] ?? $data['id_trip'] ?? '',
-            'id_from_point' => $data['fromId'] ?? $data['id_from_point' ] ?? '',
-            'id_to_point' => $data['toId'] ?? $data['id_to_point'] ?? '',
+            'id_from_point' => "stv" . $data['fromId'] ?? $data['id_from_point' ] ?? '',
+            'id_to_point' => "stv" . $data['toId'] ?? $data['id_to_point'] ?? '',
             'time_trip' => $data['departTime'] ?? '',
         ];
 
