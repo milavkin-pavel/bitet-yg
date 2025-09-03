@@ -367,6 +367,8 @@ class CreateTicket extends Component
 
             $bookingResponse = $bookingService->bookTicket([
                 "idTrip" => $this->trip['idTrip'] ?? 0, 
+                "id_from_point" => $this->trip['id_from_point'] ?? 0,
+                "id_to_point" => $this->trip['id_to_point'] ?? 0,
                 "created_at" => $created_at,
                 "uidVedomost" => $this->trip['uidVedomost'],
                 "departTime" => $this->trip['departTime'],

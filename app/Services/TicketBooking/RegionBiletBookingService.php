@@ -142,6 +142,8 @@ class RegionBiletBookingService extends AbstractTicketBookingService
 
             $results[] = [
                 'idTrip' => (string)($trip['id_trip'] ?? ''),
+                'id_from_point' => (string)($trip['id_from_point'] ?? ''),
+                'id_to_point' => (string)($trip['id_to_point'] ?? ''),
                 'departDate' => $this->formatDateYmd($departDate),
                 'departTime' => $departTime,
                 'idArrivePlace' => (string)($trip['id_to_point'] ?? '0'),
