@@ -542,12 +542,34 @@ class RegionBiletBookingService extends AbstractTicketBookingService
 
     public function cancelBooking(array $data): array
     {
-        $id = $data['id_booking'] ?? $data['uidReservation'] ?? $data['idReservation'] ?? null;
+        if($data['try'] == 1){
+            return [['totalReturn' => $data['ticket']->price ]];
+        }
+
+        $id = $data['ticket']->idReservation ?? null;
+        
         if (!$id) {
             throw new BiletAPIException('Не передан id_booking для отмены', 1);
         }
-        $this->makeRequest('GET', 'cancel', ['id_booking' => $id]);
-        return [['totalReturn' => 1]];
+        
+        $response = $this->makeRequest('GET', 'refund', ['id_booking' => $id, 'number_ticket' => $data['uidTicket'] ]);
+
+        if (isset($response['error']) && $response['error']) {
+            throw new BiletAPIException('Ошибка отмены: ' . $response['error'], 1);
+        }
+
+        // Ожидаем, что $response — массив с элементами, где sum_refund_ticket — сумма возврата
+        $totalReturn = 0;
+        if (isset($response[0]['sum_refund_ticket'])) {
+            $totalReturn = (float) $response[0]['sum_refund_ticket'];
+        } elseif (isset($response['sum_refund_ticket'])) {
+            $totalReturn = (float) $response['sum_refund_ticket'];
+        } else {
+            // fallback на цену билета, если нет суммы возврата
+            $totalReturn = $data['ticket']->price;
+        }
+
+        return [['totalReturn' => $totalReturn ]];
     }
 
     public function getBookingDetails(string $bookingId): ?array
