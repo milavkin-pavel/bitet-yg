@@ -4,7 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Models\Settings as SettingsModel;
 use App\Services\SettingsService;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\Actions\Action as FormAction;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
@@ -43,10 +44,12 @@ class EditSettings extends Page
     protected function getFormActions(): array
     {
         return [
-            Action::make('save')
-                ->label('Сохранить')
+            FormAction::make('save')
+                ->label('Сохранить настройки')
                 ->submit('save')
-                ->color('primary'),
+                ->color('primary')
+                ->icon('heroicon-o-check')
+                ->keyBindings(['mod+s']),
         ];
     }
 
@@ -54,12 +57,13 @@ class EditSettings extends Page
     {
         return $form
             ->schema([
-
-                Section::make('Активные провайдеры')
-                    ->description('Выберите провайдеров, которые будут использоваться для поиска билетов')
+                // Основные настройки системы
+                Section::make('🔧 Основные настройки')
+                    ->description('Базовые параметры работы системы')
+                    ->icon('heroicon-o-cog-6-tooth')
                     ->schema([
                         CheckboxList::make('enabled_providers')
-                            ->label('Провайдеры')
+                            ->label('Активные провайдеры')
                             ->options(function () {
                                 $settingsService = app(SettingsService::class);
                                 return $settingsService->getAvailableProviders();
@@ -72,146 +76,235 @@ class EditSettings extends Page
                                 'krasnodar' => 'Краснодар',
                                 'regionbilet' => 'РегионБилет',
                             ])
-                            ->helperText('Отметьте провайдеров, которые должны быть активны для поиска билетов'),
-                    ]),
+                            ->helperText('Выберите провайдеров для поиска билетов. Отметьте провайдеров, которые должны быть активны для поиска билетов'),
+                    ])
+                    ->collapsible(),
 
-                Section::make('Билеты')
+                // Настройки билетов и ценообразования
+                Section::make('🎫 Настройки билетов')
+                    ->description('Параметры ценообразования и обработки билетов')
+                    ->icon('heroicon-o-ticket')
                     ->schema([
                         TextInput::make('extra_charge_ticket')
-                            ->label('Наценка на билет в процентах')
+                            ->label('Наценка на билет')
+                            ->suffix('%')
                             ->numeric()
                             ->minValue(0)
                             ->maxValue(100)
                             ->autocomplete(false)
-                            ->required(),
-                    ]),
+                            ->required()
+                            ->helperText('Процент наценки, добавляемый к стоимости билета')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible(),
 
-                Section::make('ЮKassa')
+                // Платежная система
+                Section::make('💳 Платежная система')
+                    ->description('Настройки интеграции с ЮKassa')
+                    ->icon('heroicon-o-credit-card')
                     ->schema([
                         TextInput::make('yk_shop_id')
-                            ->autocomplete(false)
                             ->label('Shop ID')
-                            ->required(),
-                        TextInput::make('yk_secret_key')
                             ->autocomplete(false)
+                            ->required()
+                            ->helperText('Идентификатор магазина в системе ЮKassa'),
+                        TextInput::make('yk_secret_key')
                             ->label('Secret Key')
+                            ->autocomplete(false)
                             ->password()
                             ->revealable()
-                            ->required(),
-                    ]),
-                
-                Section::make('Уведомления')
+                            ->required()
+                            ->helperText('Секретный ключ для авторизации в ЮKassa'),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
+                // Уведомления и коммуникации
+                Section::make('📧 Уведомления')
+                    ->description('Настройки email уведомлений и контактов')
+                    ->icon('heroicon-o-envelope')
                     ->schema([
                         TextInput::make('manager_email')
                             ->label('Email менеджера')
                             ->autocomplete(false)
                             ->email()
-                            ->required(),
-                    ]),
-                
-                Section::make('API Нальчик Северный')
-                    ->collapsed()
-                    ->schema([
-                        TextInput::make('ticket_api_url')
-                            ->label('API URL')
-                            ->autocomplete(false)
-                            ->url()
-                            ->required(),
-                        TextInput::make('ticket_api_login')
-                            ->label('Логин')
-                            ->autocomplete(false)
-                            ->required(),
-                        TextInput::make('ticket_api_password')
-                            ->label('Пароль')
-                            ->autocomplete(false)
-                            ->password()
-                            ->revealable()
-                            ->required(),
-                    ]),
+                            ->required()
+                            ->helperText('Email адрес для отправки уведомлений менеджеру')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
 
-                Section::make('API Нальчик Южный')
-                    ->collapsed()
+                // API настройки - группируем по провайдерам
+                Section::make('🔌 API настройки')
+                    ->description('Конфигурация подключений к внешним API')
+                    ->icon('heroicon-o-link')
                     ->schema([
-                        TextInput::make('nalchik_south_api_url')
-                            ->label('API URL')
-                            ->autocomplete(false)
-                            ->url()
-                            ->required(),
-                        TextInput::make('nalchik_south_api_login')
-                            ->label('Логин')
-                            ->autocomplete(false)
-                            ->required(),
-                        TextInput::make('nalchik_south_api_password')
-                            ->label('Пароль')
-                            ->autocomplete(false)
-                            ->password()
-                            ->revealable()
-                            ->required(),
-                    ]),
+                        // Нальчик Северный
+                        Section::make('Нальчик Северный')
+                            ->icon('heroicon-o-building-office')
+                            ->schema([
+                                TextInput::make('ticket_api_url')
+                                    ->label('API URL')
+                                    ->autocomplete(false)
+                                    ->url()
+                                    ->required()
+                                    ->helperText('Базовый URL API Нальчик Северный'),
+                                TextInput::make('ticket_api_login')
+                                    ->label('Логин')
+                                    ->autocomplete(false)
+                                    ->required(),
+                                TextInput::make('ticket_api_password')
+                                    ->label('Пароль')
+                                    ->autocomplete(false)
+                                    ->password()
+                                    ->revealable()
+                                    ->required(),
+                            ])
+                            ->collapsible()
+                            ->collapsed(),
 
-                Section::make('API Краснодар')
-                    ->collapsed()
-                    ->schema([
-                        TextInput::make('krasnodar_api_url')
-                            ->label('API URL')
-                            ->autocomplete(false)
-                            ->url()
-                            ->required(),
-                        TextInput::make('krasnodar_api_login')
-                            ->label('Логин')
-                            ->autocomplete(false)
-                            ->required(),
-                        TextInput::make('krasnodar_api_password')
-                            ->label('Пароль')
-                            ->autocomplete(false)
-                            ->password()
-                            ->revealable()
-                            ->required(),
-                    ]),
+                        // Нальчик Южный
+                        Section::make('Нальчик Южный')
+                            ->icon('heroicon-o-building-office-2')
+                            ->schema([
+                                TextInput::make('nalchik_south_api_url')
+                                    ->label('API URL')
+                                    ->autocomplete(false)
+                                    ->url()
+                                    ->required()
+                                    ->helperText('Базовый URL API Нальчик Южный'),
+                                TextInput::make('nalchik_south_api_login')
+                                    ->label('Логин')
+                                    ->autocomplete(false)
+                                    ->required(),
+                                TextInput::make('nalchik_south_api_password')
+                                    ->label('Пароль')
+                                    ->autocomplete(false)
+                                    ->password()
+                                    ->revealable()
+                                    ->required(),
+                            ])
+                            ->collapsible()
+                            ->collapsed(),
 
-                Section::make('API РегионБилет')
-                    ->collapsed()
-                    ->schema([
-                        TextInput::make('regionbilet_api_url')
-                            ->label('API URL')
-                            ->autocomplete(false)
-                            ->url()
-                            ->required(),
-                        TextInput::make('regionbilet_api_user')
-                            ->label('Пользователь')
-                            ->autocomplete(false)
-                            ->required(),
-                        TextInput::make('regionbilet_api_skey')
-                            ->label('SKey')
-                            ->autocomplete(false)
-                            ->required(),
-                    ]),
+                        // Краснодар
+                        Section::make('Краснодар')
+                            ->icon('heroicon-o-building-office')
+                            ->schema([
+                                TextInput::make('krasnodar_api_url')
+                                    ->label('API URL')
+                                    ->autocomplete(false)
+                                    ->url()
+                                    ->required()
+                                    ->helperText('Базовый URL API Краснодар'),
+                                TextInput::make('krasnodar_api_login')
+                                    ->label('Логин')
+                                    ->autocomplete(false)
+                                    ->required(),
+                                TextInput::make('krasnodar_api_password')
+                                    ->label('Пароль')
+                                    ->autocomplete(false)
+                                    ->password()
+                                    ->revealable()
+                                    ->required(),
+                            ])
+                            ->collapsible()
+                            ->collapsed(),
+
+                        // РегионБилет
+                        Section::make('РегионБилет')
+                            ->icon('heroicon-o-building-office-2')
+                            ->schema([
+                                TextInput::make('regionbilet_api_url')
+                                    ->label('API URL')
+                                    ->autocomplete(false)
+                                    ->url()
+                                    ->required()
+                                    ->helperText('Базовый URL API РегионБилет'),
+                                TextInput::make('regionbilet_api_user')
+                                    ->label('Пользователь')
+                                    ->autocomplete(false)
+                                    ->required(),
+                                TextInput::make('regionbilet_api_skey')
+                                    ->label('SKey')
+                                    ->autocomplete(false)
+                                    ->required()
+                                    ->helperText('Секретный ключ для авторизации в API'),
+                            ])
+                            ->collapsible()
+                            ->collapsed(),
+                    ])
+                    ->collapsible(),
             ])
             ->statePath('data');
     }
 
     public function save(): void
     {
-        $data = $this->form->getState();
-        
-        $settingsService = app(SettingsService::class);
-        $settings = $settingsService->updateSettings($data);
-        
-        // Очищаем все виды кеша Laravel
-        Cache::flush();
-        Artisan::call('cache:clear');
-        
-        $this->form->fill($settings->toArray());
+        try {
+            $data = $this->form->getState();
+            
+            $settingsService = app(SettingsService::class);
+            $settings = $settingsService->updateSettings($data);
+            
+            // Очищаем все виды кеша Laravel
+            Cache::flush();
+            Artisan::call('cache:clear');
+            
+            $this->form->fill($settings->toArray());
 
-        Notification::make()
-            ->title('Успешно')
-            ->body('Настройки успешно сохранены и кеш очищен')
-            ->success()
-            ->send();
+            Notification::make()
+                ->title('Настройки сохранены')
+                ->body('Все изменения успешно применены. Кеш системы очищен.')
+                ->success()
+                ->icon('heroicon-o-check-circle')
+                ->send();
+                
+        } catch (\Exception $e) {
+            Notification::make()
+                ->title('Ошибка сохранения')
+                ->body('Произошла ошибка при сохранении настроек: ' . $e->getMessage())
+                ->danger()
+                ->icon('heroicon-o-exclamation-triangle')
+                ->send();
+        }
     }
 
     public static function getNavigationLabel(): string
     {
         return 'Основные настройки';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('test_connections')
+                ->label('Тест подключений')
+                ->icon('heroicon-o-wifi')
+                ->color('info')
+                ->action('testConnections')
+                ->visible(fn () => $this->hasApiSettings()),
+        ];
+    }
+
+    public function testConnections(): void
+    {
+        // Здесь можно добавить логику тестирования API подключений
+        Notification::make()
+            ->title('Тест подключений')
+            ->body('Функция тестирования подключений будет реализована в следующих версиях')
+            ->info()
+            ->icon('heroicon-o-information-circle')
+            ->send();
+    }
+
+    protected function hasApiSettings(): bool
+    {
+        $data = $this->form->getState();
+        return !empty($data['ticket_api_url']) || 
+               !empty($data['nalchik_south_api_url']) || 
+               !empty($data['krasnodar_api_url']) || 
+               !empty($data['regionbilet_api_url']);
     }
 }
