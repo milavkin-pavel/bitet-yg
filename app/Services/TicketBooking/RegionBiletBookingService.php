@@ -131,12 +131,23 @@ class RegionBiletBookingService extends AbstractTicketBookingService
             $arriveDate = $trip['date_arrival_trip'] ?? '';
             $arriveTime = $trip['time_arrival_trip'] ?? '';
 
-            $mapSeats = [];
-            $countSeats = (int)($trip['count_available_seats_trip'] ?? 0);
-            for ($i = 1; $i <= $countSeats; $i++) {
-                $mapSeats[] = [
-                    'numberSeat' => sprintf("%02d", $i)
-                ];
+            // Получаем реальные свободные места через API
+            $mapSeats = $this->getFreeSeats(
+                (string)($trip['id_trip'] ?? ''),
+                (string)($trip['id_from_point'] ?? ''),
+                (string)($trip['id_to_point'] ?? ''),
+                $departDate,
+                $departTime
+            );
+            
+            // Если не удалось получить реальные места, используем fallback
+            if (empty($mapSeats)) {
+                $countSeats = (int)($trip['count_available_seats_trip'] ?? 0);
+                for ($i = 1; $i <= $countSeats; $i++) {
+                    $mapSeats[] = [
+                        'numberSeat' => sprintf("%02d", $i)
+                    ];
+                }
             }
             $mapBus = [];
 
@@ -566,6 +577,52 @@ class RegionBiletBookingService extends AbstractTicketBookingService
         }
 
         return $result;
+    }
+
+    /**
+     * Получает свободные места для конкретного рейса
+     */
+    protected function getFreeSeats(string $idTrip, string $idFromPoint, string $idToPoint, string $dateTrip, string $timeTrip): array
+    {
+        $params = [
+            'id_trip' => $idTrip,
+            'id_from_point' => $idFromPoint,
+            'id_to_point' => $idToPoint,
+            'date_trip' => $dateTrip,
+            'time_trip' => $timeTrip,
+        ];
+
+        try {
+            $response = $this->makeRequest('GET', 'trip_free_seats', $params);
+            
+            // Парсим строку seats_trip вида "1^19^20^"
+            $seatsString = $response['seats_trip'] ?? '';
+            if (empty($seatsString)) {
+                return [];
+            }
+
+            // Разбиваем по символу ^ и убираем пустые элементы
+            $seats = array_filter(explode('^', $seatsString));
+            
+            // Преобразуем в нужный формат
+            $mapSeats = [];
+            foreach ($seats as $seat) {
+                if (!empty(trim($seat))) {
+                    $mapSeats[] = [
+                        'numberSeat' => sprintf("%02d", (int)$seat)
+                    ];
+                }
+            }
+
+            return $mapSeats;
+        } catch (BiletAPIException $e) {
+            // Логируем ошибку, но не прерываем выполнение
+            Log::warning('Ошибка получения свободных мест', [
+                'trip_id' => $idTrip,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
     }
 
     protected function getHeaders(): array
