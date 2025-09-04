@@ -74,6 +74,11 @@ class TicketBookingAggregator
                 ];
             }
             
+            // Сортировка по полю _name
+            usort($results, function($a, $b) {
+                return strcmp($a['_name'], $b['_name']);
+            });
+            
             return $results;
         });
     }
