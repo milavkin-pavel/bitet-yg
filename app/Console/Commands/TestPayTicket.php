@@ -73,6 +73,9 @@ class TestPayTicket extends Command
             "ticket" => $ticket,
         ]);
 
+        $this->info('Ответ от payTicket:');
+        $this->line(print_r($apiResponse, true));
+
         foreach ($apiResponse as $key => $apiResponseItem) {
             $passengerId = $listPassengersIds[$key];
 
