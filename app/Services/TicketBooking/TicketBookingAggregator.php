@@ -6,6 +6,7 @@ use App\Models\Location;
 use App\Models\LocationGroup;
 use App\Services\SettingsService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class TicketBookingAggregator
 {
@@ -216,10 +217,20 @@ class TicketBookingAggregator
 
                 $provider_id = $fromLocation->provider_id;
 
-                $bookingService = $this->factory->create($this->enabledProviders[$provider_id]);
+                // Проверяем, что провайдер включен и существует в enabledProviders
+                if (!array_key_exists($provider_id, $this->enabledProviders)) {
+                    continue; // Пропускаем неактивные провайдеры
+                }
 
                 try {
+                    $bookingService = $this->factory->create($this->enabledProviders[$provider_id]);
+                } catch (\Exception $e) {
+                    // Логируем ошибку и пропускаем провайдера
+                    Log::error("Failed to create booking service for provider {$provider_id}: " . $e->getMessage());
+                    continue;
+                }
 
+                try {
                     $trips = $bookingService->searchTickets([
                         "fromId" => $fromLocation->api_location_id,
                         "toId" => $toLocation->api_location_id,
@@ -227,7 +238,11 @@ class TicketBookingAggregator
                     ]);
                     
                 } catch (\App\Services\BiletAPI\BiletAPIException $e) {
-                    $trips =[];
+                    $trips = [];
+                } catch (\Exception $e) {
+                    // Логируем другие исключения и продолжаем
+                    Log::error("Error searching tickets for provider {$provider_id}: " . $e->getMessage());
+                    $trips = [];
                 }
                 
                 if (is_array($trips)) {
