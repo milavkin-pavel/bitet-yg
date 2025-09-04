@@ -165,7 +165,7 @@ class CreateTicket extends Component
         $numberSeat = $this->getFreeSeat();
 
         if (empty($numberSeat)) {
-            return [];
+            return false;
         }
 
         $family = $name = $otchestvo = "";
@@ -366,12 +366,8 @@ class CreateTicket extends Component
         try {
 
             $bookingResponse = $bookingService->bookTicket([
-                "idTrip" => $this->trip['idTrip'] ?? 0, 
-                "id_from_point" => $this->trip['id_from_point'] ?? 0,
-                "id_to_point" => $this->trip['id_to_point'] ?? 0,
                 "created_at" => $created_at,
                 "uidVedomost" => $this->trip['uidVedomost'],
-                "departTime" => $this->trip['departTime'],
                 "fromId" => $idDepartPlace,
                 "toId" => $idArrivePlace,
                 "seats" => $listSeats,

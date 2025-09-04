@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
-use App\Services\SettingsService;
 use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Console\Command;
 
@@ -39,8 +38,7 @@ class TestPayTicket extends Command
 
         $ticket = Ticket::query()->findOrFail($ticketId);
 
-        $settingsService = app(SettingsService::class);
-        $enabled_providers = $settingsService->getEnabledProviders();
+        $enabled_providers = config('app.enabled_providers');
         $bookingFactory = app(TicketBookingServiceFactory::class);
         $provider = $enabled_providers[$ticket->bus_station_id];
         $bookingService = $bookingFactory->create($provider);
@@ -74,9 +72,6 @@ class TestPayTicket extends Command
             "passengers" => $listPassengers,
             "ticket" => $ticket,
         ]);
-
-        $this->info('Ответ от payTicket:');
-        $this->line(print_r($apiResponse, true));
 
         foreach ($apiResponse as $key => $apiResponseItem) {
             $passengerId = $listPassengersIds[$key];

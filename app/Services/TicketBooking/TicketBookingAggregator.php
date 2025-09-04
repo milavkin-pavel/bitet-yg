@@ -4,7 +4,6 @@ namespace App\Services\TicketBooking;
 
 use App\Models\Location;
 use App\Models\LocationGroup;
-use App\Services\SettingsService;
 use Illuminate\Support\Facades\Cache;
 
 class TicketBookingAggregator
@@ -12,10 +11,10 @@ class TicketBookingAggregator
     public TicketBookingServiceFactory $factory;
     protected array $enabledProviders;
     
-    public function __construct(TicketBookingServiceFactory $factory, SettingsService $settingsService)
+    public function __construct(TicketBookingServiceFactory $factory)
     {
         $this->factory = $factory;
-        $this->enabledProviders = $settingsService->getEnabledProviders();
+        $this->enabledProviders = config('app.enabled_providers', []);
     }
 
     public function from(): array
