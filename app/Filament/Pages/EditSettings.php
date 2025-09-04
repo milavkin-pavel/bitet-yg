@@ -3,13 +3,17 @@
 namespace App\Filament\Pages;
 
 use App\Models\Settings as SettingsModel;
+use App\Services\SettingsService;
 use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 
 class EditSettings extends Page
@@ -24,8 +28,16 @@ class EditSettings extends Page
 
     public function mount(): void
     {
-        $settings = SettingsModel::query()->first();
-        $this->form->fill($settings ? $settings->toArray() : []);
+        $settingsService = app(SettingsService::class);
+        $settings = $settingsService->getSettings();
+        $data = $settings->toArray();
+        
+        // Если enabled_providers не задан, используем значения из конфига
+        if (!isset($data['enabled_providers']) || empty($data['enabled_providers'])) {
+            $data['enabled_providers'] = config('app.enabled_providers', []);
+        }
+        
+        $this->form->fill($data);
     }
 
     protected function getFormActions(): array
@@ -42,6 +54,26 @@ class EditSettings extends Page
     {
         return $form
             ->schema([
+
+                Section::make('Активные провайдеры')
+                    ->description('Выберите провайдеров, которые будут использоваться для поиска билетов')
+                    ->schema([
+                        CheckboxList::make('enabled_providers')
+                            ->label('Провайдеры')
+                            ->options(function () {
+                                $settingsService = app(SettingsService::class);
+                                return $settingsService->getAvailableProviders();
+                            })
+                            ->columns(2)
+                            ->required()
+                            ->descriptions([
+                                'nalchik' => 'Нальчик Северный',
+                                'nalchik_south' => 'Нальчик Южный', 
+                                'krasnodar' => 'Краснодар',
+                                'regionbilet' => 'РегионБилет',
+                            ])
+                            ->helperText('Отметьте провайдеров, которые должны быть активны для поиска билетов'),
+                    ]),
 
                 Section::make('Билеты')
                     ->schema([
@@ -162,15 +194,18 @@ class EditSettings extends Page
     {
         $data = $this->form->getState();
         
-        $settings = SettingsModel::query()->firstOrNew();
-        $settings->fill($data);
-        $settings->save();
+        $settingsService = app(SettingsService::class);
+        $settings = $settingsService->updateSettings($data);
+        
+        // Очищаем все виды кеша Laravel
+        Cache::flush();
+        Artisan::call('cache:clear');
         
         $this->form->fill($settings->toArray());
 
         Notification::make()
             ->title('Успешно')
-            ->body('Настройки успешно сохранены')
+            ->body('Настройки успешно сохранены и кеш очищен')
             ->success()
             ->send();
     }

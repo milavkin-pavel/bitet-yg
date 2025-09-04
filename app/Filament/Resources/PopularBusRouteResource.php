@@ -55,7 +55,8 @@ class PopularBusRouteResource extends Resource
                             ->required()
                             ->label('Провайдер')
                             ->options(function () {
-                                $enabledProviders = config('app.enabled_providers', []);
+                                $settingsService = app(\App\Services\SettingsService::class);
+                                $enabledProviders = $settingsService->getEnabledProviders();
                                 $busStations = config('app.bus_stations', []);
                                 
                                 $options = [];

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\SettingsService;
 use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Console\Command;
 
@@ -19,11 +20,11 @@ class ProvidersFromCommand extends Command
      */
     protected $description = 'Calls from() on the given provider and outputs the name fields.';
 
-    public function handle(TicketBookingServiceFactory $factory): int
+    public function handle(TicketBookingServiceFactory $factory, SettingsService $settingsService): int
     {
         $provider = (string) $this->argument('provider');
 
-        $enabledProviders = (array) config('app.enabled_providers', []);
+        $enabledProviders = $settingsService->getEnabledProviders();
 
         if (!in_array($provider, $enabledProviders, true)) {
             $this->error("Provider '{$provider}' is not enabled. Enabled: " . implode(', ', $enabledProviders));
