@@ -20,6 +20,10 @@ class Settings extends Model
         'krasnodar_api_url',
         'krasnodar_api_login',
         'krasnodar_api_password',
+        'regionbilet_api_url',
+        'regionbilet_api_user',
+        'regionbilet_api_skey',
+        'enabled_providers',
     ];
 
     // Все шифруемые поля
@@ -35,12 +39,16 @@ class Settings extends Model
         'nalchik_south_api_password',
         'krasnodar_api_url',
         'krasnodar_api_login',
-        'krasnodar_api_password',
+        'krasnodar_api_password',   
+        'regionbilet_api_url',
+        'regionbilet_api_user',
+        'regionbilet_api_skey',
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'enabled_providers' => 'array',
     ];
 
     // Автоматическое шифрование при сохранении
@@ -98,5 +106,33 @@ class Settings extends Model
     public function getExtraChargeMultiFactor2()
     {
         return 1 + ($this->extra_charge_ticket / 100);
+    }
+
+    /**
+     * Получить список активных провайдеров
+     * Если в БД нет данных, возвращает значения из конфига
+     */
+    public function getEnabledProviders(): array
+    {
+        if ($this->enabled_providers && is_array($this->enabled_providers)) {
+            return $this->enabled_providers;
+        }
+        
+        return config('app.enabled_providers', []);
+    }
+
+    /**
+     * Получить список всех доступных провайдеров из конфига
+     */
+    public static function getAvailableProviders(): array
+    {
+        $busStations = config('app.bus_stations', []);
+        $providers = [];
+        
+        foreach ($busStations as $station) {
+            $providers[$station['code']] = $station['name'];
+        }
+        
+        return $providers;
     }
 }

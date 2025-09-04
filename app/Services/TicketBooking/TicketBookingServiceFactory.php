@@ -17,30 +17,11 @@ class TicketBookingServiceFactory
     
     public function create(string $provider): TicketBookingServiceInterface
     {
-        $settings = Settings::query()->first();
-
-        $nalchikConfig = [
-            'url' => $settings->ticket_api_url,
-            'login' => $settings->ticket_api_login,
-            'password' => $settings->ticket_api_password,
-        ];
-
-        $nalchikSouthConfig = [
-            'url' => $settings->nalchik_south_api_url,
-            'login' => $settings->nalchik_south_api_login,
-            'password' => $settings->nalchik_south_api_password,
-        ];
-
-        $krasnodarConfig = [
-            'url' => $settings->krasnodar_api_url,
-            'login' => $settings->krasnodar_api_login,
-            'password' => $settings->krasnodar_api_password,
-        ];
-
         return match($provider) {
-            'nalchik' => $this->container->make(NalchikBookingService::class, [ 'config' => $nalchikConfig ]),
-            'nalchik_south' => $this->container->make(NalchikSouthBookingService::class, [ 'config' => $nalchikSouthConfig ]),
-            'krasnodar' => $this->container->make(KrasnodarBookingService::class, [ 'config' => $krasnodarConfig ]),
+            'nalchik' => $this->createNalchikService(),
+            'nalchik_south' => $this->createNalchikSouthService(),
+            'krasnodar' => $this->createKrasnodarService(),
+            'regionbilet' => $this->createRegionBiletService(),
             default => throw new \Exception("Unknown provider: $provider")
         };
     }
@@ -51,6 +32,80 @@ class TicketBookingServiceFactory
             'nalchik' => $this->create('nalchik'),
             'nalchik_south' => $this->create('nalchik_south'),
             'krasnodar' => $this->create('krasnodar'),
+            'regionbilet' => $this->create('regionbilet'),
         ];
+    }
+    
+    protected function createNalchikService(): TicketBookingServiceInterface
+    {
+        $config = $this->getNalchikConfig();
+        return $this->container->make(NalchikBookingService::class, ['config' => $config]);
+    }
+    
+    protected function createNalchikSouthService(): TicketBookingServiceInterface
+    {
+        $config = $this->getNalchikSouthConfig();
+        return $this->container->make(NalchikSouthBookingService::class, ['config' => $config]);
+    }
+    
+    protected function createKrasnodarService(): TicketBookingServiceInterface
+    {
+        $config = $this->getKrasnodarConfig();
+        return $this->container->make(KrasnodarBookingService::class, ['config' => $config]);
+    }
+    
+    protected function createRegionBiletService(): TicketBookingServiceInterface
+    {
+        $config = $this->getRegionBiletConfig();
+        return $this->container->make(RegionBiletBookingService::class, ['config' => $config]);
+    }
+    
+    protected function getNalchikConfig(): array
+    {
+        $settings = $this->getSettings();
+        
+        return [
+            'url' => $settings->ticket_api_url,
+            'login' => $settings->ticket_api_login,
+            'password' => $settings->ticket_api_password,
+        ];
+    }
+    
+    protected function getNalchikSouthConfig(): array
+    {
+        $settings = $this->getSettings();
+        
+        return [
+            'url' => $settings->nalchik_south_api_url,
+            'login' => $settings->nalchik_south_api_login,
+            'password' => $settings->nalchik_south_api_password,
+        ];
+    }
+    
+    protected function getKrasnodarConfig(): array
+    {
+        $settings = $this->getSettings();
+        
+        return [
+            'url' => $settings->krasnodar_api_url,
+            'login' => $settings->krasnodar_api_login,
+            'password' => $settings->krasnodar_api_password,
+        ];
+    }
+    
+    protected function getRegionBiletConfig(): array
+    {
+        $settings = $this->getSettings();
+        
+        return [
+            'url' => $settings->regionbilet_api_url,
+            'user' => $settings->regionbilet_api_user,
+            'skey' => $settings->regionbilet_api_skey,
+        ];
+    }
+    
+    protected function getSettings(): Settings
+    {
+        return Settings::query()->first();
     }
 }
