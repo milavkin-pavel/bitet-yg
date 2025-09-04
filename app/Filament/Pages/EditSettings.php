@@ -3,13 +3,17 @@
 namespace App\Filament\Pages;
 
 use App\Models\Settings as SettingsModel;
+use App\Services\SettingsService;
 use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 
 class EditSettings extends Page
@@ -24,19 +28,25 @@ class EditSettings extends Page
 
     public function mount(): void
     {
-        $settings = SettingsModel::query()->first();
-        $this->form->fill($settings ? $settings->toArray() : []);
+        $settingsService = app(SettingsService::class);
+        $settings = $settingsService->getSettings();
+        $data = $settings->toArray();
+        
+        // Если enabled_providers не задан, используем значения из конфига
+        if (!isset($data['enabled_providers']) || empty($data['enabled_providers'])) {
+            $data['enabled_providers'] = config('app.enabled_providers', []);
+        }
+        
+        $this->form->fill($data);
     }
 
     protected function getFormActions(): array
     {
         return [
             Action::make('save')
-                ->label('Сохранить настройки')
+                ->label('Сохранить')
                 ->submit('save')
-                ->color('success')
-                ->icon('heroicon-o-check-circle')
-                ->size('lg'),
+                ->color('primary'),
         ];
     }
 
@@ -44,159 +54,158 @@ class EditSettings extends Page
     {
         return $form
             ->schema([
-                Section::make('🎫 Настройки билетов')
-                    ->description('Настройте параметры для продажи билетов и тарификации')
-                    ->icon('heroicon-o-ticket')
-                    ->collapsed()
+
+                Section::make('Активные провайдеры')
+                    ->description('Выберите провайдеров, которые будут использоваться для поиска билетов')
+                    ->schema([
+                        CheckboxList::make('enabled_providers')
+                            ->label('Провайдеры')
+                            ->options(function () {
+                                $settingsService = app(SettingsService::class);
+                                return $settingsService->getAvailableProviders();
+                            })
+                            ->columns(2)
+                            ->required()
+                            ->descriptions([
+                                'nalchik' => 'Нальчик Северный',
+                                'nalchik_south' => 'Нальчик Южный', 
+                                'krasnodar' => 'Краснодар',
+                                'regionbilet' => 'РегионБилет',
+                            ])
+                            ->helperText('Отметьте провайдеров, которые должны быть активны для поиска билетов'),
+                    ]),
+
+                Section::make('Билеты')
                     ->schema([
                         TextInput::make('extra_charge_ticket')
-                            ->label('Наценка на билет')
-                            ->suffix('%')
-                            ->helperText('Процент наценки, который будет добавлен к стоимости билета')
+                            ->label('Наценка на билет в процентах')
                             ->numeric()
                             ->minValue(0)
                             ->maxValue(100)
                             ->autocomplete(false)
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                     ]),
 
-                Section::make('💳 Настройки ЮKassa')
-                    ->description('Конфигурация платежной системы для приема оплаты')
-                    ->icon('heroicon-o-credit-card')
-                    ->collapsed()
+                Section::make('ЮKassa')
                     ->schema([
                         TextInput::make('yk_shop_id')
+                            ->autocomplete(false)
                             ->label('Shop ID')
-                            ->helperText('Уникальный идентификатор магазина в системе ЮKassa')
-                            ->autocomplete(false)
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('yk_secret_key')
-                            ->label('Секретный ключ')
-                            ->helperText('Секретный ключ для подписи запросов к API ЮKassa')
                             ->autocomplete(false)
+                            ->label('Secret Key')
                             ->password()
                             ->revealable()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                     ]),
                 
-                Section::make('📧 Настройки уведомлений')
-                    ->description('Email адреса для отправки системных уведомлений')
-                    ->icon('heroicon-o-envelope')
-                    ->collapsed()
+                Section::make('Уведомления')
                     ->schema([
                         TextInput::make('manager_email')
                             ->label('Email менеджера')
-                            ->helperText('Основной email для получения уведомлений о заказах и проблемах')
                             ->autocomplete(false)
                             ->email()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                     ]),
                 
-                Section::make('🚌 API Нальчик Северный')
-                    ->description('Интеграция с API автовокзала Нальчик Северный')
-                    ->icon('heroicon-o-truck')
+                Section::make('API Нальчик Северный')
                     ->collapsed()
                     ->schema([
                         TextInput::make('ticket_api_url')
                             ->label('API URL')
-                            ->helperText('Базовый URL для обращения к API автовокзала')
                             ->autocomplete(false)
                             ->url()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('ticket_api_login')
-                            ->label('Логин API')
-                            ->helperText('Имя пользователя для авторизации в API')
+                            ->label('Логин')
                             ->autocomplete(false)
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('ticket_api_password')
-                            ->label('Пароль API')
-                            ->helperText('Пароль для авторизации в API')
+                            ->label('Пароль')
                             ->autocomplete(false)
                             ->password()
                             ->revealable()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                     ]),
 
-                Section::make('🚌 API Нальчик Южный')
-                    ->description('Интеграция с API автовокзала Нальчик Южный')
-                    ->icon('heroicon-o-truck')
+                Section::make('API Нальчик Южный')
                     ->collapsed()
                     ->schema([
                         TextInput::make('nalchik_south_api_url')
                             ->label('API URL')
-                            ->helperText('Базовый URL для обращения к API автовокзала')
                             ->autocomplete(false)
                             ->url()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('nalchik_south_api_login')
-                            ->label('Логин API')
-                            ->helperText('Имя пользователя для авторизации в API')
+                            ->label('Логин')
                             ->autocomplete(false)
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('nalchik_south_api_password')
-                            ->label('Пароль API')
-                            ->helperText('Пароль для авторизации в API')
+                            ->label('Пароль')
                             ->autocomplete(false)
                             ->password()
                             ->revealable()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                     ]),
 
-                Section::make('🚌 API Краснодар')
-                    ->description('Интеграция с API автовокзала Краснодар')
-                    ->icon('heroicon-o-truck')
+                Section::make('API Краснодар')
                     ->collapsed()
                     ->schema([
                         TextInput::make('krasnodar_api_url')
                             ->label('API URL')
-                            ->helperText('Базовый URL для обращения к API автовокзала')
                             ->autocomplete(false)
                             ->url()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('krasnodar_api_login')
-                            ->label('Логин API')
-                            ->helperText('Имя пользователя для авторизации в API')
+                            ->label('Логин')
                             ->autocomplete(false)
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
                         TextInput::make('krasnodar_api_password')
-                            ->label('Пароль API')
-                            ->helperText('Пароль для авторизации в API')
+                            ->label('Пароль')
                             ->autocomplete(false)
                             ->password()
                             ->revealable()
-                            ->required()
-                            ->columnSpanFull(),
+                            ->required(),
+                    ]),
+
+                Section::make('API РегионБилет')
+                    ->collapsed()
+                    ->schema([
+                        TextInput::make('regionbilet_api_url')
+                            ->label('API URL')
+                            ->autocomplete(false)
+                            ->url()
+                            ->required(),
+                        TextInput::make('regionbilet_api_user')
+                            ->label('Пользователь')
+                            ->autocomplete(false)
+                            ->required(),
+                        TextInput::make('regionbilet_api_skey')
+                            ->label('SKey')
+                            ->autocomplete(false)
+                            ->required(),
                     ]),
             ])
-            ->statePath('data')
-            ->columns(1);
+            ->statePath('data');
     }
 
     public function save(): void
     {
         $data = $this->form->getState();
         
-        $settings = SettingsModel::query()->firstOrNew();
-        $settings->fill($data);
-        $settings->save();
+        $settingsService = app(SettingsService::class);
+        $settings = $settingsService->updateSettings($data);
+        
+        // Очищаем все виды кеша Laravel
+        Cache::flush();
+        Artisan::call('cache:clear');
         
         $this->form->fill($settings->toArray());
 
         Notification::make()
-            ->title('✅ Настройки сохранены')
-            ->body('Все настройки успешно обновлены и применены')
+            ->title('Успешно')
+            ->body('Настройки успешно сохранены и кеш очищен')
             ->success()
             ->send();
     }
