@@ -88,6 +88,11 @@ class TicketBookingAggregator
     {
         $response = [];
         
+        // Проверяем, что $from является строкой
+        if (!is_string($from) || empty($from)) {
+            return $response;
+        }
+        
         $parts = explode("-", $from, 2);
 
         $locationIds = [];

@@ -6,6 +6,7 @@ use App\Services\TicketBooking\TicketBookingAggregator;
 use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -51,11 +52,31 @@ class SearchTrip extends Component
         $this->updateToList($fromSelected);
     }
 
+
     private function updateToList($fromSelected)
     {
+        // Если $fromSelected является массивом, извлекаем значение
+        if (is_array($fromSelected)) {
+            $fromSelected = $fromSelected['_selector'] ?? '';
+        }
+        
         $aggregator = app(TicketBookingAggregator::class);
         $this->to = $aggregator->to($fromSelected);
     }
+
+    // #[On('update-selector-data')]
+    // public function updateSelectorData($type, $fromSelected = null)
+    // {
+    //     if ($type === 'from') {
+    //         $this->from = app(TicketBookingAggregator::class)->from();
+    //     } elseif ($type === 'to' && $fromSelected) {
+    //         // Если $fromSelected является массивом, извлекаем значение
+    //         if (is_array($fromSelected)) {
+    //             $fromSelected = $fromSelected['_selector'] ?? '';
+    //         }
+    //         $this->to = app(TicketBookingAggregator::class)->to($fromSelected);
+    //     }
+    // }
 
     #[On('start-search-trip')]
     public function searchByParams($fromId, $toId, $tripDate)
