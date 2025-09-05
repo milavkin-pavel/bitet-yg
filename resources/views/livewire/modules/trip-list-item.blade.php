@@ -46,7 +46,7 @@
                        wire:target="buyTicket"
                        class="search-trip__price-btn">
                         <span wire:loading.remove wire:target="buyTicket">Купить</span>
-                        <span wire:loading wire:target="buyTicket" class="btn-loader">
+                        <span wire:loading.flex wire:target="buyTicket" class="btn-loader">
                             <svg class="spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
                             </svg>
@@ -68,7 +68,7 @@
            wire:target="buyTicket"
            class="search-trip__price-btn">
             <span wire:loading.remove wire:target="buyTicket">Купить за @money($trip['price'] + $trip_extra_charge_rub) руб.</span>
-            <span wire:loading wire:target="buyTicket" class="btn-loader">
+            <span wire:loading.flex wire:target="buyTicket" class="btn-loader">
                 <svg class="spinner" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
                 </svg>
