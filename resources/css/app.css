@@ -5510,6 +5510,17 @@ span.flatpickr-weekday {
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.custom-calendar__nav-text {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #666;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .custom-calendar__nav-btn:hover {
@@ -5517,12 +5528,8 @@ span.flatpickr-weekday {
   transform: scale(1.05);
 }
 
-.custom-calendar__nav-btn:first-child i {
-  transform: rotate(90deg);
-}
-
-.custom-calendar__nav-btn:last-child i {
-  transform: rotate(-90deg);
+.custom-calendar__nav-btn:hover .custom-calendar__nav-text {
+  color: #2563eb;
 }
 
 .custom-calendar__month-year {

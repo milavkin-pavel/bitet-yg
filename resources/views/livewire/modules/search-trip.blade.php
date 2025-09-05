@@ -106,15 +106,15 @@
             <!-- Кастомный календарь -->
             <div class="custom-calendar" x-show="isOpen" x-transition>
                 <div class="custom-calendar__header">
-                    <button type="button" @click.stop="previousMonth()" class="custom-calendar__nav-btn">
-                        <i class="icon-arrow"></i>
+                    <button type="button" @click.stop="previousMonth()" class="custom-calendar__nav-btn" title="Предыдущий месяц">
+                        <span class="custom-calendar__nav-text">‹</span>
                     </button>
                     <div class="custom-calendar__month-year">
                         <span x-text="monthNames[currentMonth]"></span>
                         <span x-text="currentYear"></span>
                     </div>
-                    <button type="button" @click.stop="nextMonth()" class="custom-calendar__nav-btn">
-                        <i class="icon-arrow"></i>
+                    <button type="button" @click.stop="nextMonth()" class="custom-calendar__nav-btn" title="Следующий месяц">
+                        <span class="custom-calendar__nav-text">›</span>
                     </button>
                 </div>
                 
