@@ -30,6 +30,8 @@ class SearchTrip extends Component
     public function mount(TicketBookingAggregator $aggregator)
     {
         $this->from = $aggregator->from();
+        // Устанавливаем дату по умолчанию на завтра
+        $this->tripDateSelected = now()->addDay()->format('Y-m-d');
     }
 
     public function rendered()
