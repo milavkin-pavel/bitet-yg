@@ -98,9 +98,59 @@
                 </div>
             </div>
         </div>
-        <div class="tickets__calendar-wrapper">
-            <input wire:model="tripDateSelected" id="calendarInput" class="tickets__calendar" data-placeholder-nohide placeholder="Когда">
+        
+        <div class="tickets__calendar-wrapper" x-data="customCalendar()" @click="toggle()">
+            <input wire:model="tripDateSelected" id="tripDateInput" class="tickets__calendar" data-placeholder-nohide placeholder="Когда" readonly>
             <i class="icon-arrow"></i>
+            
+            <!-- Кастомный календарь -->
+            <div class="custom-calendar" x-show="isOpen" x-transition>
+                <div class="custom-calendar__header">
+                    <button type="button" @click.stop="previousMonth()" class="custom-calendar__nav-btn">
+                        <i class="icon-arrow"></i>
+                    </button>
+                    <div class="custom-calendar__month-year">
+                        <span x-text="monthNames[currentMonth]"></span>
+                        <span x-text="currentYear"></span>
+                    </div>
+                    <button type="button" @click.stop="nextMonth()" class="custom-calendar__nav-btn">
+                        <i class="icon-arrow"></i>
+                    </button>
+                </div>
+                
+                <div class="custom-calendar__weekdays">
+                    <template x-for="day in weekDays" :key="day">
+                        <div class="custom-calendar__weekday" x-text="day"></div>
+                    </template>
+                </div>
+                
+                <div class="custom-calendar__days">
+                    <template x-for="day in calendarDays" :key="`${day.date}-${day.month}-${day.year}`">
+                        <button 
+                            type="button"
+                            class="custom-calendar__day"
+                            :class="{
+                                'custom-calendar__day--other-month': !day.isCurrentMonth,
+                                'custom-calendar__day--today': day.isToday,
+                                'custom-calendar__day--selected': day.isSelected,
+                                'custom-calendar__day--disabled': day.isDisabled
+                            }"
+                            :disabled="day.isDisabled"
+                            @click.stop="selectDate(day)"
+                            x-text="day.date"
+                        ></button>
+                    </template>
+                </div>
+                
+                <div class="custom-calendar__footer">
+                    <button type="button" @click.stop="selectToday()" class="custom-calendar__today-btn">
+                        Сегодня
+                    </button>
+                    <button type="button" @click.stop="clearDate()" class="custom-calendar__clear-btn">
+                        Очистить
+                    </button>
+                </div>
+            </div>
         </div>
 
         <button 
@@ -231,6 +281,180 @@ document.addEventListener('livewire:init', () => {
                     case 'Escape':
                         this.isOpen = false;
                         break;
+                }
+            });
+        }
+    }));
+    
+    // Кастомный календарь
+    Alpine.data('customCalendar', () => ({
+        isOpen: false,
+        currentMonth: new Date().getMonth(),
+        currentYear: new Date().getFullYear(),
+        selectedDate: null,
+        
+        monthNames: [
+            'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+        ],
+        
+        weekDays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+        
+        init() {
+            this.setupClickOutside();
+            this.loadSelectedDate();
+        },
+        
+        get calendarDays() {
+            const firstDay = new Date(this.currentYear, this.currentMonth, 1);
+            const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
+            const firstDayOfWeek = (firstDay.getDay() + 6) % 7; // Понедельник = 0
+            const daysInMonth = lastDay.getDate();
+            const days = [];
+            
+            // Дни предыдущего месяца
+            const prevMonth = new Date(this.currentYear, this.currentMonth - 1, 0);
+            for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+                const date = prevMonth.getDate() - i;
+                days.push({
+                    date,
+                    month: this.currentMonth - 1,
+                    year: this.currentYear,
+                    isCurrentMonth: false,
+                    isToday: false,
+                    isSelected: false,
+                    isDisabled: true
+                });
+            }
+            
+            // Дни текущего месяца
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const isToday = i === today.getDate() && 
+                               this.currentMonth === today.getMonth() && 
+                               this.currentYear === today.getFullYear();
+                const isSelected = this.selectedDate && 
+                                 i === this.selectedDate.getDate() && 
+                                 this.currentMonth === this.selectedDate.getMonth() && 
+                                 this.currentYear === this.selectedDate.getFullYear();
+                const isDisabled = new Date(this.currentYear, this.currentMonth, i) < new Date().setHours(0, 0, 0, 0);
+                
+                days.push({
+                    date: i,
+                    month: this.currentMonth,
+                    year: this.currentYear,
+                    isCurrentMonth: true,
+                    isToday,
+                    isSelected,
+                    isDisabled
+                });
+            }
+            
+            // Дни следующего месяца
+            const remainingDays = 42 - days.length; // 6 недель * 7 дней
+            for (let i = 1; i <= remainingDays; i++) {
+                days.push({
+                    date: i,
+                    month: this.currentMonth + 1,
+                    year: this.currentYear,
+                    isCurrentMonth: false,
+                    isToday: false,
+                    isSelected: false,
+                    isDisabled: true
+                });
+            }
+            
+            return days;
+        },
+        
+        loadSelectedDate() {
+            const input = document.getElementById('tripDateInput');
+            if (input && input.value) {
+                this.selectedDate = new Date(input.value);
+                this.currentMonth = this.selectedDate.getMonth();
+                this.currentYear = this.selectedDate.getFullYear();
+            }
+        },
+        
+        toggle() {
+            this.isOpen = !this.isOpen;
+            if (this.isOpen) {
+                this.loadSelectedDate();
+            }
+        },
+        
+        previousMonth() {
+            if (this.currentMonth === 0) {
+                this.currentMonth = 11;
+                this.currentYear--;
+            } else {
+                this.currentMonth--;
+            }
+        },
+        
+        nextMonth() {
+            if (this.currentMonth === 11) {
+                this.currentMonth = 0;
+                this.currentYear++;
+            } else {
+                this.currentMonth++;
+            }
+        },
+        
+        selectDate(day) {
+            if (day.isDisabled) return;
+            
+            this.selectedDate = new Date(day.year, day.month, day.date);
+            const formattedDate = this.formatDate(this.selectedDate);
+            
+            // Обновляем input
+            const input = document.getElementById('tripDateInput');
+            if (input) {
+                input.value = formattedDate;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            
+            // Обновляем Livewire
+            this.$wire.set('tripDateSelected', formattedDate);
+            
+            this.isOpen = false;
+        },
+        
+        selectToday() {
+            const today = new Date();
+            this.currentMonth = today.getMonth();
+            this.currentYear = today.getFullYear();
+            this.selectDate({
+                date: today.getDate(),
+                month: today.getMonth(),
+                year: today.getFullYear(),
+                isCurrentMonth: true,
+                isDisabled: false
+            });
+        },
+        
+        clearDate() {
+            this.selectedDate = null;
+            const input = document.getElementById('tripDateInput');
+            if (input) {
+                input.value = '';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            this.$wire.set('tripDateSelected', '');
+            this.isOpen = false;
+        },
+        
+        formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        },
+        
+        setupClickOutside() {
+            document.addEventListener('click', (e) => {
+                if (!this.$el.contains(e.target)) {
+                    this.isOpen = false;
                 }
             });
         }
