@@ -5482,7 +5482,7 @@ span.flatpickr-weekday {
   border: 1px solid #e6e6e6;
   border-radius: 0.75rem;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: 50;
   margin-top: 0.5rem;
   min-width: 20rem;
   font-family: 'Montserrat', sans-serif;
