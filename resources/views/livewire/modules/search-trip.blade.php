@@ -100,7 +100,8 @@
         </div>
         
         <div class="tickets__calendar-wrapper" x-data="customCalendar()" @click="toggle()">
-            <input wire:model="tripDateSelected" id="tripDateInput" class="tickets__calendar" data-placeholder-nohide placeholder="Когда" readonly>
+            <input wire:model="tripDateSelected" id="tripDateInput" class="tickets__calendar" readonly style="color: transparent; user-select: none;">
+            <span class="tickets__calendar-display" x-text="$wire.tripDateSelected ? getDisplayDate() : 'Когда'"></span>
             <i class="icon-arrow"></i>
             
             <!-- Кастомный календарь -->
@@ -303,6 +304,33 @@ document.addEventListener('livewire:init', () => {
         init() {
             this.setupClickOutside();
             this.loadSelectedDate();
+            
+            // Слушаем изменения в Livewire
+            this.$watch('$wire.tripDateSelected', (newValue) => {
+                if (newValue) {
+                    this.selectedDate = new Date(newValue);
+                    this.currentMonth = this.selectedDate.getMonth();
+                    this.currentYear = this.selectedDate.getFullYear();
+                } else {
+                    this.selectedDate = null;
+                }
+            });
+        },
+        
+        getDisplayDate() {
+            // Используем данные из Livewire
+            const tripDate = this.$wire.tripDateSelected;
+            if (tripDate) {
+                try {
+                    const date = new Date(tripDate);
+                    if (!isNaN(date.getTime())) {
+                        return this.formatDateForDisplay(date);
+                    }
+                } catch (e) {
+                    console.warn('Invalid date format:', tripDate);
+                }
+            }
+            return '';
         },
         
         get calendarDays() {
@@ -368,9 +396,10 @@ document.addEventListener('livewire:init', () => {
         },
         
         loadSelectedDate() {
-            const input = document.getElementById('tripDateInput');
-            if (input && input.value) {
-                this.selectedDate = new Date(input.value);
+            // Используем данные из Livewire вместо input
+            const tripDate = this.$wire.tripDateSelected;
+            if (tripDate) {
+                this.selectedDate = new Date(tripDate);
                 this.currentMonth = this.selectedDate.getMonth();
                 this.currentYear = this.selectedDate.getFullYear();
             }
@@ -407,14 +436,7 @@ document.addEventListener('livewire:init', () => {
             this.selectedDate = new Date(day.year, day.month, day.date);
             const formattedDate = this.formatDate(this.selectedDate);
             
-            // Обновляем input
-            const input = document.getElementById('tripDateInput');
-            if (input) {
-                input.value = formattedDate;
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-            
-            // Обновляем Livewire
+            // Обновляем Livewire (это автоматически обновит input через wire:model)
             this.$wire.set('tripDateSelected', formattedDate);
             
             this.isOpen = false;
@@ -435,11 +457,6 @@ document.addEventListener('livewire:init', () => {
         
         clearDate() {
             this.selectedDate = null;
-            const input = document.getElementById('tripDateInput');
-            if (input) {
-                input.value = '';
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
             this.$wire.set('tripDateSelected', '');
             this.isOpen = false;
         },
@@ -449,6 +466,19 @@ document.addEventListener('livewire:init', () => {
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
+        },
+        
+        formatDateForDisplay(date) {
+            const months = [
+                'Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня',
+                'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'
+            ];
+            
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            
+            return `${day} ${month} ${year}`;
         },
         
         setupClickOutside() {

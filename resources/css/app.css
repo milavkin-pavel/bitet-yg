@@ -1749,6 +1749,7 @@ ol li {
 .custom-select__placeholder {
   color: #6b7280;
   font-size: 1rem;
+  font-weight: 600;
   flex: 1;
   text-align: left;
   position: relative;
@@ -1956,7 +1957,8 @@ ol li {
   padding: 1.25rem 2rem 1.25rem 4.5rem;
   font-weight: 600;
   font-size: 1rem;
-  color: gray;
+  color: transparent;
+  background: transparent;
 }
 
 .tickets__calendar.active+.icon-arrow::before {
@@ -4271,6 +4273,7 @@ span.flatpickr-weekday {
   .tickets__calendar {
     padding: 0.9375rem 1.25rem 0.9375rem 2.875rem;
     font-size: 0.875rem;
+    color: transparent;
   }
 
   .tickets__btn {
@@ -4939,6 +4942,41 @@ span.flatpickr-weekday {
 
   .tickets__btn {
     margin: 1.125rem 0px 0px 0px;
+  }
+}
+
+/* Стили для красивого отображения даты в календаре */
+.tickets__calendar-wrapper {
+  position: relative;
+}
+
+.tickets__calendar-display {
+  position: absolute;
+  left: 4.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 600;
+  font-size: 1rem;
+  color: #6b7280;
+  pointer-events: none;
+  /* z-index: 1; */
+  white-space: nowrap;
+  max-width: calc(100% - 6rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Убираем стили placeholder, так как используем кастомное отображение */
+.tickets__calendar::placeholder {
+  opacity: 0;
+}
+
+/* Адаптивные стили для мобильных устройств */
+@media (max-width: 768px) {
+  .tickets__calendar-display {
+    left: 2.875rem;
+    font-size: 0.875rem;
+    max-width: calc(100% - 4rem);
   }
 }
 
