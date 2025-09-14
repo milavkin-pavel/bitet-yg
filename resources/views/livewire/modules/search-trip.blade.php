@@ -42,7 +42,7 @@
                         >
                             Откуда
                         </div>
-                        <template x-for="option in filteredOptions" :key="option._selector">
+                        <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
                                 class="custom-select__option" 
                                 :class="{ 'selected': selectedValue === option._selector }"
@@ -85,7 +85,7 @@
                         >
                             Куда
                         </div>
-                        <template x-for="option in filteredOptions" :key="option._selector">
+                        <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
                                 class="custom-select__option" 
                                 :class="{ 'selected': selectedValue === option._selector }"
@@ -185,6 +185,8 @@ document.addEventListener('livewire:init', () => {
         allOptions: [],
         
         init() {
+            // Инициализируем filteredOptions как пустой массив для безопасности
+            this.filteredOptions = [];
             this.loadOptions();
             this.setupClickOutside();
             this.setupKeyboardNavigation();
@@ -193,20 +195,20 @@ document.addEventListener('livewire:init', () => {
         loadOptions() {
             // Получаем данные из Livewire через $wire
             if (type === 'from') {
-                this.allOptions = this.$wire.from || [];
+                this.allOptions = Array.isArray(this.$wire.from) ? this.$wire.from : [];
                 this.selectedValue = this.$wire.fromSelected || '';
                 this.selectedText = this.getSelectedText(this.selectedValue, this.allOptions);
             } else {
-                this.allOptions = this.$wire.to || [];
+                this.allOptions = Array.isArray(this.$wire.to) ? this.$wire.to : [];
                 this.selectedValue = this.$wire.toSelected || '';
                 this.selectedText = this.getSelectedText(this.selectedValue, this.allOptions);
             }
-            this.filteredOptions = [...this.allOptions];
+            this.filteredOptions = this.validateAndFilterOptions(this.allOptions);
         },
         
         getSelectedText(selectedValue, options) {
             if (!selectedValue) return '';
-            const selected = options.find(option => option._selector === selectedValue);
+            const selected = options.find(option => option && option._selector === selectedValue);
             return selected ? selected._name : '';
         },
         
@@ -237,12 +239,42 @@ document.addEventListener('livewire:init', () => {
         
         filterOptions() {
             if (!this.searchQuery) {
-                this.filteredOptions = [...this.allOptions];
+                this.filteredOptions = this.validateAndFilterOptions(this.allOptions);
             } else {
                 this.filteredOptions = this.allOptions.filter(option => 
+                    option && 
+                    option._name && 
+                    option._selector && 
                     option._name.toLowerCase().includes(this.searchQuery.toLowerCase())
                 );
             }
+        },
+        
+        validateAndFilterOptions(options) {
+            // Фильтруем undefined/null элементы и добавляем уникальные ключи
+            const validOptions = [];
+            const seenKeys = new Set();
+            
+            options.forEach((option, index) => {
+                if (option && option._name && option._selector) {
+                    // Создаем уникальный ключ, добавляя индекс если нужно
+                    let uniqueKey = option._selector;
+                    let counter = 0;
+                    
+                    while (seenKeys.has(uniqueKey)) {
+                        counter++;
+                        uniqueKey = `${option._selector}-${counter}`;
+                    }
+                    
+                    seenKeys.add(uniqueKey);
+                    validOptions.push({
+                        ...option,
+                        _uniqueKey: uniqueKey
+                    });
+                }
+            });
+            
+            return validOptions;
         },
         
         setupClickOutside() {

@@ -75,6 +75,11 @@ class TicketBookingAggregator
                 ];
             }
             
+            // Убираем пустые элементы и переиндексируем массив
+            $results = array_values(array_filter($results, function($item) {
+                return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
+            }));
+            
             // Сортировка по полю _name
             usort($results, function($a, $b) {
                 return strcmp($a['_name'], $b['_name']);
@@ -164,6 +169,11 @@ class TicketBookingAggregator
                 "_name" => $locationGroup->name,
             ];
         }
+        
+        // Убираем пустые элементы и переиндексируем массив
+        $response = array_values(array_filter($response, function($item) {
+            return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
+        }));
         
         return $response;
     }
