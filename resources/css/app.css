@@ -2033,7 +2033,7 @@ ol li {
           align-items: center;
 }
 
-.article__img-block .title-main {
+.article__img-block h1 {
   color: #fff;
   font-weight: 600;
   font-size: 3.25rem;
@@ -4285,7 +4285,7 @@ span.flatpickr-weekday {
     padding: 22.875rem 0.625rem 1.5rem;
   }
 
-  .article__img-block .title-main {
+  .article__img-block h1 {
     font-size: 2.125rem;
   }
 
@@ -4694,7 +4694,7 @@ span.flatpickr-weekday {
     padding: 16.375rem 0.625rem 1.25rem;
   }
 
-  .article__img-block .title-main {
+  .article__img-block h1 {
     font-size: 1.75rem;
   }
 
@@ -5225,7 +5225,7 @@ span.flatpickr-weekday {
     padding: 1.25rem 3.125rem;
   }
 
-  .article__img-block .title-main {
+  .article__img-block h1 {
     font-size: 1.375rem;
   }
 }

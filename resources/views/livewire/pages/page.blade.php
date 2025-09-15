@@ -13,9 +13,9 @@
                     >
 
                 </picture>
-                <div class="title-main">
+                <h1>
                     {{$page->title}}
-                </div>
+                </h1>
                 @if($page->slug == 'bus-rental')
                     <a href="#" data-popup="#rent" class="rent__btn">Заказать автобус</a>
                 @endif

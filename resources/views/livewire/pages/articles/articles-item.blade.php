@@ -23,9 +23,9 @@
                         title="{{ $article->firstImage()->title }}"
                     >
                 </picture>
-                <div class="title-main">
+                <h1>
                     {{$article->title}}
-                </div>
+                </h1>
             </div>
             <div class="article__wrapper">
                 {!! str($article->content)->sanitizeHtml() !!}
