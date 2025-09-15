@@ -23,7 +23,7 @@
                         title="{{ $article->firstImage()->title }}"
                     >
                 </picture>
-                <div class="h1">
+                <div class="title-main">
                     {{$article->title}}
                 </div>
             </div>

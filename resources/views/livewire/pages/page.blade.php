@@ -13,7 +13,7 @@
                     >
 
                 </picture>
-                <div class="h1">
+                <div class="title-main">
                     {{$page->title}}
                 </div>
                 @if($page->slug == 'bus-rental')

@@ -202,9 +202,9 @@ h3,
 h4,
 h5,
 h6,
-.h2,
-.h3,
-.h4 {
+.title-section,
+.title-subsection,
+.title-small {
   font-weight: inherit;
   font-size: inherit;
 }
@@ -766,21 +766,21 @@ body::after {
 
 h1,
 h2,
-.h2 {
+.title-section {
   font-weight: 600;
   font-size: 3rem;
   line-height: 1.2083333333;
 }
 
 h3,
-.h3 {
+.title-subsection {
   font-weight: 600;
   font-size: 2rem;
   line-height: 1.21875;
 }
 
 h4,
-.h4 {
+.title-small {
   font-weight: 600;
   font-size: 1.75rem;
   line-height: 1.2142857143;
@@ -1420,7 +1420,7 @@ ol li {
           align-items: center;
 }
 
-.benefits__block .h4 {
+.benefits__block .title-small {
   text-align: center;
   font-weight: 600;
   font-size: 1.5rem;
@@ -2033,7 +2033,7 @@ ol li {
           align-items: center;
 }
 
-.article__img-block .h1 {
+.article__img-block .title-main {
   color: #fff;
   font-weight: 600;
   font-size: 3.25rem;
@@ -4073,17 +4073,17 @@ span.flatpickr-weekday {
 
   h1,
   h2,
-  .h2 {
+  .title-section {
     font-size: 2rem;
   }
 
   h3,
-  .h3 {
+  .title-subsection {
     font-size: 1.75rem;
   }
 
   h4,
-  .h4 {
+  .title-small {
     font-size: 1.5rem;
   }
 
@@ -4198,7 +4198,7 @@ span.flatpickr-weekday {
     padding: 2rem 0.3125rem 1.125rem;
   }
 
-  .benefits__block .h4 {
+  .benefits__block .title-small {
     font-size: 1rem;
     margin: 1.25rem 0 1rem;
   }
@@ -4285,7 +4285,7 @@ span.flatpickr-weekday {
     padding: 22.875rem 0.625rem 1.5rem;
   }
 
-  .article__img-block .h1 {
+  .article__img-block .title-main {
     font-size: 2.125rem;
   }
 
@@ -4644,17 +4644,17 @@ span.flatpickr-weekday {
 
   h1,
   h2,
-  .h2 {
+  .title-section {
     font-size: 1.75rem;
   }
 
   h3,
-  .h3 {
+  .title-subsection {
     font-size: 1.5rem;
   }
 
   h4,
-  .h4 {
+  .title-small {
     font-size: 1.25rem;
   }
 
@@ -4694,7 +4694,7 @@ span.flatpickr-weekday {
     padding: 16.375rem 0.625rem 1.25rem;
   }
 
-  .article__img-block .h1 {
+  .article__img-block .title-main {
     font-size: 1.75rem;
   }
 
@@ -5202,7 +5202,7 @@ span.flatpickr-weekday {
             align-items: flex-start;
   }
 
-  .benefits__block .h4 {
+  .benefits__block .title-small {
     text-align: left;
     margin: 0.375rem 0px 0.5rem 0px;
   }
@@ -5225,7 +5225,7 @@ span.flatpickr-weekday {
     padding: 1.25rem 3.125rem;
   }
 
-  .article__img-block .h1 {
+  .article__img-block .title-main {
     font-size: 1.375rem;
   }
 }
@@ -5263,17 +5263,17 @@ span.flatpickr-weekday {
 
   h1,
   h2,
-  .h2 {
+  .title-section {
     font-size: 1.5rem;
   }
 
   h3,
-  .h3 {
+  .title-subsection {
     font-size: 1.25rem;
   }
 
   h4,
-  .h4 {
+  .title-small {
     font-size: 1.125rem;
   }
 

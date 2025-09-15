@@ -18,7 +18,7 @@
         <section class="article">
             <div class="article__img-block">
                 <picture><img src="{{Storage::url($news->images[0])}}" alt="placeholder-img"></picture>
-                <div class="h1">
+                <div class="title-main">
                     {{$news->news_date}} {{$news->title}}
                 </div>
             </div>

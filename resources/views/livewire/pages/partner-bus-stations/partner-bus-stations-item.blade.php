@@ -10,7 +10,7 @@
                         alt="{{ $partnerBusStation->firstImage()->alt }}" 
                         title="{{ $partnerBusStation->firstImage()->title }}">
                 </picture>
-                <div class="h1">
+                <div class="title-main">
                     {{$partnerBusStation->title}}
                 </div>
             </div>
