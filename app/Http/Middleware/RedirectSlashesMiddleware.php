@@ -25,6 +25,11 @@ class RedirectSlashesMiddleware
             return redirect('/', 301);
         }
         
+        // Редирект для корневого пути с знаком вопроса (но без trailing slash)
+        if ($uri === '/?') {
+            return redirect('/', 301);
+        }
+        
         // Проверяем множественные слеши в корне
         if (preg_match('/^\/{2,}$/', $uri)) {
             return redirect('/', 301);

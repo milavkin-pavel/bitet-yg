@@ -15,7 +15,7 @@ use App\Livewire\Pages\YooReturn;
 use App\Livewire\PageNotFound;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', Home::class)->name('home');
+Route::get('', Home::class)->name('home');
 Route::get('/p/{slug}', Page::class)->name('page');
 Route::get('/partner-station/{id}-{slug?}', PartnerBusStationsItem::class)
     ->whereNumber('id')
