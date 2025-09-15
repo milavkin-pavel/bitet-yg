@@ -35,7 +35,7 @@
                 text-align: center;
             }
 
-            .title {
+            .error-message {
                 font-size: 36px;
                 padding: 20px;
             }
@@ -44,7 +44,7 @@
     <body>
         <div class="flex-center position-ref full-height">
             <div class="content">
-                <div class="title">
+                <div class="error-message">
                     @yield('message')
                 </div>
             </div>

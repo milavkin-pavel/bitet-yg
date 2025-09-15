@@ -9,7 +9,7 @@
             class="w-full h-auto"
         />
     </div>
-    <div class="title">Купить билеты на автобус</div>
+    <h1 class="page-heading">Купить билеты на автобус</h1>
     <form id="sectionSearchTripMainBlock" 
           wire:submit="search" 
           action="#" 

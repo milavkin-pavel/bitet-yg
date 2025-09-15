@@ -1635,7 +1635,7 @@ ol li {
           align-items: center;
 }
 
-.tickets .title {
+.tickets .page-heading {
   text-align: center;
   color: #fff;
   font-weight: 600;
@@ -4237,7 +4237,7 @@ span.flatpickr-weekday {
     padding: 21.5625rem 0px 0px 0px;
   }
 
-  .tickets .title {
+  .tickets .page-heading {
     font-size: 3rem;
   }
 
@@ -4686,7 +4686,7 @@ span.flatpickr-weekday {
     padding: 16.25rem 0px 0px 0px;
   }
 
-  .tickets .title {
+  .tickets .page-heading {
     font-size: 2rem;
   }
 
@@ -5143,7 +5143,7 @@ span.flatpickr-weekday {
     padding: 6.5rem 0px 0px 0px;
   }
 
-  .tickets .title {
+  .tickets .page-heading {
     font-size: 1.5rem;
   }
 
