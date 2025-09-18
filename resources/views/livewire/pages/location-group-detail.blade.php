@@ -19,16 +19,6 @@
         <livewire:modules.search-trip />
         <livewire:modules.trip-list />
 
-        <!-- Заголовок группы автовокзалов -->
-        <section class="location-group-header">
-            <div class="location-group-header__wrapper">
-                <h2 class="location-group-header__title">{{ $locationGroup->name }}</h2>
-                <p class="location-group-header__count">
-                    Автовокзалов в группе: {{ $locations->count() }}
-                </p>
-            </div>
-        </section>
-
         <!-- Информация о группе автовокзалов -->
         <section class="location-group-info">
             <div class="location-group-info__wrapper">
@@ -52,49 +42,6 @@
             </div>
         </section>
 
-        <!-- Список автовокзалов -->
-        @if($locations->count() > 0)
-            <section class="locations-section">
-                <div class="locations-section__wrapper">
-                    <h3 class="locations-section__title">Автовокзалы в группе {{ $locationGroup->name }}</h3>
-                    <div class="locations-section__grid">
-                        @foreach($locations as $location)
-                            <div class="locations-section__item">
-                                <div class="locations-section__card">
-                                    <h4 class="locations-section__card-title">
-                                        {{ $location->display_name }}
-                                    </h4>
-                                    @if($location->address)
-                                        <p class="locations-section__card-address">
-                                            <strong>Адрес:</strong> {{ $location->address }}
-                                        </p>
-                                    @endif
-                                    @if($location->region_title)
-                                        <p class="locations-section__card-region">
-                                            <strong>Регион:</strong> {{ $location->region_title }}
-                                        </p>
-                                    @endif
-                                    <div class="locations-section__card-actions">
-                                        <a href="{{ route('home') }}?location={{ $location->id }}" 
-                                           class="btn btn-primary">
-                                            Найти рейсы
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-        @else
-            <section class="no-locations">
-                <div class="no-locations__wrapper">
-                    <p class="no-locations__message">
-                        В группе {{ $locationGroup->name }} пока нет доступных автовокзалов.
-                    </p>
-                </div>
-            </section>
-        @endif
         
     </div>
 </main>
