@@ -16,11 +16,11 @@ class LocationGroupResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
 
-    protected static ?string $navigationLabel = 'Города';
+    protected static ?string $navigationLabel = 'Справочник автовокзалов';
 
-    protected static ?string $modelLabel = 'Город';
+    protected static ?string $modelLabel = 'Справочник автовокзалов';
 
-    protected static ?string $pluralModelLabel = 'Города';
+    protected static ?string $pluralModelLabel = 'Справочники автовокзалов';
 
     protected static ?string $navigationGroup = 'Автовокзалы';
 
@@ -36,7 +36,7 @@ class LocationGroupResource extends Resource
                     ->label('Название')
                     ->required()
                     ->maxLength(255)
-                    ->placeholder('Введите название города'),
+                    ->placeholder('Введите название справочника автовокзалов'),
             ]);
     }
 

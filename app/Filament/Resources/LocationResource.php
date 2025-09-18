@@ -69,14 +69,14 @@ class LocationResource extends Resource
                     ->nullable(),
 
                 Select::make('location_group_id')
-                    ->label('Город')
+                    ->label('Справочник автовокзалов')
                     ->relationship('locationGroup', 'name', fn ($query) => $query->orderBy('created_at', 'desc'))
                     ->searchable()
                     ->preload()
                     ->nullable()
                     ->createOptionForm([
                         TextInput::make('name')
-                            ->label('Название города')
+                            ->label('Название справочника автовокзалов')
                             ->required()
                             ->maxLength(255),
                     ]),
@@ -148,10 +148,10 @@ class LocationResource extends Resource
                     ->placeholder('Не указан'),
 
                 TextColumn::make('locationGroup.name')
-                    ->label('Город')
+                    ->label('Справочник автовокзалов')
                     ->sortable()
                     ->searchable()
-                    ->placeholder('Без города'),
+                    ->placeholder('Без справочника автовокзалов'),
 
                 TextColumn::make('is_from')
                     ->label('Тип автовокзала')
@@ -172,15 +172,15 @@ class LocationResource extends Resource
 
                 // Фильтр по группе локаций
                 SelectFilter::make('location_group_id')
-                    ->label('Город')
+                    ->label('Справочник автовокзалов')
                     ->relationship('locationGroup', 'name')
                     ->searchable()
                     ->preload()
-                    ->placeholder('Все города'),
+                    ->placeholder('Все справочники автовокзалов'),
 
                 // Фильтр для локаций без группы
                 TernaryFilter::make('without_group')
-                    ->label('Без города')
+                    ->label('Без справочника автовокзалов')
                     ->queries(
                         true: fn (Builder $query) => $query->whereNull('location_group_id'),
                         false: fn (Builder $query) => $query->whereNotNull('location_group_id'),

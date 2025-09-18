@@ -2480,6 +2480,85 @@ ol li {
     -ms-flex-pack: center;
     justify-content: center;
 }
+
+/* Стили для страницы городов */
+.cities-section {
+    margin: 2rem 0;
+}
+
+.cities-section__wrapper {
+    background-color: #fff;
+    border-radius: 1.8125rem;
+    padding: 2.5rem;
+}
+
+.cities-section__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+}
+
+.cities-section__column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cities-section__item {
+    margin-bottom: 0.5rem;
+}
+
+.cities-section__link {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: color 0.2s ease;
+    display: block;
+    padding: 0.25rem 0;
+    font-weight: 400;
+}
+
+.cities-section__link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.cities-section__count {
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+/* Адаптивность для страницы городов */
+@media (max-width: 1200px) {
+    .cities-section__grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .cities-section__grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+    
+    .cities-section__wrapper {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cities-section__grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .cities-section__wrapper {
+        padding: 1rem;
+    }
+}
 .search-trip__date-block {
     display: -webkit-box;
     display: -ms-flexbox;
