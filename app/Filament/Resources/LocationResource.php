@@ -67,11 +67,6 @@ class LocationResource extends Resource
                     ->label('Кастомное название')
                     ->maxLength(255)
                     ->nullable(),
-                
-                TextInput::make('address')
-                    ->label('Адрес')
-                    ->maxLength(255)
-                    ->nullable(),
 
                 Select::make('location_group_id')
                     ->label('Город')
