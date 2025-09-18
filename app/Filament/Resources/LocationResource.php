@@ -6,6 +6,7 @@ use App\Filament\Resources\LocationResource\Pages;
 use App\Filament\Resources\LocationResource\RelationManagers;
 use App\Models\Location;
 use Filament\Forms;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -13,6 +14,10 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -86,6 +91,9 @@ class LocationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]))
             ->columns([
                 
                 TextColumn::make('api_location_id')
@@ -132,9 +140,133 @@ class LocationResource extends Resource
                         
                         return "ID: {$state}";
                     }),
+
+                TextColumn::make('is_from')
+                    ->label('Тип локации')
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? 'Отправление' : 'Прибытие')
+                    ->badge()
+                    ->color(fn ($state) => $state ? 'success' : 'info'),
             ])
             ->filters([
-                //
+                // Фильтр по типу локации (отправление/прибытие)
+                SelectFilter::make('is_from')
+                    ->label('Тип локации')
+                    ->options([
+                        true => 'Отправление',
+                        false => 'Прибытие',
+                    ])
+                    ->placeholder('Все типы'),
+
+                // Фильтр по группе локаций
+                SelectFilter::make('location_group_id')
+                    ->label('Группа локаций')
+                    ->relationship('locationGroup', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->placeholder('Все группы'),
+
+                // Фильтр по провайдеру
+                SelectFilter::make('provider_id')
+                    ->label('Провайдер')
+                    ->options(function () {
+                        $busStations = config('app.bus_stations', []);
+                        return collect($busStations)->mapWithKeys(function ($station, $index) {
+                            return [$index => $station['name']];
+                        })->toArray();
+                    })
+                    ->placeholder('Все провайдеры'),
+
+                // Фильтр по наличию кастомного названия
+                TernaryFilter::make('has_custom_title')
+                    ->label('Есть кастомное название')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNotNull('title_custom'),
+                        false: fn (Builder $query) => $query->whereNull('title_custom'),
+                    ),
+
+                // Фильтр по наличию региона
+                TernaryFilter::make('has_region')
+                    ->label('Есть регион')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNotNull('region_title'),
+                        false: fn (Builder $query) => $query->whereNull('region_title'),
+                    ),
+
+                // Фильтр по наличию API ID
+                TernaryFilter::make('has_api_id')
+                    ->label('Есть API ID')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNotNull('api_location_id'),
+                        false: fn (Builder $query) => $query->whereNull('api_location_id'),
+                    ),
+
+                // Фильтр по дате создания
+                Filter::make('created_at')
+                    ->form([
+                        DatePicker::make('created_from')
+                            ->label('Создано с'),
+                        DatePicker::make('created_until')
+                            ->label('Создано до'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['created_from'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                            )
+                            ->when(
+                                $data['created_until'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                            );
+                    }),
+
+                // Фильтр по дате обновления
+                Filter::make('updated_at')
+                    ->form([
+                        DatePicker::make('updated_from')
+                            ->label('Обновлено с'),
+                        DatePicker::make('updated_until')
+                            ->label('Обновлено до'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['updated_from'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('updated_at', '>=', $date),
+                            )
+                            ->when(
+                                $data['updated_until'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('updated_at', '<=', $date),
+                            );
+                    }),
+
+                // Фильтр по длине названия локации
+                Filter::make('title_length')
+                    ->form([
+                        TextInput::make('title_min_length')
+                            ->label('Минимальная длина названия')
+                            ->numeric()
+                            ->minValue(1),
+                        TextInput::make('title_max_length')
+                            ->label('Максимальная длина названия')
+                            ->numeric()
+                            ->minValue(1),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['title_min_length'],
+                                fn (Builder $query, $length): Builder => $query->whereRaw('LENGTH(title) >= ?', [$length]),
+                            )
+                            ->when(
+                                $data['title_max_length'],
+                                fn (Builder $query, $length): Builder => $query->whereRaw('LENGTH(title) <= ?', [$length]),
+                            );
+                    }),
+
+                // Фильтр по мягкому удалению
+                TrashedFilter::make(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
