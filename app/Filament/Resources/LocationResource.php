@@ -68,6 +68,10 @@ class LocationResource extends Resource
                     ->maxLength(255)
                     ->nullable(),
                 
+                TextInput::make('address')
+                    ->label('Адрес')
+                    ->maxLength(255)
+                    ->nullable(),
 
                 Select::make('location_group_id')
                     ->label('Город')
@@ -142,6 +146,11 @@ class LocationResource extends Resource
                     ->searchable()
                     ->placeholder('Не указано'),
                 
+                TextColumn::make('address')
+                    ->label('Адрес')
+                    ->sortable()
+                    ->searchable()
+                    ->placeholder('Не указан'),
 
                 TextColumn::make('locationGroup.name')
                     ->label('Город')
