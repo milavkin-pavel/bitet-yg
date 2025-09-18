@@ -98,6 +98,39 @@ class LocationResource extends Resource
                     ->sortable()
                     ->searchable(),
 
+                TextColumn::make('provider_id')
+                    ->label('Провайдер')
+                    ->sortable()
+                    ->formatStateUsing(function ($state) {
+                        if ($state === null) {
+                            return 'Не указан';
+                        }
+                        
+                        $busStations = config('app.bus_stations', []);
+                        
+                        if (isset($busStations[$state])) {
+                            return $busStations[$state]['name'];
+                        }
+                        
+                        return "ID: {$state}";
+                    })
+                    ->badge()
+                    ->color(function ($state) {
+                        if ($state === null) {
+                            return 'gray';
+                        }
+                        
+                        // Цвета для разных провайдеров
+                        $colors = [
+                            0 => 'info',      // Нальчик Северный
+                            1 => 'success',   // Нальчик Южный
+                            2 => 'warning',   // Краснодар
+                            3 => 'danger',    // РегионБИлет
+                        ];
+                        
+                        return $colors[$state] ?? 'gray';
+                    }),
+
                 TextColumn::make('title')
                     ->label('Автовокзал')
                     ->sortable()
@@ -115,23 +148,6 @@ class LocationResource extends Resource
                     ->sortable()
                     ->searchable()
                     ->placeholder('Без города'),
-
-                TextColumn::make('provider_id')
-                    ->label('Провайдер')
-                    ->sortable()
-                    ->formatStateUsing(function ($state) {
-                        if ($state === null) {
-                            return 'Не указан';
-                        }
-                        
-                        $busStations = config('app.bus_stations', []);
-                        
-                        if (isset($busStations[$state])) {
-                            return $busStations[$state]['name'];
-                        }
-                        
-                        return "ID: {$state}";
-                    }),
 
                 TextColumn::make('is_from')
                     ->label('Тип автовокзала')
