@@ -157,6 +157,14 @@ class LocationResource extends Resource
                     ->preload()
                     ->placeholder('Все города'),
 
+                // Фильтр для локаций без группы
+                TernaryFilter::make('without_group')
+                    ->label('Без города')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNull('location_group_id'),
+                        false: fn (Builder $query) => $query->whereNotNull('location_group_id'),
+                    ),
+
                 // Фильтр по провайдеру
                 SelectFilter::make('provider_id')
                     ->label('Провайдер')
