@@ -15,6 +15,7 @@ class Location extends Model
         'title',
         'title_custom',
         'region_title',
+        'address',
         'api_location_id',
         'provider_id',
         'location_group_id',
