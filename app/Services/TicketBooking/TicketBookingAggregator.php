@@ -175,6 +175,11 @@ class TicketBookingAggregator
             return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
         }));
         
+        // Сортировка по полю _name
+        usort($response, function($a, $b) {
+            return strcmp($a['_name'], $b['_name']);
+        });
+        
         return $response;
     }
     
