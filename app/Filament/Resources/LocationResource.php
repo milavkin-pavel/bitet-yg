@@ -71,7 +71,7 @@ class LocationResource extends Resource
 
                 Select::make('location_group_id')
                     ->label('Город')
-                    ->relationship('locationGroup', 'name')
+                    ->relationship('locationGroup', 'name', fn ($query) => $query->orderBy('created_at', 'desc'))
                     ->searchable()
                     ->preload()
                     ->nullable()
