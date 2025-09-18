@@ -14,15 +14,15 @@ class LocationGroupResource extends Resource
 {
     protected static ?string $model = LocationGroup::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-folder';
+    protected static ?string $navigationIcon = 'heroicon-o-building-office';
 
-    protected static ?string $navigationLabel = 'Группы локаций';
+    protected static ?string $navigationLabel = 'Города';
 
-    protected static ?string $modelLabel = 'Группа локаций';
+    protected static ?string $modelLabel = 'Город';
 
-    protected static ?string $pluralModelLabel = 'Группы локаций';
+    protected static ?string $pluralModelLabel = 'Города';
 
-    protected static ?string $navigationGroup = 'Локации';
+    protected static ?string $navigationGroup = 'Автовокзалы';
 
     // Указываем поле для идентификации записи
     protected static ?string $recordTitleAttribute = 'name';
@@ -36,7 +36,7 @@ class LocationGroupResource extends Resource
                     ->label('Название')
                     ->required()
                     ->maxLength(255)
-                    ->placeholder('Введите название группы локаций'),
+                    ->placeholder('Введите название города'),
             ]);
     }
 

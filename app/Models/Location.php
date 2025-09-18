@@ -29,7 +29,7 @@ class Location extends Model
     protected $appends = ['display_name'];
 
     /**
-     * Получить отображаемое название локации
+     * Получить отображаемое название автовокзала
      */
     protected function displayName(): Attribute
     {
@@ -41,7 +41,7 @@ class Location extends Model
     }
 
     /**
-     * Получить группу локаций, к которой принадлежит эта локация
+     * Получить группу автовокзалов, к которой принадлежит этот автовокзал
      */
     public function locationGroup(): BelongsTo
     {

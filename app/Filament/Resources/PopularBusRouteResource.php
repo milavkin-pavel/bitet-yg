@@ -48,7 +48,7 @@ class PopularBusRouteResource extends Resource
                 //     ->minFiles(1)
                 //     ->panelLayout('grid'),
 
-                Fieldset::make('Локации')
+                Fieldset::make('Автовокзалы')
                     ->schema([
 
                         Select::make('provider_id')

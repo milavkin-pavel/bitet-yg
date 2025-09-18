@@ -26,12 +26,12 @@ class LocationResource extends Resource
 {
     protected static ?string $model = Location::class;
     protected static ?string $navigationIcon = 'heroicon-o-map-pin';
-    protected static ?string $label = 'Локации';
-    protected static ?string $modelLabel = 'Локации';
-    protected static ?string $navigationLabel = 'Локации';
-    protected static ?string $pluralLabel = 'Локации';
-    protected static ?string $pluralModelLabel = 'Локации';
-    protected static ?string $navigationGroup = 'Локации';
+    protected static ?string $label = 'Автовокзалы';
+    protected static ?string $modelLabel = 'Автовокзалы';
+    protected static ?string $navigationLabel = 'Автовокзалы';
+    protected static ?string $pluralLabel = 'Автовокзалы';
+    protected static ?string $pluralModelLabel = 'Автовокзалы';
+    protected static ?string $navigationGroup = 'Автовокзалы';
     // protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Form $form): Form
@@ -51,7 +51,7 @@ class LocationResource extends Resource
                         TextInput::make('title')
                             ->required()
                             ->disabled()
-                            ->label('Локация'),
+                            ->label('Автовокзал'),
 
                         Select::make('provider_id')
                             ->label('Провайдер')
@@ -73,14 +73,14 @@ class LocationResource extends Resource
                     ->nullable(),
 
                 Select::make('location_group_id')
-                    ->label('Группа локаций')
+                    ->label('Город')
                     ->relationship('locationGroup', 'name')
                     ->searchable()
                     ->preload()
                     ->nullable()
                     ->createOptionForm([
                         TextInput::make('name')
-                            ->label('Название группы')
+                            ->label('Название города')
                             ->required()
                             ->maxLength(255),
                     ]),
@@ -102,7 +102,7 @@ class LocationResource extends Resource
                     ->searchable(),
 
                 TextColumn::make('title')
-                    ->label('Локация')
+                    ->label('Автовокзал')
                     ->sortable()
                     ->searchable(),
                 
@@ -119,10 +119,10 @@ class LocationResource extends Resource
                     ->placeholder('Не указано'),
 
                 TextColumn::make('locationGroup.name')
-                    ->label('Группа')
+                    ->label('Город')
                     ->sortable()
                     ->searchable()
-                    ->placeholder('Без группы'),
+                    ->placeholder('Без города'),
 
                 TextColumn::make('provider_id')
                     ->label('Провайдер')
@@ -142,16 +142,16 @@ class LocationResource extends Resource
                     }),
 
                 TextColumn::make('is_from')
-                    ->label('Тип локации')
+                    ->label('Тип автовокзала')
                     ->sortable()
                     ->formatStateUsing(fn ($state) => $state ? 'Отправление' : 'Прибытие')
                     ->badge()
                     ->color(fn ($state) => $state ? 'success' : 'info'),
             ])
             ->filters([
-                // Фильтр по типу локации (отправление/прибытие)
+                // Фильтр по типу автовокзала (отправление/прибытие)
                 SelectFilter::make('is_from')
-                    ->label('Тип локации')
+                    ->label('Тип автовокзала')
                     ->options([
                         true => 'Отправление',
                         false => 'Прибытие',
@@ -160,11 +160,11 @@ class LocationResource extends Resource
 
                 // Фильтр по группе локаций
                 SelectFilter::make('location_group_id')
-                    ->label('Группа локаций')
+                    ->label('Город')
                     ->relationship('locationGroup', 'name')
                     ->searchable()
                     ->preload()
-                    ->placeholder('Все группы'),
+                    ->placeholder('Все города'),
 
                 // Фильтр по провайдеру
                 SelectFilter::make('provider_id')
@@ -241,7 +241,7 @@ class LocationResource extends Resource
                             );
                     }),
 
-                // Фильтр по длине названия локации
+                // Фильтр по длине названия автовокзала
                 Filter::make('title_length')
                     ->form([
                         TextInput::make('title_min_length')

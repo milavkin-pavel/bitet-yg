@@ -12,7 +12,7 @@ class LocationGroup extends Model
     ];
 
     /**
-     * Получить все локации, принадлежащие этой группе
+     * Получить все автовокзалы, принадлежащие этой группе
      */
     public function locations(): HasMany
     {

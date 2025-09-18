@@ -169,7 +169,7 @@ class SyncLocationsCommand extends Command
             return 'skipped';
         }
         
-        // Проверяем существует ли уже такая локация
+        // Проверяем существует ли уже такой автовокзал
         $existingLocation = Location::where('api_location_id', $apiLocationId)
             ->where('provider_id', $provider_id)
             ->first();
