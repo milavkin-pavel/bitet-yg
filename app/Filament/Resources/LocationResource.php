@@ -67,10 +67,6 @@ class LocationResource extends Resource
                     ->maxLength(255)
                     ->nullable(),
                 
-                TextInput::make('region_title')
-                    ->label('Название региона')
-                    ->maxLength(255)
-                    ->nullable(),
 
                 Select::make('location_group_id')
                     ->label('Город')
@@ -112,11 +108,6 @@ class LocationResource extends Resource
                     ->searchable()
                     ->placeholder('Не указано'),
                 
-                TextColumn::make('region_title')
-                    ->label('Регион')
-                    ->sortable()
-                    ->searchable()
-                    ->placeholder('Не указано'),
 
                 TextColumn::make('locationGroup.name')
                     ->label('Город')
@@ -185,13 +176,6 @@ class LocationResource extends Resource
                         false: fn (Builder $query) => $query->whereNull('title_custom'),
                     ),
 
-                // Фильтр по наличию региона
-                TernaryFilter::make('has_region')
-                    ->label('Есть регион')
-                    ->queries(
-                        true: fn (Builder $query) => $query->whereNotNull('region_title'),
-                        false: fn (Builder $query) => $query->whereNull('region_title'),
-                    ),
 
                 // Фильтр по наличию API ID
                 TernaryFilter::make('has_api_id')
