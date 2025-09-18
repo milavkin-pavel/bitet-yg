@@ -50,28 +50,6 @@ class LocationGroupResource extends Resource
                             ->label('Название города')
                             ->required()
                             ->maxLength(255),
-                        Forms\Components\TextInput::make('region')
-                            ->label('Регион/область')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('country')
-                            ->label('Страна')
-                            ->default('Россия')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('timezone')
-                            ->label('Часовой пояс')
-                            ->default('Europe/Moscow')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('latitude')
-                            ->label('Широта')
-                            ->numeric()
-                            ->step(0.00000001),
-                        Forms\Components\TextInput::make('longitude')
-                            ->label('Долгота')
-                            ->numeric()
-                            ->step(0.00000001),
-                        Forms\Components\Toggle::make('is_active')
-                            ->label('Активен')
-                            ->default(true),
                     ])
                     ->createOptionUsing(function (array $data): int {
                         return City::create($data)->getKey();
