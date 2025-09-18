@@ -13,7 +13,7 @@ class ListLocationGroups extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            // Кнопка создания теперь в headerActions таблицы
         ];
     }
 }
