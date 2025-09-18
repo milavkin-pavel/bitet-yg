@@ -21,6 +21,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Artisan;
 
 class LocationResource extends Resource
 {
@@ -261,7 +262,14 @@ class LocationResource extends Resource
                 TrashedFilter::make(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->after(function () {
+                        // Очищаем весь кеш сайта после сохранения
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('route:clear');
+                        Artisan::call('view:clear');
+                    }),
             ])
             ->bulkActions([
                
