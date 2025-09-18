@@ -74,29 +74,11 @@
                             <div class="location-groups-section__item">
                                 <div class="location-groups-section__card">
                                     <h3 class="location-groups-section__card-title">
-                                        {{ $locationGroup->name }}
+                                        <a href="{{ $locationGroup->url }}" 
+                                           class="location-groups-section__card-link">
+                                            {{ $locationGroup->name }}
+                                        </a>
                                     </h3>
-                                    <p class="location-groups-section__card-count">
-                                        Автовокзалов: {{ $locationGroup->locations_count }}
-                                    </p>
-                                    @if($locationGroup->locations->count() > 0)
-                                        <div class="location-groups-section__locations">
-                                            <h4>Список автовокзалов:</h4>
-                                            <ul class="location-groups-section__locations-list">
-                                                @foreach($locationGroup->locations as $location)
-                                                    <li class="location-groups-section__location-item">
-                                                        <a href="{{ route('home') }}?location={{ $location->id }}" 
-                                                           class="location-groups-section__location-link">
-                                                            {{ $location->name }}
-                                                            @if($location->address)
-                                                                <span class="location-groups-section__address">({{ $location->address }})</span>
-                                                            @endif
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </div>
-                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -253,6 +235,16 @@
     margin-bottom: 0.5rem;
 }
 
+.location-groups-section__card-link {
+    color: #212529;
+    text-decoration: none;
+}
+
+.location-groups-section__card-link:hover {
+    color: #007bff;
+    text-decoration: underline;
+}
+
 .location-groups-section__card-count {
     color: #6c757d;
     margin-bottom: 1rem;
@@ -291,6 +283,10 @@
 .location-groups-section__address {
     color: #6c757d;
     font-size: 0.8rem;
+}
+
+.location-groups-section__card-actions {
+    margin-top: 1rem;
 }
 
 .no-location-groups {
