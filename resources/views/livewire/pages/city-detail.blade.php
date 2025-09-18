@@ -95,26 +95,6 @@
             </section>
         @endif
 
-        <!-- Дополнительная информация -->
-        <section class="city-additional-info">
-            <div class="city-additional-info__wrapper">
-                <div class="city-additional-info__content">
-                    <h2>Планирование поездки из {{ $city->name }}</h2>
-                    <p>
-                        Используйте наш сервис для поиска и бронирования билетов на автобусы из {{ $city->name }}. 
-                        Мы предоставляем актуальное расписание, цены и возможность онлайн-покупки билетов.
-                    </p>
-                    <div class="city-additional-info__actions">
-                        <a href="{{ route('buy-ticket') }}" class="btn btn-primary">
-                            Купить билет
-                        </a>
-                        <a href="{{ route('home') }}" class="btn btn-secondary">
-                            Найти рейсы
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
     </div>
 </main>
 
@@ -303,71 +283,10 @@
     border: 1px solid #dee2e6;
 }
 
-.city-additional-info {
-    margin-bottom: 3rem;
-}
-
-.city-additional-info__content h2 {
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
-    color: #212529;
-}
-
-.city-additional-info__content p {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #495057;
-    margin-bottom: 2rem;
-}
-
-.city-additional-info__actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-}
-
-.btn {
-    display: inline-block;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    font-weight: 500;
-    text-align: center;
-    text-decoration: none;
-    border-radius: 0.375rem;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-primary {
-    background-color: #007bff;
-    color: #fff;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-    color: #fff;
-    text-decoration: none;
-}
-
-.btn-secondary {
-    background-color: #6c757d;
-    color: #fff;
-}
-
-.btn-secondary:hover {
-    background-color: #545b62;
-    color: #fff;
-    text-decoration: none;
-}
 
 @media (max-width: 768px) {
     .city-header__title {
         font-size: 2rem;
-    }
-    
-    .city-additional-info__actions {
-        flex-direction: column;
     }
     
     .location-groups-section__grid {

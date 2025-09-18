@@ -15,14 +15,9 @@
                 <span class="breadcrumbs__current">{{ $locationGroup->name }}</span>
             </div>
         </nav>
-
-        <!-- Компонент поиска -->
-        <section class="search-section">
-            <div class="search-section__wrapper">
-                <h1 class="search-section__title">Поиск билетов на автобус</h1>
-                <livewire:modules.search-trip />
-            </div>
-        </section>
+        
+        <livewire:modules.search-trip />
+        <livewire:modules.trip-list />
 
         <!-- Заголовок группы автовокзалов -->
         <section class="location-group-header">
@@ -100,27 +95,7 @@
                 </div>
             </section>
         @endif
-
-        <!-- Дополнительная информация -->
-        <section class="location-group-additional-info">
-            <div class="location-group-additional-info__wrapper">
-                <div class="location-group-additional-info__content">
-                    <h3>Планирование поездки с автовокзалов {{ $locationGroup->name }}</h3>
-                    <p>
-                        Используйте наш сервис для поиска и бронирования билетов на автобусы с автовокзалов группы {{ $locationGroup->name }}. 
-                        Мы предоставляем актуальное расписание, цены и возможность онлайн-покупки билетов.
-                    </p>
-                    <div class="location-group-additional-info__actions">
-                        <a href="{{ route('buy-ticket') }}" class="btn btn-primary">
-                            Купить билет
-                        </a>
-                        <a href="{{ route('home') }}" class="btn btn-secondary">
-                            Найти рейсы
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
+        
     </div>
 </main>
 
