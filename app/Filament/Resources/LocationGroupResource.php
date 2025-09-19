@@ -6,12 +6,15 @@ use App\Filament\Resources\LocationGroupResource\Pages;
 use App\Models\LocationGroup;
 use App\Models\City;
 use App\Models\Location;
+use App\Services\LocationGroupingService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class LocationGroupResource extends Resource
 {
@@ -81,20 +84,33 @@ class LocationGroupResource extends Resource
 
                         Forms\Components\Select::make('location_ids')
                             ->label('Автовокзалы')
-                            ->options(Location::all()->pluck('display_name_with_provider', 'id'))
+                            ->options(function () {
+                                return Cache::remember('all_locations_for_grouping', 1800, function () { // Кеш на 30 минут
+                                    return Location::select('id', 'title', 'title_custom', 'region_title', 'provider_id')
+                                        ->get()
+                                        ->pluck('display_name_with_provider', 'id');
+                                });
+                            })
                             ->multiple()
                             ->searchable()
                             ->preload()
                             ->optionsLimit(10000)
                             ->afterStateUpdated(function ($state, callable $set, $get, $record) {
                                 if ($record) {
-                                    // Сначала убираем все связи
-                                    Location::where('location_group_id', $record->id)->update(['location_group_id' => null]);
+                                    // Используем транзакцию для атомарности операций
+                                    DB::transaction(function () use ($state, $record) {
+                                        // Сначала убираем все связи
+                                        Location::where('location_group_id', $record->id)->update(['location_group_id' => null]);
 
-                                    // Затем устанавливаем новые связи
-                                    if (!empty($state)) {
-                                        Location::whereIn('id', $state)->update(['location_group_id' => $record->id]);
-                                    }
+                                        // Затем устанавливаем новые связи
+                                        if (!empty($state)) {
+                                            Location::whereIn('id', $state)->update(['location_group_id' => $record->id]);
+                                        }
+                                    });
+                                    
+                                    // Очищаем кеш после обновления связей
+                                    Cache::forget('all_locations_for_grouping');
+                                    app(LocationGroupingService::class)->clearGroupingCache();
                                 }
                             })
                             ->dehydrated(false)
@@ -168,6 +184,7 @@ class LocationGroupResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->query(LocationGroup::withCount('locations')->with('cities'))
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Название')
@@ -186,12 +203,11 @@ class LocationGroupResource extends Resource
                     ->sortable()
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('locations.display_name')
-                    ->label('Автовокзалы')
+                Tables\Columns\TextColumn::make('locations_count')
+                    ->label('Количество автовокзалов')
                     ->badge()
-                    ->separator(', ')
-                    ->limit(50)
-                    ->searchable(),
+                    ->color('primary')
+                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('cities.name')
                     ->label('Связанные города')
@@ -233,13 +249,21 @@ class LocationGroupResource extends Resource
 
                 Tables\Filters\SelectFilter::make('region')
                     ->label('Регион')
-                    ->options(fn () => LocationGroup::distinct()->pluck('region', 'region')->filter())
+                    ->options(function () {
+                        return Cache::remember('location_groups_regions', 3600, function () {
+                            return LocationGroup::distinct()->pluck('region', 'region')->filter();
+                        });
+                    })
                     ->searchable()
                     ->multiple(),
 
                 Tables\Filters\SelectFilter::make('country')
                     ->label('Страна')
-                    ->options(fn () => LocationGroup::distinct()->pluck('country', 'country')->filter())
+                    ->options(function () {
+                        return Cache::remember('location_groups_countries', 3600, function () {
+                            return LocationGroup::distinct()->pluck('country', 'country')->filter();
+                        });
+                    })
                     ->searchable()
                     ->multiple(),
 
@@ -277,11 +301,11 @@ class LocationGroupResource extends Resource
                     ->modalWidth('7xl')
                     ->successNotificationTitle('Группа автовокзалов обновлена')
                     ->after(function () {
-                        // Очищаем весь кеш сайта после сохранения
-                        Artisan::call('cache:clear');
-                        Artisan::call('config:clear');
-                        Artisan::call('route:clear');
-                        Artisan::call('view:clear');
+                        // Очищаем кеш группировки локаций
+                        app(LocationGroupingService::class)->clearGroupingCache();
+                        Cache::forget('all_locations_for_grouping');
+                        Cache::forget('location_groups_regions');
+                        Cache::forget('location_groups_countries');
                     }),
                 Tables\Actions\DeleteAction::make(),
             ])
@@ -299,11 +323,11 @@ class LocationGroupResource extends Resource
                     ->modalWidth('7xl')
                     ->successNotificationTitle('Группа автовокзалов создана')
                     ->after(function () {
-                        // Очищаем весь кеш сайта после создания
-                        Artisan::call('cache:clear');
-                        Artisan::call('config:clear');
-                        Artisan::call('route:clear');
-                        Artisan::call('view:clear');
+                        // Очищаем кеш группировки локаций
+                        app(LocationGroupingService::class)->clearGroupingCache();
+                        Cache::forget('all_locations_for_grouping');
+                        Cache::forget('location_groups_regions');
+                        Cache::forget('location_groups_countries');
                     }),
             ]);
     }

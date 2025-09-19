@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Location;
 use App\Models\LocationGroup;
+use App\Services\LocationGroupingService;
 use Filament\Pages\Page;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -14,10 +15,19 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class LocationGroupingPage extends Page implements HasTable
 {
     use InteractsWithTable;
+
+    protected LocationGroupingService $groupingService;
+
+    public function __construct()
+    {
+        $this->groupingService = app(LocationGroupingService::class);
+    }
 
     protected static ?string $navigationIcon = 'heroicon-o-squares-2x2';
     protected static string $view = 'filament.pages.location-grouping';
@@ -33,7 +43,7 @@ class LocationGroupingPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query($this->getLocationsWithSimilar())
+            ->query($this->groupingService->getLocationsWithSimilar(request()->query()))
             ->columns([
                 Tables\Columns\TextColumn::make('title')
                     ->label('Название локации')
@@ -44,7 +54,7 @@ class LocationGroupingPage extends Page implements HasTable
                 Tables\Columns\TextColumn::make('similar_locations')
                     ->label('Возможные связи')
                     ->getStateUsing(function ($record) {
-                        $similar = $this->getSimilarLocations($record);
+                        $similar = $this->groupingService->getSimilarLocations($record);
                         
                         if ($similar->isEmpty()) {
                             return '<span class="text-gray-400">Нет схожих локаций</span>';
@@ -80,7 +90,7 @@ class LocationGroupingPage extends Page implements HasTable
                 Tables\Columns\TextColumn::make('actions')
                     ->label('Действия')
                     ->getStateUsing(function ($record) {
-                        $similar = $this->getSimilarLocations($record);
+                        $similar = $this->groupingService->getSimilarLocations($record);
                         
                         if ($similar->isEmpty()) {
                             return '<span class="text-gray-400">Нет схожих локаций</span>';
@@ -105,7 +115,7 @@ class LocationGroupingPage extends Page implements HasTable
                     ->label('Сгруппировать')
                     ->icon('heroicon-o-squares-2x2')
                     ->color('primary')
-                    ->visible(fn ($record) => $this->hasSimilarLocations($record))
+                    ->visible(fn ($record) => $this->groupingService->hasSimilarLocations($record))
                     ->form([
                         Forms\Components\TextInput::make('group_name')
                             ->label('Название группы')
@@ -116,11 +126,11 @@ class LocationGroupingPage extends Page implements HasTable
                             ->label('Выберите локации для группировки')
                             ->multiple()
                             ->options(function ($record) {
-                                $similar = $this->getSimilarLocations($record);
+                                $similar = $this->groupingService->getSimilarLocations($record);
                                 return $similar->pluck('display_name', 'id');
                             })
                             ->default(function ($record) {
-                                $similar = $this->getSimilarLocations($record);
+                                $similar = $this->groupingService->getSimilarLocations($record);
                                 return $similar->pluck('id')->toArray();
                             })
                             ->required(),
@@ -162,17 +172,7 @@ class LocationGroupingPage extends Page implements HasTable
 
     protected function createLocationGroup(array $data, Location $record): void
     {
-        $group = LocationGroup::create([
-            'name' => $data['group_name'],
-            'region' => $record->region_title,
-        ]);
-        
-        // Включаем текущую локацию в список для обновления
-        $locationIds = array_merge($data['selected_locations'], [$record->id]);
-        
-        // Привязываем выбранные локации к группе
-        Location::whereIn('id', $locationIds)
-            ->update(['location_group_id' => $group->id]);
+        $this->groupingService->createLocationGroup($data, $record);
         
         Notification::make()
             ->title('Группа создана успешно')
@@ -182,14 +182,7 @@ class LocationGroupingPage extends Page implements HasTable
 
     protected function createBulkLocationGroup(array $data, Collection $records): void
     {
-        $group = LocationGroup::create([
-            'name' => $data['group_name'],
-        ]);
-        
-        // Привязываем все выбранные локации к группе
-        $records->each(function ($record) use ($group) {
-            $record->update(['location_group_id' => $group->id]);
-        });
+        $this->groupingService->createBulkLocationGroup($data, $records);
         
         Notification::make()
             ->title('Группа создана успешно')
@@ -197,66 +190,4 @@ class LocationGroupingPage extends Page implements HasTable
             ->send();
     }
 
-    protected function getLocationsWithSimilar(): Builder
-    {
-        $ungroupedLocations = Location::whereNull('location_group_id')->get();
-        $locationsWithSimilar = collect();
-        
-        foreach ($ungroupedLocations as $location) {
-            if ($this->hasSimilarLocations($location)) {
-                $locationsWithSimilar->push($location->id);
-            }
-        }
-        
-        return Location::query()->whereIn('id', $locationsWithSimilar);
-    }
-
-    protected function hasSimilarLocations(Location $location): bool
-    {
-        $keywords = $location->extractKeywords($location->title);
-        $keywords = array_merge($keywords, $location->extractKeywords($location->title_custom));
-        $keywords = array_unique($keywords);
-        
-        if (empty($keywords)) {
-            return false;
-        }
-        
-        return Location::query()
-            ->where('id', '!=', $location->id)
-            ->whereNull('location_group_id')
-            ->where(function ($query) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    if (strlen($keyword) >= 5) {
-                        $query->orWhere('title', 'LIKE', '%' . $keyword . '%')
-                              ->orWhere('title_custom', 'LIKE', '%' . $keyword . '%');
-                    }
-                }
-            })
-            ->exists();
-    }
-
-    protected function getSimilarLocations(Location $location): Collection
-    {
-        $keywords = $location->extractKeywords($location->title);
-        $keywords = array_merge($keywords, $location->extractKeywords($location->title_custom));
-        $keywords = array_unique($keywords);
-        
-        if (empty($keywords)) {
-            return collect();
-        }
-        
-        return Location::query()
-            ->where('id', '!=', $location->id)
-            ->whereNull('location_group_id')
-            ->where(function ($query) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    if (strlen($keyword) >= 5) {
-                        $query->orWhere('title', 'LIKE', '%' . $keyword . '%')
-                              ->orWhere('title_custom', 'LIKE', '%' . $keyword . '%');
-                    }
-                }
-            })
-            ->limit(10)
-            ->get();
-    }
 }

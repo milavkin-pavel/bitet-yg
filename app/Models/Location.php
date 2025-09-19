@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Location extends Model
 {
@@ -107,7 +108,7 @@ class Location extends Model
     }
 
     /**
-     * Извлечь ключевые слова из текста
+     * Извлечь ключевые слова из текста с кешированием
      */
     public function extractKeywords(?string $text): array
     {
@@ -115,15 +116,33 @@ class Location extends Model
             return [];
         }
         
-        // Убираем лишние символы и разбиваем на слова
-        $text = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text);
-        $words = preg_split('/\s+/', $text);
+        $cacheKey = 'location_keywords_' . md5($text);
         
-        // Фильтруем слова
-        $keywords = array_filter($words, function ($word) {
-            return strlen($word) >= 5 && !in_array(strtolower($word), ['авто', 'вокзал', 'станция', 'автобус']);
+        return Cache::remember($cacheKey, 3600, function () use ($text) { // Кеш на 1 час
+            // Убираем лишние символы и разбиваем на слова
+            $text = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text);
+            $words = preg_split('/\s+/', $text);
+            
+            // Фильтруем слова
+            $keywords = array_filter($words, function ($word) {
+                return strlen($word) >= 5 && !in_array(strtolower($word), ['авто', 'вокзал', 'станция', 'автобус']);
+            });
+            
+            return array_values($keywords);
         });
+    }
+
+    /**
+     * Получить все ключевые слова локации с кешированием
+     */
+    public function getAllKeywords(): array
+    {
+        $cacheKey = 'location_all_keywords_' . $this->id;
         
-        return array_values($keywords);
+        return Cache::remember($cacheKey, 3600, function () { // Кеш на 1 час
+            $keywords = $this->extractKeywords($this->title);
+            $keywords = array_merge($keywords, $this->extractKeywords($this->title_custom));
+            return array_unique($keywords);
+        });
     }
 }
