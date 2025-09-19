@@ -200,6 +200,18 @@ class TicketBookingAggregator
                 return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
             }));
 
+            // Сделать $response с уникальными _selector
+            $response = array_values(
+                array_reduce($response, function ($carry, $item) {
+                    static $selectors = [];
+                    if (!in_array($item['_selector'], $selectors)) {
+                        $selectors[] = $item['_selector'];
+                        $carry[] = $item;
+                    }
+                    return $carry;
+                }, [])
+            );
+
             // Сортировка по полю _name
             usort($response, function ($a, $b) {
                 return strcmp($a['_name'], $b['_name']);
