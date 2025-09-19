@@ -16,4 +16,9 @@ class ListLocationGroups extends ListRecords
             // Кнопка создания теперь в headerActions таблицы
         ];
     }
+
+    public function getMaxContentWidth(): ?string
+    {
+        return 'w-full';
+    }
 }
