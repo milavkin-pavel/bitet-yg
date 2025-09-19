@@ -48,7 +48,6 @@
                             <div class="location-group-card">
                                 <h3 class="location-group-card__title">{{ $locationGroup->name }}</h3>
                                 
-                                @if($locationGroup->address || $locationGroup->phone || $locationGroup->working_hours)
                                 <div class="location-group-card__contact">
                                     @if($locationGroup->address)
                                     <div class="location-group-card__info-item">
@@ -71,7 +70,6 @@
                                     </div>
                                     @endif
                                 </div>
-                                @endif
 
                                 @if($locationGroup->how_to_get)
                                 <div class="location-group-card__directions">
@@ -91,11 +89,7 @@
                                 </div>
                                 @endif
 
-                                <div class="location-group-card__actions">
-                                    <a href="{{ $locationGroup->url }}" class="location-group-card__btn">
-                                        Подробнее о расписании
-                                    </a>
-                                </div>
+                                
                             </div>
                             @endforeach
                         </div>

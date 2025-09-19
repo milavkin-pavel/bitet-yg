@@ -40,6 +40,20 @@ class CityDetail extends Component
         $this->locationGroups = $this->city->locationGroups()
             ->withCount('locations')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->filter(function ($locationGroup) {
+                // Фильтруем группы с недостаточными данными
+                // Группа считается заполненной, если есть хотя бы 2 из основных полей
+                $filledFields = 0;
+                
+                if (!empty($locationGroup->address)) $filledFields++;
+                if (!empty($locationGroup->phone)) $filledFields++;
+                if (!empty($locationGroup->working_hours)) $filledFields++;
+                if (!empty($locationGroup->how_to_get)) $filledFields++;
+                if (!empty($locationGroup->description)) $filledFields++;
+                
+                // Показываем группу только если заполнено минимум 2 поля
+                return $filledFields >= 2;
+            });
     }
 }
