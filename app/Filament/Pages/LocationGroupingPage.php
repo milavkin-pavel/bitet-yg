@@ -138,20 +138,6 @@ class LocationGroupingPage extends Page implements HasTable
                     ->action(function (array $data, $record) {
                         $this->createLocationGroup($data, $record);
                     }),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkAction::make('bulk_group')
-                    ->label('Сгруппировать выбранные')
-                    ->icon('heroicon-o-squares-2x2')
-                    ->color('primary')
-                    ->form([
-                        Forms\Components\TextInput::make('group_name')
-                            ->label('Название группы')
-                            ->required(),
-                    ])
-                    ->action(function (Collection $records, array $data) {
-                        $this->createBulkLocationGroup($data, $records);
-                    }),
             ]);
     }
 
@@ -180,14 +166,5 @@ class LocationGroupingPage extends Page implements HasTable
             ->send();
     }
 
-    protected function createBulkLocationGroup(array $data, Collection $records): void
-    {
-        $this->groupingService->createBulkLocationGroup($data, $records);
-        
-        Notification::make()
-            ->title('Группа создана успешно')
-            ->success()
-            ->send();
-    }
 
 }
