@@ -21,6 +21,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Artisan;
 
 class CityResource extends Resource
 {
@@ -167,8 +168,14 @@ class CityResource extends Resource
                     ->modalSubmitActionLabel('Сохранить изменения')
                     ->modalCancelActionLabel('Отмена')
                     ->modalWidth('4xl')
-                    ->slideOver()
-                    ->successNotificationTitle('Город обновлен'),
+                    ->successNotificationTitle('Город обновлен')
+                    ->after(function () {
+                        // Очищаем весь кеш сайта после сохранения
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('route:clear');
+                        Artisan::call('view:clear');
+                    }),
 
                 Tables\Actions\DeleteAction::make()
                     ->successNotificationTitle('Город удален'),
@@ -186,8 +193,14 @@ class CityResource extends Resource
                     ->modalSubmitActionLabel('Создать')
                     ->modalCancelActionLabel('Отмена')
                     ->modalWidth('4xl')
-                    ->slideOver()
-                    ->successNotificationTitle('Город создан'),
+                    ->successNotificationTitle('Город создан')
+                    ->after(function () {
+                        // Очищаем весь кеш сайта после создания
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('route:clear');
+                        Artisan::call('view:clear');
+                    }),
             ])
             ->defaultSort('name', 'asc')
             ->defaultPaginationPageOption(25)

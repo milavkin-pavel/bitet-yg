@@ -10,6 +10,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Artisan;
 
 class LocationGroupResource extends Resource
 {
@@ -164,8 +165,14 @@ class LocationGroupResource extends Resource
                     ->modalSubmitActionLabel('Сохранить изменения')
                     ->modalCancelActionLabel('Отмена')
                     ->modalWidth('4xl')
-                    ->slideOver()
-                    ->successNotificationTitle('Группа автовокзалов обновлена'),
+                    ->successNotificationTitle('Группа автовокзалов обновлена')
+                    ->after(function () {
+                        // Очищаем весь кеш сайта после сохранения
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('route:clear');
+                        Artisan::call('view:clear');
+                    }),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
@@ -180,8 +187,14 @@ class LocationGroupResource extends Resource
                     ->modalSubmitActionLabel('Создать')
                     ->modalCancelActionLabel('Отмена')
                     ->modalWidth('4xl')
-                    ->slideOver()
-                    ->successNotificationTitle('Группа автовокзалов создана'),
+                    ->successNotificationTitle('Группа автовокзалов создана')
+                    ->after(function () {
+                        // Очищаем весь кеш сайта после создания
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('route:clear');
+                        Artisan::call('view:clear');
+                    }),
             ]);
     }
 
