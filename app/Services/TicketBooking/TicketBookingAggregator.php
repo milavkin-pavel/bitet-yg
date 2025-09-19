@@ -123,7 +123,7 @@ class TicketBookingAggregator
 
     public function to($from): array
     {
-        return Cache::flexible('providers_to_results', [3600, 86400], function () use ($from) {
+        return Cache::flexible('providers_to_results_' . $from, [3600, 86400], function () use ($from) {
             $response = [];
 
             // Проверяем, что $from является строкой
