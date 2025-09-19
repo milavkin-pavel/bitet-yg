@@ -2,14 +2,14 @@
     <div class="tickets__bg">
         <x-responsive-picture 
             image="main_bg_new"
-            alt="Купить билеты на автобус"
+            alt="{{ $title }}"
             :width="1920"
             :height="1080"
             priority
             class="w-full h-auto"
         />
     </div>
-    <div class="page-heading">Купить билеты на автобус</div>
+    <div class="page-heading">{{ $title }}</div>
     <form id="sectionSearchTripMainBlock" 
           wire:submit="search" 
           action="#" 

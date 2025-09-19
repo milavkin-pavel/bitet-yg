@@ -16,6 +16,9 @@
             </div>
         </nav>
 
+        <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" />
+        <livewire:modules.trip-list />
+
         <!-- Заголовок города -->
         <section class="city-header">
             <div class="city-header__wrapper">

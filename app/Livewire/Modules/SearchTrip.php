@@ -21,6 +21,8 @@ class SearchTrip extends Component
     public $tripDateSelected;
 
     public $inSearchState = false;
+    
+    public $title = 'Купить билеты на автобус';
 
     public function render()
     {
