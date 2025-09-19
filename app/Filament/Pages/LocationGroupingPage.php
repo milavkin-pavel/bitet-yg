@@ -167,8 +167,11 @@ class LocationGroupingPage extends Page implements HasTable
             'region' => $record->region_title,
         ]);
         
+        // Включаем текущую локацию в список для обновления
+        $locationIds = array_merge($data['selected_locations'], [$record->id]);
+        
         // Привязываем выбранные локации к группе
-        Location::whereIn('id', $data['selected_locations'])
+        Location::whereIn('id', $locationIds)
             ->update(['location_group_id' => $group->id]);
         
         Notification::make()
