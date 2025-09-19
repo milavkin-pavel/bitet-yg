@@ -46,6 +46,6 @@ class Location extends Model
      */
     public function locationGroup(): BelongsTo
     {
-        return $this->belongsTo(LocationGroup::class);
+        return $this->belongsTo(LocationGroup::class, 'location_group_id');
     }
 }

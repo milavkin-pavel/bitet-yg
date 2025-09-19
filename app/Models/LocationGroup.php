@@ -20,12 +20,18 @@ class LocationGroup extends Model
         'description',
     ];
 
+    protected $casts = [
+        'location_ids' => 'array',
+    ];
+
+    protected $appends = ['location_ids'];
+
     /**
      * Получить все автовокзалы, принадлежащие этой группе
      */
     public function locations(): HasMany
     {
-        return $this->hasMany(Location::class);
+        return $this->hasMany(Location::class, 'location_group_id');
     }
 
     /**
@@ -53,5 +59,27 @@ class LocationGroup extends Model
             'id' => $this->id,
             'slug' => $this->slug
         ]);
+    }
+
+    /**
+     * Получить location_ids для формы
+     */
+    public function getLocationIdsAttribute(): array
+    {
+        return $this->locations->pluck('id')->toArray();
+    }
+
+    /**
+     * Установить location_ids и обновить связи
+     */
+    public function setLocationIdsAttribute(array $locationIds): void
+    {
+        // Сначала убираем все связи
+        \App\Models\Location::where('location_group_id', $this->id)->update(['location_group_id' => null]);
+        
+        // Затем устанавливаем новые связи
+        if (!empty($locationIds)) {
+            \App\Models\Location::whereIn('id', $locationIds)->update(['location_group_id' => $this->id]);
+        }
     }
 }

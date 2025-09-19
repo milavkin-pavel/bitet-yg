@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\LocationGroupResource\Pages;
 use App\Models\LocationGroup;
 use App\Models\City;
+use App\Models\Location;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -56,6 +57,18 @@ class LocationGroupResource extends Resource
                         return City::create($data)->getKey();
                     })
                     ->helperText('Выберите города, которые будут связаны с этой группой автовокзалов'),
+
+                Forms\Components\Select::make('location_ids')
+                    ->label('Автовокзалы')
+                    ->options(Location::all()->pluck('display_name', 'id'))
+                    ->multiple()
+                    ->searchable()
+                    ->preload()
+                    ->optionsLimit(10000)
+                    ->afterStateUpdated(function ($state, callable $set, $get) {
+                        // Этот коллбек будет вызван при изменении состояния
+                    })
+                    ->helperText('Выберите автовокзалы, которые будут принадлежать этой группе'),
 
                 Forms\Components\Section::make('SEO настройки')
                     ->schema([
