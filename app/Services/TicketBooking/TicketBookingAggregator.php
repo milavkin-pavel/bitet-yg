@@ -57,45 +57,40 @@ class TicketBookingAggregator
     {
         return Cache::flexible('providers_results', [3600, 86400], function () {
             $results = [];
-
-            foreach ($this->enabledProviders as $provider) {
-                $service = $this->factory->create($provider);
-
-                try {
-                    $result = $service->from();
-                    if (!empty($result) && is_array($result)) {
-                        $results = array_merge($results, $result);
-                    }
-                } catch (\Exception $e) {
-                }
-            }
-
             $location_group_ids = [];
 
-            foreach ($results as $key => $result) {
-                $provider_id = $result['_provider'];
+            // Получаем все локации отправления напрямую из базы данных
+            $locations = Location::query()
+                ->where('is_from', true)
+                ->get();
 
-                $location = Location::query()
-                    ->where('provider_id', $provider_id)
-                    ->where('api_location_id', $result['id'])
-                    ->where('is_from', true)
-                    ->first();
+            foreach ($locations as $location) {
+                $provider_id = $location->provider_id;
 
-                if ($location && $location->location_group_id > 0) {
-                    $location_group_ids[] = $location->location_group_id;
-                }
-
-                if (empty($location) || $location->location_group_id) {
-                    unset($results[$key]);
+                // Проверяем, что провайдер активен
+                if (!$this->isProviderEnabledById($provider_id)) {
                     continue;
                 }
 
-                $results[$key]['_selector'] = "location-{$location->id}";
-                $results[$key]['_name'] = $location->display_name;
+                // Если у локации есть группа, добавляем ID группы
+                if ($location->location_group_id > 0) {
+                    $location_group_ids[] = $location->location_group_id;
+                }
+
+                // Если у локации есть группа, пропускаем её (группы будут добавлены отдельно)
+                if ($location->location_group_id) {
+                    continue;
+                }
+
+                $results[] = [
+                    "_selector" => "location-{$location->id}",
+                    "_name" => $location->display_name,
+                ];
             }
 
             $location_group_ids = array_unique($location_group_ids);
 
+            // Добавляем группы локаций
             $locationGroups = LocationGroup::query()
                 ->whereIn('id', $location_group_ids)
                 ->get();
