@@ -1,7 +1,7 @@
 <div>
 @section('title', $city->name)
-@section('seo_title', "Расписание автобусов {$city->name} - автовокзалы {$city->name} 2025")
-@section('seo_description', "Расписание автобусов из {$city->name}. Междугородние и международные рейсы 2025. Выберите автовокзал, маршрут и удобное время отправления.")
+@section('seo_title', $city->seo_title ?: "Расписание автобусов {$city->name} - автовокзалы {$city->name} 2025")
+@section('seo_description', $city->seo_description ?: "Расписание автобусов из {$city->name}. Междугородние и международные рейсы 2025. Выберите автовокзал, маршрут и удобное время отправления.")
 
 <main class="page">
     <div class="page__container">
