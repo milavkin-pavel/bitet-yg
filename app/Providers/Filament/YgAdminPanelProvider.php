@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\ExportTickets;
+use App\Filament\Pages\LocationGroupingPage;
 use App\Filament\Pages\MainDashboard;
 use App\Filament\Pages\TicketExport;
 use App\Filament\Widgets\StatsOverview;
@@ -49,6 +50,7 @@ class YgAdminPanelProvider extends PanelProvider
                 \App\Filament\Pages\EditSettings::class,
                 // ExportTickets::class,
                 TicketExport::class,
+                LocationGroupingPage::class,
             ])
             // ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([

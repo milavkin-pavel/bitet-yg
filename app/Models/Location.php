@@ -79,4 +79,51 @@ class Location extends Model
     {
         return $this->belongsTo(LocationGroup::class, 'location_group_id');
     }
+
+    /**
+     * Получить схожие локации на основе ключевых слов
+     */
+    public function similarLocations()
+    {
+        $keywords = $this->extractKeywords($this->title);
+        $keywords = array_merge($keywords, $this->extractKeywords($this->title_custom));
+        $keywords = array_unique($keywords);
+        
+        if (empty($keywords)) {
+            return Location::query()->whereRaw('1 = 0'); // Возвращаем пустой запрос
+        }
+        
+        return Location::query()
+            ->where('id', '!=', $this->id)
+            ->whereNull('location_group_id')
+            ->where(function ($query) use ($keywords) {
+                foreach ($keywords as $keyword) {
+                    if (strlen($keyword) > 2) {
+                        $query->orWhere('title', 'LIKE', '%' . $keyword . '%')
+                              ->orWhere('title_custom', 'LIKE', '%' . $keyword . '%');
+                    }
+                }
+            });
+    }
+
+    /**
+     * Извлечь ключевые слова из текста
+     */
+    public function extractKeywords(?string $text): array
+    {
+        if (empty($text)) {
+            return [];
+        }
+        
+        // Убираем лишние символы и разбиваем на слова
+        $text = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text);
+        $words = preg_split('/\s+/', $text);
+        
+        // Фильтруем слова
+        $keywords = array_filter($words, function ($word) {
+            return strlen($word) >= 5 && !in_array(strtolower($word), ['авто', 'вокзал', 'станция', 'автобус']);
+        });
+        
+        return array_values($keywords);
+    }
 }
