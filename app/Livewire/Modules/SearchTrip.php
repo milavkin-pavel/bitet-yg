@@ -35,10 +35,21 @@ class SearchTrip extends Component
         // Устанавливаем дату по умолчанию на завтра
         $this->tripDateSelected = now()->addDay()->format('Y-m-d');
         
-        // Если передан fromSelected, устанавливаем его и обновляем список to
+        // Восстанавливаем выбранные пункты из сессии
+        $sessionFromSelected = session('trip-from-selected');
+        $sessionToSelected = session('trip-to-selected');
+        
+        // Приоритет: сначала проверяем переданный параметр, потом сессию
         if ($fromSelected) {
             $this->fromSelected = $fromSelected;
             $this->updateToList($fromSelected);
+        } elseif ($sessionFromSelected) {
+            $this->fromSelected = $sessionFromSelected['_selector'] ?? null;
+            $this->updateToList($this->fromSelected);
+        }
+        
+        if ($sessionToSelected) {
+            $this->toSelected = $sessionToSelected['_selector'] ?? null;
         }
     }
 
@@ -95,6 +106,18 @@ class SearchTrip extends Component
         $this->fromSelected = $fromId;
         $this->toSelected = $toId;
         $this->tripDateSelected = $tripDate;
+        
+        // Сохраняем выбранные пункты в сессию
+        $fromSelectedItem = Arr::first($this->from, function($value) use($fromId){
+            return $value['_selector'] == $fromId;
+        });
+        session()->put('trip-from-selected', $fromSelectedItem);
+
+        $toSelectedItem = Arr::first($this->to, function($value) use($toId){
+            return $value['_selector'] == $toId;
+        });
+        session()->put('trip-to-selected', $toSelectedItem);
+        
         $this->search();
     }
 
