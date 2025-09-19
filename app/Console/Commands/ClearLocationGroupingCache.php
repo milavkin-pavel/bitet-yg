@@ -32,6 +32,13 @@ class ClearLocationGroupingCache extends Command
         
         $this->info('Cache cleared successfully!');
         
+        // Опционально предварительно кешируем данные
+        if ($this->confirm('Do you want to warm up the cache with frequently used data?')) {
+            $this->info('Warming up cache...');
+            $groupingService->warmUpCache();
+            $this->info('Cache warmed up successfully!');
+        }
+        
         return Command::SUCCESS;
     }
 }

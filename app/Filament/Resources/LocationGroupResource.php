@@ -185,6 +185,8 @@ class LocationGroupResource extends Resource
     {
         return $table
             ->query(LocationGroup::withCount('locations')->with('cities'))
+            ->defaultSort('id', 'desc')
+            ->defaultPaginationPageOption(50)
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Название')

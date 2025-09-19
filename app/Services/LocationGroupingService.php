@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Bus;
 
 class LocationGroupingService
 {
@@ -18,7 +20,7 @@ class LocationGroupingService
     {
         $cacheKey = 'locations_with_similar_' . md5(serialize($filters));
         
-        $locationIds = Cache::remember($cacheKey, 300, function () use ($filters) { // Кеш на 5 минут
+        $locationIds = $this->cacheWithTags($cacheKey, 300, function () use ($filters) { // Кеш на 5 минут
             // Получаем все негруппированные локации одним запросом
             $query = Location::select('id', 'title', 'title_custom', 'provider_id')
                 ->whereNull('location_group_id');
@@ -54,7 +56,7 @@ class LocationGroupingService
     {
         $cacheKey = 'similar_locations_' . $location->id;
         
-        return Cache::remember($cacheKey, 600, function () use ($location) { // Кеш на 10 минут
+        return $this->cacheWithTags($cacheKey, 600, function () use ($location) { // Кеш на 10 минут
             $keywords = $location->getAllKeywords();
             
             if (empty($keywords)) {
@@ -125,6 +127,11 @@ class LocationGroupingService
             // Очищаем кеш после создания группы
             $this->clearGroupingCache();
             
+            // Предварительно кешируем данные для улучшения производительности (асинхронно)
+            dispatch(function () {
+                $this->warmUpCache();
+            })->afterResponse();
+            
             return $group;
         });
     }
@@ -146,6 +153,11 @@ class LocationGroupingService
             
             // Очищаем кеш после создания группы
             $this->clearGroupingCache();
+            
+            // Предварительно кешируем данные для улучшения производительности (асинхронно)
+            dispatch(function () {
+                $this->warmUpCache();
+            })->afterResponse();
             
             return $group;
         });
@@ -205,16 +217,50 @@ class LocationGroupingService
      */
     public function clearGroupingCache(): void
     {
-        // Очищаем кеш списка локаций с похожими
-        $patterns = [
-            'locations_with_similar_*',
-            'similar_locations_*',
-            'location_keywords_*',
-            'location_all_keywords_*'
-        ];
-        
-        foreach ($patterns as $pattern) {
-            $this->clearCacheByPattern($pattern);
+        // Используем теги кеша для эффективной очистки (если поддерживается)
+        if (Cache::getStore() instanceof \Illuminate\Cache\TaggableStore) {
+            Cache::tags(['location_grouping'])->flush();
+        } else {
+            // Fallback для драйверов, которые не поддерживают теги
+            $this->clearKnownCacheKeys();
+        }
+
+        // Также очищаем связанные кеши, которые могут быть затронуты группировкой
+        $this->clearRelatedCaches();
+    }
+
+    /**
+     * Очищает связанные кеши после группировки локаций
+     */
+    protected function clearRelatedCaches(): void
+    {
+        // Очищаем кеш TicketBookingAggregator, так как группировка локаций влияет на списки from/to
+        if (config('cache.default') === 'redis') {
+            $redis = Cache::getRedis();
+            
+            // Паттерны ключей TicketBookingAggregator
+            $ticketBookingPatterns = [
+                'providers_results*',
+                'providers_to_results_*'
+            ];
+
+            foreach ($ticketBookingPatterns as $pattern) {
+                $keys = $redis->keys($pattern);
+                if (!empty($keys)) {
+                    $redis->del($keys);
+                }
+            }
+        } else {
+            // Для других драйверов кеша очищаем известные ключи TicketBookingAggregator
+            $ticketBookingKeys = [
+                'providers_results',
+                // providers_to_results_* ключи динамические, их сложно очистить без Redis
+                // В этом случае они будут обновлены при следующем обращении
+            ];
+
+            foreach ($ticketBookingKeys as $key) {
+                Cache::forget($key);
+            }
         }
     }
 
@@ -232,9 +278,62 @@ class LocationGroupingService
             }
         } else {
             // Для других драйверов кеша очищаем только известные ключи
-            // В реальном проекте можно использовать теги кеша
-            Cache::flush();
+            // Используем более селективную очистку вместо полной очистки кеша
+            $this->clearKnownCacheKeys();
         }
+    }
+
+    /**
+     * Очищает только известные ключи кеша LocationGroupingService
+     */
+    protected function clearKnownCacheKeys(): void
+    {
+        // Список известных ключей кеша, которые нужно очистить
+        $knownKeys = [
+            'grouping_stats',
+            'all_locations_for_grouping',
+            'location_groups_regions',
+            'location_groups_countries',
+        ];
+
+        // Очищаем известные ключи
+        foreach ($knownKeys as $key) {
+            Cache::forget($key);
+        }
+
+        // Для ключей с динамическими частями используем более умную очистку
+        // Очищаем кеш поиска локаций (может содержать различные запросы)
+        $this->clearDynamicCacheKeys();
+    }
+
+    /**
+     * Очищает динамические ключи кеша
+     */
+    protected function clearDynamicCacheKeys(): void
+    {
+        // Получаем все ключи кеша и фильтруем только те, что относятся к LocationGroupingService
+        if (config('cache.default') === 'redis') {
+            $redis = Cache::getRedis();
+            
+            // Паттерны ключей LocationGroupingService
+            $patterns = [
+                'locations_with_similar_*',
+                'similar_locations_*',
+                'location_keywords_*',
+                'location_all_keywords_*',
+                'location_search_*',
+                'grouping_recommendations_*'
+            ];
+
+            foreach ($patterns as $pattern) {
+                $keys = $redis->keys($pattern);
+                if (!empty($keys)) {
+                    $redis->del($keys);
+                }
+            }
+        }
+        // Для других драйверов кеша оставляем как есть - они не поддерживают поиск по паттерну
+        // В этом случае очистка будет менее эффективной, но не будет затрагивать весь кеш
     }
 
     /**
@@ -244,7 +343,7 @@ class LocationGroupingService
     {
         $cacheKey = 'grouping_stats';
         
-        return Cache::remember($cacheKey, 1800, function () { // Кеш на 30 минут
+        return $this->cacheWithTags($cacheKey, 1800, function () { // Кеш на 30 минут
             $totalLocations = Location::count();
             $groupedLocations = Location::whereNotNull('location_group_id')->count();
             $ungroupedLocations = $totalLocations - $groupedLocations;
@@ -273,7 +372,7 @@ class LocationGroupingService
     {
         $cacheKey = 'location_search_' . md5($query) . '_' . $limit;
         
-        return Cache::remember($cacheKey, 300, function () use ($query, $limit) { // Кеш на 5 минут
+        return $this->cacheWithTags($cacheKey, 300, function () use ($query, $limit) { // Кеш на 5 минут
             $searchQuery = Location::query()
                 ->select('id', 'title', 'title_custom', 'region_title', 'provider_id')
                 ->whereNull('location_group_id');
@@ -303,7 +402,7 @@ class LocationGroupingService
     {
         $cacheKey = 'grouping_recommendations_' . $limit;
         
-        return Cache::remember($cacheKey, 1800, function () use ($limit) { // Кеш на 30 минут
+        return $this->cacheWithTags($cacheKey, 1800, function () use ($limit) { // Кеш на 30 минут
             // Получаем все негруппированные локации
             $ungroupedLocations = Location::select('id', 'title', 'title_custom', 'region_title', 'provider_id')
                 ->whereNull('location_group_id')
@@ -333,5 +432,43 @@ class LocationGroupingService
             
             return $recommendations->sortByDesc('total_count')->take($limit);
         });
+    }
+
+    /**
+     * Кеширует данные с поддержкой тегов (если доступно)
+     */
+    protected function cacheWithTags(string $key, int $ttl, callable $callback)
+    {
+        // Проверяем, поддерживает ли драйвер кеша теги
+        if (Cache::getStore() instanceof \Illuminate\Cache\TaggableStore) {
+            return Cache::tags(['location_grouping'])->remember($key, $ttl, $callback);
+        } else {
+            // Fallback для драйверов без поддержки тегов
+            return Cache::remember($key, $ttl, $callback);
+        }
+    }
+
+    /**
+     * Предварительно кеширует часто используемые данные после группировки
+     */
+    public function warmUpCache(): void
+    {
+        try {
+            // Кешируем статистику группировки
+            $this->getGroupingStats();
+            
+            // Кешируем популярные поисковые запросы
+            $popularQueries = ['москва', 'санкт-петербург', 'екатеринбург', 'новосибирск', 'казань'];
+            foreach ($popularQueries as $query) {
+                $this->searchLocations($query, 10);
+            }
+            
+            // Кешируем рекомендации по группировке
+            $this->getGroupingRecommendations(20);
+            
+        } catch (\Exception $e) {
+            // Логируем ошибку, но не прерываем выполнение
+            Log::warning('Ошибка при предварительном кешировании LocationGroupingService: ' . $e->getMessage());
+        }
     }
 }
