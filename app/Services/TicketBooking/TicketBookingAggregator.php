@@ -160,34 +160,24 @@ class TicketBookingAggregator
                     continue;
                 }
 
-                $providerName = $this->getProviderNameById($provider_id);
-                $service = $this->factory->create($providerName);
+                // Получаем все локации назначения для данного провайдера напрямую из базы данных
+                $toLocations = Location::query()
+                    ->where('provider_id', $provider_id)
+                    ->where('is_from', false)
+                    ->get();
 
-                try {
-                    $results = $service->to($location->api_location_id);
-                } catch (\Exception $e) {
-                    $results = [];
-                }
-
-                foreach ($results as $key => $result) {
-
-                    $location = Location::query()
-                        ->where('provider_id', $provider_id)
-                        ->where('api_location_id', $result['id'])
-                        ->where('is_from', false)
-                        ->first();
-
-                    if (!empty($location->location_group_id)) {
-                        $location_group_ids[] = $location->location_group_id;
+                foreach ($toLocations as $toLocation) {
+                    if (!empty($toLocation->location_group_id)) {
+                        $location_group_ids[] = $toLocation->location_group_id;
                     }
 
-                    if (empty($location) || $location->location_group_id) {
+                    if ($toLocation->location_group_id) {
                         continue;
                     }
 
                     $response[] = [
-                        "_selector" => "location-{$location->id}",
-                        "_name" => $location->display_name,
+                        "_selector" => "location-{$toLocation->id}",
+                        "_name" => $toLocation->display_name,
                     ];
                 }
             }
