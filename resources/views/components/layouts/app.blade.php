@@ -67,7 +67,6 @@
                             <li><a href="{{route('home')}}">Купить билет</a></li>
                         @endif
 
-                        <li><a href="{{route('cities')}}">Автовокзалы</a></li>
                         <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                         <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
                         <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
@@ -165,6 +164,7 @@
                     <div class="footer__item">
                         <button type="button" data-spoller class="footer__title">Дополнительно</button>
                         <ul class="footer__body">
+                            <li><a href="{{route('cities')}}">Автовокзалы</a></li>
                             <li><a href="{{route('page', ['slug' => 'for-passengers'])}}">Пассажирам</a></li>
                             <li><a href="{{route('page', ['slug' => 'reference'])}}">Справочная</a></li>
                             <li><a href="{{route('page', ['slug' => 'cooperation'])}}">Сотрудничество</a></li>
