@@ -27,7 +27,20 @@ class Location extends Model
     ];
 
     // Добавляем атрибут в массив appends для автоматического включения в JSON
-    protected $appends = ['display_name'];
+    protected $appends = ['display_name', 'provider_name', 'display_name_with_provider'];
+
+    /**
+     * Получить название провайдера
+     */
+    protected function providerName(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $busStations = config('app.bus_stations', []);
+                return $busStations[$this->provider_id]['name'] ?? 'Неизвестный провайдер';
+            }
+        );
+    }
 
     /**
      * Получить отображаемое название автовокзала
@@ -38,6 +51,24 @@ class Location extends Model
             get: fn () => !empty($this->title_custom) 
                 ? $this->title_custom . ', ' . $this->region_title 
                 : $this->title
+        );
+    }
+
+    /**
+     * Получить отображаемое название автовокзала с провайдером
+     */
+    protected function displayNameWithProvider(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $locationName = !empty($this->title_custom) 
+                    ? $this->title_custom 
+                    : $this->title;
+                
+                $providerName = $this->provider_name;
+                
+                return $locationName . ' [' . $providerName . ']';
+            }
         );
     }
 

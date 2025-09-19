@@ -69,7 +69,7 @@ class LocationGroupResource extends Resource
 
                         Forms\Components\Select::make('location_ids')
                             ->label('Автовокзалы')
-                            ->options(Location::all()->pluck('display_name', 'id'))
+                            ->options(Location::all()->pluck('display_name_with_provider', 'id'))
                             ->multiple()
                             ->searchable()
                             ->preload()
