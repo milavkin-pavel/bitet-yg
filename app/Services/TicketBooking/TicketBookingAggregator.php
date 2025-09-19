@@ -99,6 +99,7 @@ class TicketBookingAggregator
                 $results[] = [
                     "_selector" => "location_group-{$locationGroup->id}",
                     "_name" => $locationGroup->name,
+                    "_region" => $locationGroup->region . ($locationGroup->country ? ', ' . $locationGroup->country : ''),
                 ];
             }
 
@@ -187,6 +188,7 @@ class TicketBookingAggregator
                 $response[] = [
                     "_selector" => "location_group-{$locationGroup->id}",
                     "_name" => $locationGroup->name,
+                    "_region" => $locationGroup->region . ($locationGroup->country ? ', ' . $locationGroup->country : ''),
                 ];
             }
 

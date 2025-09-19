@@ -21,7 +21,11 @@
                  x-init="init()"
                  x-ref="fromSelect">
                 <div class="custom-select__trigger" @click="toggle()" :class="{ 'open': isOpen }">
-                    <span class="custom-select__placeholder" x-text="selectedText || 'Откуда'"></span>
+                    <div class="custom-select__placeholder" x-show="!selectedText">Откуда</div>
+                    <div class="custom-select__selected" x-show="selectedText">
+                        <div class="custom-select__selected-name" x-text="selectedText"></div>
+                        <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                    </div>
                     <i class="custom-select__arrow" :class="{ 'open': isOpen }"></i>
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
@@ -48,7 +52,10 @@
                                 :class="{ 'selected': selectedValue === option._selector }"
                                 @click="selectOption(option._selector, option._name)"
                             >
-                                <span x-text="option._name"></span>
+                                <div class="custom-select__option-content">
+                                    <span x-text="option._name"></span>
+                                    <span x-show="option._region" x-text="option._region" class="custom-select__option-region"></span>
+                                </div>
                             </div>
                         </template>
                     </div>
@@ -64,7 +71,11 @@
                  x-ref="toSelect"
                  wire:key="to-selector-{{ md5(json_encode($to)) }}">
                 <div class="custom-select__trigger" @click="toggle()" :class="{ 'open': isOpen }">
-                    <span class="custom-select__placeholder" x-text="selectedText || 'Куда'"></span>
+                    <div class="custom-select__placeholder" x-show="!selectedText">Куда</div>
+                    <div class="custom-select__selected" x-show="selectedText">
+                        <div class="custom-select__selected-name" x-text="selectedText"></div>
+                        <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                    </div>
                     <i class="custom-select__arrow" :class="{ 'open': isOpen }"></i>
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
@@ -91,7 +102,10 @@
                                 :class="{ 'selected': selectedValue === option._selector }"
                                 @click="selectOption(option._selector, option._name)"
                             >
-                                <span x-text="option._name"></span>
+                                <div class="custom-select__option-content">
+                                    <span x-text="option._name"></span>
+                                    <span x-show="option._region" x-text="option._region" class="custom-select__option-region"></span>
+                                </div>
                             </div>
                         </template>
                     </div>
@@ -180,6 +194,7 @@ document.addEventListener('livewire:init', () => {
         isOpen: false,
         searchQuery: '',
         selectedText: '',
+        selectedRegion: '',
         selectedValue: '',
         filteredOptions: [],
         allOptions: [],
@@ -197,19 +212,28 @@ document.addEventListener('livewire:init', () => {
             if (type === 'from') {
                 this.allOptions = Array.isArray(this.$wire.from) ? this.$wire.from : [];
                 this.selectedValue = this.$wire.fromSelected || '';
-                this.selectedText = this.getSelectedText(this.selectedValue, this.allOptions);
+                const selectedData = this.getSelectedData(this.selectedValue, this.allOptions);
+                this.selectedText = selectedData.name;
+                this.selectedRegion = selectedData.region;
             } else {
                 this.allOptions = Array.isArray(this.$wire.to) ? this.$wire.to : [];
                 this.selectedValue = this.$wire.toSelected || '';
-                this.selectedText = this.getSelectedText(this.selectedValue, this.allOptions);
+                const selectedData = this.getSelectedData(this.selectedValue, this.allOptions);
+                this.selectedText = selectedData.name;
+                this.selectedRegion = selectedData.region;
             }
             this.filteredOptions = this.validateAndFilterOptions(this.allOptions);
         },
         
-        getSelectedText(selectedValue, options) {
-            if (!selectedValue) return '';
+        getSelectedData(selectedValue, options) {
+            if (!selectedValue) return { name: '', region: '' };
             const selected = options.find(option => option && option._selector === selectedValue);
-            return selected ? selected._name : '';
+            if (!selected) return { name: '', region: '' };
+            
+            return {
+                name: selected._name || '',
+                region: selected._region || ''
+            };
         },
         
         toggle() {
@@ -226,8 +250,15 @@ document.addEventListener('livewire:init', () => {
         selectOption(value, text) {
             this.selectedValue = value;
             this.selectedText = text;
+            this.selectedRegion = '';
             this.isOpen = false;
             this.searchQuery = '';
+            
+            // Находим выбранную опцию для получения региона
+            const selectedOption = this.allOptions.find(option => option && option._selector === value);
+            if (selectedOption && selectedOption._region) {
+                this.selectedRegion = selectedOption._region;
+            }
             
             // Обновляем Livewire через $wire
             if (type === 'from') {
