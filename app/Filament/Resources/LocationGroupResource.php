@@ -139,10 +139,12 @@ class LocationGroupResource extends Resource
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('locations_count')
-                    ->label('Количество локаций')
-                    ->counts('locations')
-                    ->sortable(),
+                Tables\Columns\TextColumn::make('locations.display_name')
+                    ->label('Автовокзалы')
+                    ->badge()
+                    ->separator(', ')
+                    ->limit(50)
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('cities.name')
                     ->label('Связанные города')
