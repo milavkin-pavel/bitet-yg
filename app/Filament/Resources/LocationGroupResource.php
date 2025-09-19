@@ -39,6 +39,52 @@ class LocationGroupResource extends Resource
                     ->maxLength(255)
                     ->placeholder('Введите название справочника автовокзалов'),
                 
+                Forms\Components\Section::make('SEO настройки')
+                    ->schema([
+                        Forms\Components\TextInput::make('seo_title')
+                            ->label('SEO заголовок')
+                            ->maxLength(255)
+                            ->placeholder('Введите SEO заголовок'),
+                        
+                        Forms\Components\Textarea::make('seo_description')
+                            ->label('SEO описание')
+                            ->rows(3)
+                            ->placeholder('Введите SEO описание'),
+                    ])
+                    ->collapsible(),
+                
+                Forms\Components\Section::make('Контактная информация')
+                    ->schema([
+                        Forms\Components\TextInput::make('address')
+                            ->label('Адрес')
+                            ->maxLength(255)
+                            ->placeholder('Введите адрес'),
+                        
+                        Forms\Components\TextInput::make('phone')
+                            ->label('Телефон')
+                            ->maxLength(255)
+                            ->placeholder('Введите телефон'),
+                        
+                        Forms\Components\Textarea::make('working_hours')
+                            ->label('Режим работы')
+                            ->rows(3)
+                            ->placeholder('Введите режим работы'),
+                    ])
+                    ->collapsible(),
+                
+                Forms\Components\Section::make('Дополнительная информация')
+                    ->schema([
+                        Forms\Components\Textarea::make('how_to_get')
+                            ->label('Как добраться')
+                            ->rows(4)
+                            ->placeholder('Опишите, как добраться до автовокзала'),
+                        
+                        Forms\Components\RichEditor::make('description')
+                            ->label('Детальное описание')
+                            ->placeholder('Введите детальное описание автовокзала'),
+                    ])
+                    ->collapsible(),
+                
                 Forms\Components\Select::make('cities')
                     ->label('Города')
                     ->relationship('cities', 'name')
@@ -84,6 +130,17 @@ class LocationGroupResource extends Resource
                     ->label('Количество городов')
                     ->counts('cities')
                     ->sortable(),
+                
+                Tables\Columns\TextColumn::make('address')
+                    ->label('Адрес')
+                    ->limit(50)
+                    ->searchable()
+                    ->toggleable(),
+                
+                Tables\Columns\TextColumn::make('phone')
+                    ->label('Телефон')
+                    ->searchable()
+                    ->toggleable(),
                 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Создано')

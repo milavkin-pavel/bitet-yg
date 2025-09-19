@@ -36,7 +36,7 @@ class CityDetail extends Component
                 ->findOrFail($this->cityId);
         });
         
-        // Получаем группы локаций для этого города
+        // Получаем группы локаций для этого города с новыми полями
         $this->locationGroups = $this->city->locationGroups()
             ->withCount('locations')
             ->orderBy('name')

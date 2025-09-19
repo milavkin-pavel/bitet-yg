@@ -11,6 +11,13 @@ class LocationGroup extends Model
 {
     protected $fillable = [
         'name',
+        'seo_title',
+        'seo_description',
+        'address',
+        'phone',
+        'working_hours',
+        'how_to_get',
+        'description',
     ];
 
     /**
