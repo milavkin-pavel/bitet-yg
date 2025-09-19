@@ -23,7 +23,12 @@ class LocationGroupingService
         $locationIds = $this->cacheWithTags($cacheKey, 300, function () use ($filters) { // Кеш на 5 минут
             // Получаем все негруппированные локации одним запросом
             $query = Location::select('id', 'title', 'title_custom', 'provider_id')
-                ->whereNull('location_group_id');
+                ->whereNull('location_group_id')
+                ->where(function ($q) {
+                    // Фильтруем только локации с однословными названиями (без пробелов и "/")
+                    $q->whereRaw('LENGTH(title) - LENGTH(REPLACE(title, " ", "")) = 0 AND LENGTH(title) - LENGTH(REPLACE(title, "/", "")) = 0') // title содержит только одно слово
+                      ->orWhereRaw('LENGTH(title_custom) - LENGTH(REPLACE(title_custom, " ", "")) = 0 AND LENGTH(title_custom) - LENGTH(REPLACE(title_custom, "/", "")) = 0'); // title_custom содержит только одно слово
+                });
             
             // Применяем фильтры
             if (isset($filters['provider_id'])) {
@@ -350,6 +355,11 @@ class LocationGroupingService
             $totalGroups = LocationGroup::count();
             
             $locationsWithSimilar = Location::whereNull('location_group_id')
+                ->where(function ($q) {
+                    // Фильтруем только локации с однословными названиями (без пробелов и "/")
+                    $q->whereRaw('LENGTH(title) - LENGTH(REPLACE(title, " ", "")) = 0 AND LENGTH(title) - LENGTH(REPLACE(title, "/", "")) = 0') // title содержит только одно слово
+                      ->orWhereRaw('LENGTH(title_custom) - LENGTH(REPLACE(title_custom, " ", "")) = 0 AND LENGTH(title_custom) - LENGTH(REPLACE(title_custom, "/", "")) = 0'); // title_custom содержит только одно слово
+                })
                 ->get()
                 ->filter(fn($location) => $this->hasSimilarLocations($location))
                 ->count();
@@ -375,7 +385,12 @@ class LocationGroupingService
         return $this->cacheWithTags($cacheKey, 300, function () use ($query, $limit) { // Кеш на 5 минут
             $searchQuery = Location::query()
                 ->select('id', 'title', 'title_custom', 'region_title', 'provider_id')
-                ->whereNull('location_group_id');
+                ->whereNull('location_group_id')
+                ->where(function ($q) {
+                    // Фильтруем только локации с однословными названиями (без пробелов и "/")
+                    $q->whereRaw('LENGTH(title) - LENGTH(REPLACE(title, " ", "")) = 0 AND LENGTH(title) - LENGTH(REPLACE(title, "/", "")) = 0') // title содержит только одно слово
+                      ->orWhereRaw('LENGTH(title_custom) - LENGTH(REPLACE(title_custom, " ", "")) = 0 AND LENGTH(title_custom) - LENGTH(REPLACE(title_custom, "/", "")) = 0'); // title_custom содержит только одно слово
+                });
             
             // Используем полнотекстовый поиск если доступен
             if (DB::getDriverName() === 'mysql') {
@@ -403,9 +418,14 @@ class LocationGroupingService
         $cacheKey = 'grouping_recommendations_' . $limit;
         
         return $this->cacheWithTags($cacheKey, 1800, function () use ($limit) { // Кеш на 30 минут
-            // Получаем все негруппированные локации
+            // Получаем все негруппированные локации с однословными названиями
             $ungroupedLocations = Location::select('id', 'title', 'title_custom', 'region_title', 'provider_id')
                 ->whereNull('location_group_id')
+                ->where(function ($q) {
+                    // Фильтруем только локации с однословными названиями (без пробелов и "/")
+                    $q->whereRaw('LENGTH(title) - LENGTH(REPLACE(title, " ", "")) = 0 AND LENGTH(title) - LENGTH(REPLACE(title, "/", "")) = 0') // title содержит только одно слово
+                      ->orWhereRaw('LENGTH(title_custom) - LENGTH(REPLACE(title_custom, " ", "")) = 0 AND LENGTH(title_custom) - LENGTH(REPLACE(title_custom, "/", "")) = 0'); // title_custom содержит только одно слово
+                })
                 ->get();
             
             $recommendations = collect();

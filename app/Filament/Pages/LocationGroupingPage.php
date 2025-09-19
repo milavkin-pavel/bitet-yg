@@ -49,7 +49,29 @@ class LocationGroupingPage extends Page implements HasTable
                     ->label('Название локации')
                     ->searchable()
                     ->sortable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->getStateUsing(function ($record) {
+                        // Функция для проверки, что текст состоит из одного слова
+                        $isSingleWord = function($text) {
+                            if (empty($text)) return false;
+                            $trimmed = trim($text);
+                            // Проверяем, что в тексте нет пробелов и символов "/"
+                            return strpos($trimmed, ' ') === false && strpos($trimmed, '/') === false;
+                        };
+                        
+                        // Показываем title_custom если он есть и состоит из одного слова, иначе title
+                        $displayTitle = !empty($record->title_custom) && 
+                                      $isSingleWord($record->title_custom)
+                                      ? $record->title_custom 
+                                      : $record->title;
+                        
+                        // Дополнительная проверка, что название состоит из одного слова
+                        if ($isSingleWord($displayTitle)) {
+                            return $displayTitle;
+                        }
+                        
+                        return $record->title;
+                    }),
 
                 Tables\Columns\TextColumn::make('similar_locations')
                     ->label('Возможные связи')
