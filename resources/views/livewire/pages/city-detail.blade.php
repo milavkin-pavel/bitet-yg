@@ -6,6 +6,10 @@
     <main class="page">
         <div class="page__container">
 
+
+            <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" />
+            <livewire:modules.trip-list />
+
             <!-- Хлебные крошки -->
             <div class="breadcrumbs">
                 <ul>
@@ -19,13 +23,11 @@
                 </ul>
             </div>
 
-            <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" />
-            <livewire:modules.trip-list />
 
             <div class="city-content">
                 <!-- Заголовок города -->
                 <section class="article">
-                    
+
                     @if($locationGroups->count() > 0)
                     <div class="city-stations">
                         <h3>Доступные автовокзалы:</h3>
@@ -127,7 +129,7 @@
                                 @endif
                             </div>
                             @endif
-                            
+
                         </div>
                         @endforeach
                     </div>
