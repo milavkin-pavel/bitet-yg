@@ -127,13 +127,7 @@
                                 @endif
                             </div>
                             @endif
-
-                            <div class="location-group-detail-card__actions">
-                                <a href="{{ $locationGroup->url }}" class="location-group-detail-card__btn">
-                                    <i class="fas fa-search"></i>
-                                    Найти рейсы
-                                </a>
-                            </div>
+                            
                         </div>
                         @endforeach
                     </div>
@@ -319,8 +313,9 @@
             gap: 0.75rem;
             margin-bottom: 1rem;
             padding: 0.75rem;
-            background: #f8fafc;
+            background: #fefefe;
             border-radius: 0.5rem;
+            border: 1px solid #f1f5f9;
         }
 
         .location-group-detail-card__info-icon {
