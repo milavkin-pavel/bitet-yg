@@ -166,7 +166,7 @@ class RegionBiletBookingService extends AbstractTicketBookingService
                 'price' => (string)($trip['full_ticket_price'] ?? ''),
                 'priceChild' => (string)($trip['child_ticket_price'] ?? ''),
                 'priceBaggage' => '0.00',
-                'priceServiceCharge' => (string)($trip['markup_ticket_price'] ?? '0.00'),
+                'priceServiceCharge' => 0,
                 'travelTime' => isset($trip['time_duration_trip']) ? $this->convertDurationToTime($trip['time_duration_trip']) : '',
                 'mapSeats' => $mapSeats,
                 'mapBus' => $mapBus,
