@@ -13,14 +13,14 @@ class TicketBookingAggregator
     public TicketBookingServiceFactory $factory;
     protected array $enabledProviders;
     protected array $providerIdToNameMapping;
-    
+
     public function __construct(TicketBookingServiceFactory $factory, SettingsService $settingsService)
     {
         $this->factory = $factory;
         $this->enabledProviders = $settingsService->getEnabledProviders();
         $this->providerIdToNameMapping = $this->createProviderIdToNameMapping();
     }
-    
+
     /**
      * Создает маппинг между числовыми ID провайдеров и их строковыми названиями
      */
@@ -28,14 +28,14 @@ class TicketBookingAggregator
     {
         $busStations = config('app.bus_stations', []);
         $mapping = [];
-        
+
         foreach ($busStations as $id => $station) {
             $mapping[$id] = $station['code'];
         }
-        
+
         return $mapping;
     }
-    
+
     /**
      * Получить название провайдера по его ID
      */
@@ -43,7 +43,7 @@ class TicketBookingAggregator
     {
         return $this->providerIdToNameMapping[$providerId] ?? null;
     }
-    
+
     /**
      * Проверить, активен ли провайдер по его ID
      */
@@ -57,7 +57,7 @@ class TicketBookingAggregator
     {
         return Cache::flexible('providers_results', [3600, 86400], function () {
             $results = [];
-            
+
             foreach ($this->enabledProviders as $provider) {
                 $service = $this->factory->create($provider);
 
@@ -67,9 +67,7 @@ class TicketBookingAggregator
                         $results = array_merge($results, $result);
                     }
                 } catch (\Exception $e) {
-                    
                 }
-
             }
 
             $location_group_ids = [];
@@ -108,123 +106,123 @@ class TicketBookingAggregator
                     "_name" => $locationGroup->name,
                 ];
             }
-            
+
             // Убираем пустые элементы и переиндексируем массив
-            $results = array_values(array_filter($results, function($item) {
+            $results = array_values(array_filter($results, function ($item) {
                 return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
             }));
-            
+
             // Сортировка по полю _name
-            usort($results, function($a, $b) {
+            usort($results, function ($a, $b) {
                 return strcmp($a['_name'], $b['_name']);
             });
-            
+
             return $results;
         });
     }
 
     public function to($from): array
     {
-        $response = [];
-        
-        // Проверяем, что $from является строкой
-        if (!is_string($from) || empty($from)) {
-            return $response;
-        }
-        
-        $parts = explode("-", $from, 2);
+        return Cache::flexible('providers_to_results', [3600, 86400], function () use ($from) {
+            $response = [];
 
-        $locationIds = [];
-
-        if ($parts[0] == 'location') {
-            $locationIds[] = $parts[1];
-        }
-
-        if ($parts[0] == 'location_group') {
-            $locationGroup = LocationGroup::query()->find($parts[1], ['id']);
-            foreach($locationGroup->locations as $location){
-                $locationIds[] = $location->id;
-            }
-        }
-
-        $locations = Location::query()
-            ->whereIn('id', $locationIds)
-            ->get();
-
-        $location_group_ids = [];
-
-        foreach ($locations as $location) {
-            $provider_id = $location['provider_id'];
-            
-            // Проверяем, что провайдер активен
-            if (!$this->isProviderEnabledById($provider_id)) {
-                continue;
-            }
-            
-            $providerName = $this->getProviderNameById($provider_id);
-            $service = $this->factory->create($providerName);
-            
-            try {
-                $results = $service->to($location->api_location_id);
-            } catch (\Exception $e) {
-                $results = [];
+            // Проверяем, что $from является строкой
+            if (!is_string($from) || empty($from)) {
+                return $response;
             }
 
-            foreach($results as $key => $result){
+            $parts = explode("-", $from, 2);
 
-                $location = Location::query()
-                    ->where('provider_id', $provider_id)
-                    ->where('api_location_id', $result['id'])
-                    ->where('is_from', false)
-                    ->first();
+            $locationIds = [];
 
-                if (!empty($location->location_group_id)) {
-                    $location_group_ids[] = $location->location_group_id;
+            if ($parts[0] == 'location') {
+                $locationIds[] = $parts[1];
+            }
+
+            if ($parts[0] == 'location_group') {
+                $locationGroup = LocationGroup::query()->find($parts[1], ['id']);
+                foreach ($locationGroup->locations as $location) {
+                    $locationIds[] = $location->id;
                 }
+            }
 
-                if (empty($location) || $location->location_group_id) {
+            $locations = Location::query()
+                ->whereIn('id', $locationIds)
+                ->get();
+
+            $location_group_ids = [];
+
+            foreach ($locations as $location) {
+                $provider_id = $location['provider_id'];
+
+                // Проверяем, что провайдер активен
+                if (!$this->isProviderEnabledById($provider_id)) {
                     continue;
                 }
 
-                $response[] = [
-                    "_selector" => "location-{$location->id}",
-                    "_name" => $location->display_name,
-                ];
+                $providerName = $this->getProviderNameById($provider_id);
+                $service = $this->factory->create($providerName);
 
+                try {
+                    $results = $service->to($location->api_location_id);
+                } catch (\Exception $e) {
+                    $results = [];
+                }
+
+                foreach ($results as $key => $result) {
+
+                    $location = Location::query()
+                        ->where('provider_id', $provider_id)
+                        ->where('api_location_id', $result['id'])
+                        ->where('is_from', false)
+                        ->first();
+
+                    if (!empty($location->location_group_id)) {
+                        $location_group_ids[] = $location->location_group_id;
+                    }
+
+                    if (empty($location) || $location->location_group_id) {
+                        continue;
+                    }
+
+                    $response[] = [
+                        "_selector" => "location-{$location->id}",
+                        "_name" => $location->display_name,
+                    ];
+                }
             }
 
-        }
+            $location_group_ids = array_unique($location_group_ids);
 
-        $location_group_ids = array_unique($location_group_ids);
+            $locationGroups = LocationGroup::query()
+                ->whereIn('id', $location_group_ids)
+                ->get();
 
-        $locationGroups = LocationGroup::query()
-            ->whereIn('id', $location_group_ids)
-            ->get();
+            foreach ($locationGroups as $locationGroup) {
+                $response[] = [
+                    "_selector" => "location_group-{$locationGroup->id}",
+                    "_name" => $locationGroup->name,
+                ];
+            }
 
-        foreach ($locationGroups as $locationGroup) {
-            $response[] = [
-                "_selector" => "location_group-{$locationGroup->id}",
-                "_name" => $locationGroup->name,
-            ];
-        }
-        
-        // Убираем пустые элементы и переиндексируем массив
-        $response = array_values(array_filter($response, function($item) {
-            return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
-        }));
-        
-        // Сортировка по полю _name
-        usort($response, function($a, $b) {
-            return strcmp($a['_name'], $b['_name']);
-        });
-        
-        return $response;
+            // Убираем пустые элементы и переиндексируем массив
+            $response = array_values(array_filter($response, function ($item) {
+                return !empty($item) && is_array($item) && isset($item['_selector']) && isset($item['_name']);
+            }));
+
+            // Сортировка по полю _name
+            usort($response, function ($a, $b) {
+                return strcmp($a['_name'], $b['_name']);
+            });
+
+            return $response;
+        }, $from);
     }
-    
+
     public function searchAllProviders(array $criteria): array
     {
         $results = [];
-        
+
         $fromParts = explode("-", $criteria['from'], 2);
         $toParts = explode("-", $criteria['to'], 2);
         $tripDateSecondFormat = date('Y-m-d', strtotime($criteria['date']));
@@ -238,7 +236,7 @@ class TicketBookingAggregator
 
         if ($fromParts[0] == 'location_group') {
             $locationGroup = LocationGroup::query()->find($fromParts[1], ['id']);
-            foreach($locationGroup->locations as $location){
+            foreach ($locationGroup->locations as $location) {
                 $fromLocationIds[] = $location->id;
             }
         }
@@ -256,7 +254,7 @@ class TicketBookingAggregator
 
         if ($toParts[0] == 'location_group') {
             $locationGroup = LocationGroup::query()->find($toParts[1], ['id']);
-            foreach($locationGroup->locations as $location){
+            foreach ($locationGroup->locations as $location) {
                 $toLocationIds[] = $location->id;
             }
         }
@@ -266,9 +264,9 @@ class TicketBookingAggregator
             ->get();
 
         // Getting trips
-        foreach($fromLocations as $fromLocation) {
-            foreach($toLocations as $toLocation) {
-                
+        foreach ($fromLocations as $fromLocation) {
+            foreach ($toLocations as $toLocation) {
+
                 if ($fromLocation->provider_id != $toLocation->provider_id) {
                     continue;
                 }
@@ -281,7 +279,7 @@ class TicketBookingAggregator
                 }
 
                 $providerName = $this->getProviderNameById($provider_id);
-                
+
                 try {
                     $bookingService = $this->factory->create($providerName);
                 } catch (\Exception $e) {
@@ -296,7 +294,6 @@ class TicketBookingAggregator
                         "toId" => $toLocation->api_location_id,
                         "date" => $tripDateSecondFormat,
                     ]);
-                    
                 } catch (\App\Services\BiletAPI\BiletAPIException $e) {
                     $trips = [];
                 } catch (\Exception $e) {
@@ -304,7 +301,7 @@ class TicketBookingAggregator
                     Log::error("Error searching tickets for provider {$provider_id}: " . $e->getMessage());
                     $trips = [];
                 }
-                
+
                 if (is_array($trips)) {
 
                     foreach ($trips as $key => $trip) {
@@ -317,16 +314,14 @@ class TicketBookingAggregator
 
                     $results = array_merge($results, $trips);
                 }
-
             }
         }
 
         // Сортировка по полю departTime
-        usort($results, function($a, $b) {
+        usort($results, function ($a, $b) {
             return $a['departTime'] <=> $b['departTime'];
         });
 
         return $results;
     }
-
 }
