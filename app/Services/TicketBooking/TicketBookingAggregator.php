@@ -12,11 +12,45 @@ class TicketBookingAggregator
 {
     public TicketBookingServiceFactory $factory;
     protected array $enabledProviders;
+    protected array $providerIdToNameMapping;
     
     public function __construct(TicketBookingServiceFactory $factory, SettingsService $settingsService)
     {
         $this->factory = $factory;
         $this->enabledProviders = $settingsService->getEnabledProviders();
+        $this->providerIdToNameMapping = $this->createProviderIdToNameMapping();
+    }
+    
+    /**
+     * Создает маппинг между числовыми ID провайдеров и их строковыми названиями
+     */
+    private function createProviderIdToNameMapping(): array
+    {
+        $busStations = config('app.bus_stations', []);
+        $mapping = [];
+        
+        foreach ($busStations as $id => $station) {
+            $mapping[$id] = $station['code'];
+        }
+        
+        return $mapping;
+    }
+    
+    /**
+     * Получить название провайдера по его ID
+     */
+    private function getProviderNameById(int $providerId): ?string
+    {
+        return $this->providerIdToNameMapping[$providerId] ?? null;
+    }
+    
+    /**
+     * Проверить, активен ли провайдер по его ID
+     */
+    private function isProviderEnabledById(int $providerId): bool
+    {
+        $providerName = $this->getProviderNameById($providerId);
+        return $providerName && in_array($providerName, $this->enabledProviders, true);
     }
 
     public function from(): array
@@ -117,14 +151,18 @@ class TicketBookingAggregator
             ->whereIn('id', $locationIds)
             ->get();
 
-        $enabled_providers = config('app.enabled_providers');
-
         $location_group_ids = [];
 
         foreach ($locations as $location) {
             $provider_id = $location['provider_id'];
-            $provider = $enabled_providers[$provider_id];
-            $service = $this->factory->create($provider);
+            
+            // Проверяем, что провайдер активен
+            if (!$this->isProviderEnabledById($provider_id)) {
+                continue;
+            }
+            
+            $providerName = $this->getProviderNameById($provider_id);
+            $service = $this->factory->create($providerName);
             
             try {
                 $results = $service->to($location->api_location_id);
@@ -237,16 +275,18 @@ class TicketBookingAggregator
 
                 $provider_id = $fromLocation->provider_id;
 
-                // Проверяем, что провайдер включен и существует в enabledProviders
-                if (!array_key_exists($provider_id, $this->enabledProviders)) {
+                // Проверяем, что провайдер включен
+                if (!$this->isProviderEnabledById($provider_id)) {
                     continue; // Пропускаем неактивные провайдеры
                 }
 
+                $providerName = $this->getProviderNameById($provider_id);
+                
                 try {
-                    $bookingService = $this->factory->create($this->enabledProviders[$provider_id]);
+                    $bookingService = $this->factory->create($providerName);
                 } catch (\Exception $e) {
                     // Логируем ошибку и пропускаем провайдера
-                    Log::error("Failed to create booking service for provider {$provider_id}: " . $e->getMessage());
+                    Log::error("Failed to create booking service for provider {$providerName} (ID: {$provider_id}): " . $e->getMessage());
                     continue;
                 }
 
@@ -272,7 +312,7 @@ class TicketBookingAggregator
                         $trips[$key]['_from_location_api_id'] = $fromLocation->api_location_id;
                         $trips[$key]['_to_location_name'] = $toLocation->display_name;
                         $trips[$key]['_to_location_api_id'] = $toLocation->api_location_id;
-                        $trips[$key]['_provider'] = $this->enabledProviders[$provider_id];
+                        $trips[$key]['_provider'] = $providerName;
                     }
 
                     $results = array_merge($results, $trips);
