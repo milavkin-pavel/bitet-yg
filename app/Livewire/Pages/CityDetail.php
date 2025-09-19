@@ -26,6 +26,19 @@ class CityDetail extends Component
         return view('livewire.pages.city-detail');
     }
     
+    /**
+     * Получить селектор первого location group для передачи в search-trip
+     */
+    public function getFirstLocationGroupSelector(): ?string
+    {
+        if ($this->locationGroups->isNotEmpty()) {
+            $firstLocationGroup = $this->locationGroups->first();
+            return "location_group-{$firstLocationGroup->id}";
+        }
+        
+        return null;
+    }
+    
     private function loadData(): void
     {
         // Загружаем город с его группами локаций
