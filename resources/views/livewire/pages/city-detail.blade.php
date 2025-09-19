@@ -7,104 +7,156 @@
         <div class="page__container">
 
             <!-- Хлебные крошки -->
-            <nav class="breadcrumbs">
-                <div class="breadcrumbs__wrapper">
-                    <a href="{{ route('home') }}" class="breadcrumbs__link">Главная</a>
-                    <span class="breadcrumbs__separator">/</span>
-                    <a href="{{ route('cities') }}" class="breadcrumbs__link">Города</a>
-                    <span class="breadcrumbs__separator">/</span>
-                    <span class="breadcrumbs__current">{{ $city->name }}</span>
-                </div>
-            </nav>
+            <div class="breadcrumbs">
+                <ul>
+                    <li>
+                        <a href="{{ route('home') }}">Главная</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('cities') }}">Города</a>
+                    </li>
+                    <li>{{ $city->name }}</li>
+                </ul>
+            </div>
 
             <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" />
             <livewire:modules.trip-list />
 
-            <div style="background-color: #fff; border-radius: 1.8125rem; padding: 2.5rem;">
-
+            <div class="city-content">
                 <!-- Заголовок города -->
-                <section class="city-header">
-                    <div class="city-header__wrapper">
-                        <h1 class="city-header__title">Автовокзалы и автостанции {{ $city->name }}</h1>
-                        <p class="city-header__subtitle">Всего {{ $locationGroups->count() }} {{ $locationGroups->count() == 1 ? 'точка' : 'точки' }}</p>
-
-                        <div class="city-header__stations">
+                <section class="article">
+                    
+                    @if($locationGroups->count() > 0)
+                    <div class="city-stations">
+                        <h3>Доступные автовокзалы:</h3>
+                        <div class="city-stations__grid">
                             @foreach($locationGroups as $locationGroup)
-                            <a href="{{ $locationGroup->url }}" class="city-header__station-link">
-                                {{ $locationGroup->name }}
+                            <a href="{{ $locationGroup->url }}" class="city-station-card">
+                                <div class="city-station-card__icon">
+                                    <i class="fas fa-bus"></i>
+                                </div>
+                                <div class="city-station-card__content">
+                                    <h4>{{ $locationGroup->name }}</h4>
+                                    @if($locationGroup->address)
+                                    <p class="city-station-card__address">{{ $locationGroup->address }}</p>
+                                    @endif
+                                </div>
                             </a>
                             @endforeach
                         </div>
                     </div>
+                    @endif
                 </section>
 
-                <!-- Список групп автовокзалов -->
+                <!-- Детальная информация об автовокзалах -->
                 @if($locationGroups->count() > 0)
-                <section class="location-groups-section">
-                    <div class="location-groups-section__wrapper">
-
-                        <div class="location-groups-section__list">
-                            @foreach($locationGroups as $locationGroup)
-                            <div class="location-group-card">
-                                <h3 class="location-group-card__title">{{ $locationGroup->name }}</h3>
-
-                                <div class="location-group-card__contact">
-                                    @if($locationGroup->address)
-                                    <div class="location-group-card__info-item">
-                                        <strong>Адрес:</strong> {{ $locationGroup->address }}
-                                    </div>
-                                    @endif
-
-                                    @if($locationGroup->phone)
-                                    <div class="location-group-card__info-item">
-                                        <strong>Телефон:</strong> {{ $locationGroup->phone }}
-                                    </div>
-                                    @endif
-
-                                    @if($locationGroup->working_hours)
-                                    <div class="location-group-card__info-item">
-                                        <strong>Режим работы:</strong> {{ $locationGroup->working_hours }}
-                                    </div>
-                                    @endif
+                <section class="location-groups-detail">
+                    <div class="title-section">Подробная информация об автовокзалах</div>
+                    <div class="location-groups-detail__grid">
+                        @foreach($locationGroups as $locationGroup)
+                        <div class="location-group-detail-card">
+                            <div class="location-group-detail-card__header">
+                                <div class="location-group-detail-card__icon">
+                                    <i class="fas fa-building"></i>
                                 </div>
+                                <h3 class="location-group-detail-card__title">{{ $locationGroup->name }}</h3>
+                            </div>
 
+                            <div class="location-group-detail-card__content">
+                                @if($locationGroup->address)
+                                <div class="location-group-detail-card__info">
+                                    <div class="location-group-detail-card__info-icon">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="location-group-detail-card__info-content">
+                                        <strong>Адрес:</strong>
+                                        <span>{{ $locationGroup->address }}</span>
+                                    </div>
+                                </div>
+                                @endif
+
+                                @if($locationGroup->phone)
+                                <div class="location-group-detail-card__info">
+                                    <div class="location-group-detail-card__info-icon">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div class="location-group-detail-card__info-content">
+                                        <strong>Телефон:</strong>
+                                        <a href="tel:{{ $locationGroup->phone }}" class="location-group-detail-card__phone">{{ $locationGroup->phone }}</a>
+                                    </div>
+                                </div>
+                                @endif
+
+                                @if($locationGroup->working_hours)
+                                <div class="location-group-detail-card__info">
+                                    <div class="location-group-detail-card__info-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="location-group-detail-card__info-content">
+                                        <strong>Режим работы:</strong>
+                                        <span>{{ $locationGroup->working_hours }}</span>
+                                    </div>
+                                </div>
+                                @endif
+                            </div>
+
+                            @if($locationGroup->how_to_get || $locationGroup->description)
+                            <div class="location-group-detail-card__additional">
                                 @if($locationGroup->how_to_get)
-                                <div class="location-group-card__directions">
-                                    <strong>Как добраться:</strong>
-                                    <div class="location-group-card__directions-content">
+                                <div class="location-group-detail-card__section">
+                                    <h4 class="location-group-detail-card__section-title">
+                                        <i class="fas fa-route"></i>
+                                        Как добраться
+                                    </h4>
+                                    <div class="location-group-detail-card__section-content">
                                         {!! nl2br(e($locationGroup->how_to_get)) !!}
                                     </div>
                                 </div>
                                 @endif
 
                                 @if($locationGroup->description)
-                                <div class="location-group-card__description">
-                                    <strong>Описание:</strong>
-                                    <div class="location-group-card__description-content">
+                                <div class="location-group-detail-card__section">
+                                    <h4 class="location-group-detail-card__section-title">
+                                        <i class="fas fa-info-circle"></i>
+                                        Описание
+                                    </h4>
+                                    <div class="location-group-detail-card__section-content">
                                         {!! $locationGroup->description !!}
                                     </div>
                                 </div>
                                 @endif
-
-
                             </div>
-                            @endforeach
+                            @endif
+
+                            <div class="location-group-detail-card__actions">
+                                <a href="{{ $locationGroup->url }}" class="location-group-detail-card__btn">
+                                    <i class="fas fa-search"></i>
+                                    Найти рейсы
+                                </a>
+                            </div>
                         </div>
+                        @endforeach
                     </div>
                 </section>
                 @else
                 <section class="no-location-groups">
-                    <div class="no-location-groups__wrapper">
-                        <p class="no-location-groups__message">
-                            В городе {{ $city->name }} пока нет доступных автовокзалов.
-                        </p>
+                    <div class="no-location-groups__content">
+                        <div class="no-location-groups__icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3>Автовокзалы не найдены</h3>
+                        <p>В городе {{ $city->name }} пока нет доступных автовокзалов.</p>
                     </div>
                 </section>
                 @endif
 
                 @if(!empty($city->description))
-                <section class="city-info">
-                    {!! $city->description !!}
+                <section class="article">
+                    <div class="article__wrapper">
+                        <div class="article__content">
+                            {!! $city->description !!}
+                        </div>
+                    </div>
                 </section>
                 @endif
 
@@ -114,202 +166,339 @@
     </main>
 
     <style>
-        .breadcrumbs {
-            margin-bottom: 2rem;
+        /* Основные стили контента */
+        .city-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
         }
 
-        .breadcrumbs__wrapper {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .breadcrumbs__link {
-            color: #007bff;
-            text-decoration: none;
-        }
-
-        .breadcrumbs__link:hover {
-            text-decoration: underline;
-        }
-
-        .breadcrumbs__separator {
-            color: #6c757d;
-        }
-
-        .breadcrumbs__current {
-            color: #495057;
+        .city-subtitle {
+            font-size: 1.1rem;
+            color: #64748b;
+            margin-top: 0.5rem;
             font-weight: 500;
         }
 
-        .city-header {
-            margin-bottom: 3rem;
-            text-align: left;
+        /* Стили для станций в заголовке */
+        .city-stations {
+            margin-top: 2rem;
         }
 
-        .city-header__title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #212529;
-            margin-bottom: 0.5rem;
-        }
-
-        .city-header__subtitle {
-            font-size: 1.1rem;
-            color: #6c757d;
-            margin-bottom: 2rem;
-        }
-
-        .city-header__stations {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            gap: 1rem 2rem;
-            max-width: 800px;
-        }
-
-        .city-header__station-link {
-            color: #007bff;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1rem;
-            transition: color 0.3s ease;
-        }
-
-        .city-header__station-link:hover {
-            color: #0056b3;
-            text-decoration: underline;
-        }
-
-        .city-info {
-            margin-bottom: 3rem;
-        }
-
-        .location-groups-section {
-            margin-bottom: 3rem;
-        }
-
-        .location-groups-section__title {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-            color: #212529;
-            text-align: center;
-            font-weight: 700;
-        }
-
-        .location-groups-section__subtitle {
-            font-size: 1.1rem;
-            color: #6c757d;
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .location-groups-section__list {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-
-        .location-group-card {
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 0.5rem;
-            padding: 1.5rem;
+        .city-stations h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
             margin-bottom: 1.5rem;
         }
 
-        .location-group-card__title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #333;
-            margin: 0 0 1rem 0;
+        .city-stations__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
         }
 
-        .location-group-card__contact,
-        .location-group-card__directions,
-        .location-group-card__description {
-            margin-bottom: 1rem;
-        }
-
-        .location-group-card__info-item {
-            margin-bottom: 0.5rem;
-            font-size: 0.95rem;
-            line-height: 1.4;
-        }
-
-        .location-group-card__info-item strong {
-            color: #333;
-        }
-
-
-        .location-group-card__directions-content,
-        .location-group-card__description-content {
-            font-size: 0.95rem;
-            line-height: 1.5;
-            color: #555;
-            margin-top: 0.5rem;
-        }
-
-        .location-group-card__actions {
-            margin-top: 1rem;
-            text-align: center;
-        }
-
-        .location-group-card__btn {
-            display: inline-block;
-            background: #007bff;
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 0.25rem;
+        .city-station-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
             text-decoration: none;
-            font-size: 0.9rem;
+            color: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
 
-        .location-group-card__btn:hover {
-            background: #0056b3;
+        .city-station-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3b82f6;
+        }
+
+        .city-station-card__icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: white;
-            text-decoration: none;
+            font-size: 1.25rem;
         }
 
-        .no-location-groups {
-            margin-bottom: 3rem;
-            text-align: center;
-        }
-
-        .no-location-groups__message {
+        .city-station-card__content h4 {
             font-size: 1.1rem;
-            color: #6c757d;
-            padding: 2rem;
-            background: #f8f9fa;
-            border-radius: 0.5rem;
-            border: 1px solid #dee2e6;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0 0 0.25rem 0;
         }
 
+        .city-station-card__address {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
 
+        /* Стили для детальной информации об автовокзалах */
+        .location-groups-detail {
+            margin-top: 3rem;
+        }
+
+        .location-groups-detail__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .location-group-detail-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-group-detail-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+        }
+
+        .location-group-detail-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-group-detail-card__header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .location-group-detail-card__icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .location-group-detail-card__title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .location-group-detail-card__content {
+            margin-bottom: 1.5rem;
+        }
+
+        .location-group-detail-card__info {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+        }
+
+        .location-group-detail-card__info-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .location-group-detail-card__info-content {
+            flex: 1;
+        }
+
+        .location-group-detail-card__info-content strong {
+            color: #374151;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .location-group-detail-card__phone {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .location-group-detail-card__phone:hover {
+            text-decoration: underline;
+        }
+
+        .location-group-detail-card__additional {
+            margin-bottom: 1.5rem;
+        }
+
+        .location-group-detail-card__section {
+            margin-bottom: 1.5rem;
+        }
+
+        .location-group-detail-card__section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+        .location-group-detail-card__section-title i {
+            color: #3b82f6;
+        }
+
+        .location-group-detail-card__section-content {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        .location-group-detail-card__actions {
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .location-group-detail-card__btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .location-group-detail-card__btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(59, 130, 246, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Стили для пустого состояния */
+        .no-location-groups {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .no-location-groups__content {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .no-location-groups__icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .no-location-groups h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+        .no-location-groups p {
+            color: #64748b;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Адаптивность */
         @media (max-width: 768px) {
-            .city-header__title {
-                font-size: 2rem;
+            .city-content {
+                padding: 1.5rem;
+                margin-top: 1rem;
             }
 
-            .city-header__stations {
-                gap: 0.75rem 1.5rem;
+            .city-stations__grid {
+                grid-template-columns: 1fr;
             }
 
-            .city-header__station-link {
-                font-size: 0.9rem;
+            .location-groups-detail__grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
             }
 
-            .location-groups-section__title {
-                font-size: 1.5rem;
+            .location-group-detail-card {
+                padding: 1.5rem;
             }
 
-            .location-group-card {
+            .location-group-detail-card__header {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+            }
+
+            .city-station-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .city-station-card__icon {
+                width: 2.5rem;
+                height: 2.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .city-content {
+                padding: 1rem;
+                border-radius: 1rem;
+            }
+
+            .location-group-detail-card {
                 padding: 1rem;
             }
 
-            .location-group-card__title {
-                font-size: 1.2rem;
+            .location-group-detail-card__title {
+                font-size: 1.25rem;
             }
         }
     </style>
