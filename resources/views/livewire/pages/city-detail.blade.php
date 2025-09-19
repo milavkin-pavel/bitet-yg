@@ -245,8 +245,8 @@
         }
 
         .location-groups-detail__grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 2rem;
             margin-top: 2rem;
         }
@@ -456,7 +456,6 @@
             }
 
             .location-groups-detail__grid {
-                grid-template-columns: 1fr;
                 gap: 1.5rem;
             }
 
