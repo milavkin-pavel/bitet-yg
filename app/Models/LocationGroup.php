@@ -11,6 +11,8 @@ class LocationGroup extends Model
 {
     protected $fillable = [
         'name',
+        'region',
+        'country',
         'seo_title',
         'seo_description',
         'address',

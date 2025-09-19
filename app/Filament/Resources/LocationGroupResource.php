@@ -43,8 +43,20 @@ class LocationGroupResource extends Resource
                             ->maxLength(255)
                             ->placeholder('Введите название справочника автовокзалов')
                             ->columnSpanFull(),
+
+                        Forms\Components\TextInput::make('region')
+                            ->label('Регион')
+                            ->maxLength(255)
+                            ->placeholder('Введите название региона')
+                            ->columnSpan(1),
+
+                        Forms\Components\TextInput::make('country')
+                            ->label('Страна')
+                            ->maxLength(255)
+                            ->placeholder('Введите название страны')
+                            ->columnSpan(1),
                     ])
-                    ->columns(1),
+                    ->columns(2),
 
                 // Связи
                 Forms\Components\Section::make('Связи')
@@ -162,6 +174,18 @@ class LocationGroupResource extends Resource
                     ->searchable()
                     ->sortable(),
 
+                Tables\Columns\TextColumn::make('region')
+                    ->label('Регион')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('country')
+                    ->label('Страна')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+
                 Tables\Columns\TextColumn::make('locations.display_name')
                     ->label('Автовокзалы')
                     ->badge()
@@ -205,6 +229,18 @@ class LocationGroupResource extends Resource
                     ->relationship('cities', 'name')
                     ->searchable()
                     ->preload()
+                    ->multiple(),
+
+                Tables\Filters\SelectFilter::make('region')
+                    ->label('Регион')
+                    ->options(fn () => LocationGroup::distinct()->pluck('region', 'region')->filter())
+                    ->searchable()
+                    ->multiple(),
+
+                Tables\Filters\SelectFilter::make('country')
+                    ->label('Страна')
+                    ->options(fn () => LocationGroup::distinct()->pluck('country', 'country')->filter())
+                    ->searchable()
                     ->multiple(),
 
                 Tables\Filters\Filter::make('has_locations')
