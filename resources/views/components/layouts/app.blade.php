@@ -67,7 +67,7 @@
                             <li><a href="{{route('home')}}">Купить билет</a></li>
                         @endif
 
-                        <li><a href="{{route('cities')}}">Автовокзалы</a></li>
+                        {{-- <li><a href="{{route('cities')}}">Автовокзалы</a></li> --}}
                         <li><a href="{{route('page', ['slug' => 'bus-rental'])}}">Аренда автобуса</a></li>
                         <li><a href="{{route('page', ['slug' => 'about-the-company'])}}">О нас</a></li>
                         <li><a href="{{route('page', ['slug' => 'contacts'])}}">Контакты</a></li>
