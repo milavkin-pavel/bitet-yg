@@ -57,10 +57,7 @@
 
                                     @if($locationGroup->phone)
                                     <div class="location-group-card__info-item">
-                                        <strong>Телефон:</strong>
-                                        <a href="tel:{{ $locationGroup->phone }}" class="location-group-card__phone-link">
-                                            {{ $locationGroup->phone }}
-                                        </a>
+                                        <strong>Телефон:</strong> {{ $locationGroup->phone }}
                                     </div>
                                     @endif
 
@@ -262,14 +259,6 @@
             color: #333;
         }
 
-        .location-group-card__phone-link {
-            color: #007bff;
-            text-decoration: none;
-        }
-
-        .location-group-card__phone-link:hover {
-            text-decoration: underline;
-        }
 
         .location-group-card__directions-content,
         .location-group-card__description-content {
