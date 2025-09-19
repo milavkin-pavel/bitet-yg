@@ -22,13 +22,16 @@
         <!-- Заголовок города -->
         <section class="city-header">
             <div class="city-header__wrapper">
-                <h1 class="city-header__title">{{ $city->name }}</h1>
-                @if($city->region)
-                    <p class="city-header__region">{{ $city->region }}, {{ $city->country }}</p>
-                @endif
-                @if($city->timezone)
-                    <p class="city-header__timezone">Часовой пояс: {{ $city->timezone }}</p>
-                @endif
+                <h1 class="city-header__title">Автовокзалы и автостанции {{ $city->name }}</h1>
+                <p class="city-header__subtitle">Всего {{ $locationGroups->count() }} {{ Str::plural('точка', $locationGroups->count(), 'отправления', 'отправления', 'отправления') }}</p>
+                
+                <div class="city-header__stations">
+                    @foreach($locationGroups as $locationGroup)
+                        <a href="{{ $locationGroup->url }}" class="city-header__station-link">
+                            {{ $locationGroup->name }}
+                        </a>
+                    @endforeach
+                </div>
             </div>
         </section>
 
@@ -186,7 +189,7 @@
 
 .city-header {
     margin-bottom: 3rem;
-    text-align: center;
+    text-align: left;
 }
 
 .city-header__title {
@@ -196,15 +199,31 @@
     margin-bottom: 0.5rem;
 }
 
-.city-header__region {
-    font-size: 1.2rem;
+.city-header__subtitle {
+    font-size: 1.1rem;
     color: #6c757d;
-    margin-bottom: 0.5rem;
+    margin-bottom: 2rem;
 }
 
-.city-header__timezone {
+.city-header__stations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 1rem 2rem;
+    max-width: 800px;
+}
+
+.city-header__station-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
     font-size: 1rem;
-    color: #6c757d;
+    transition: color 0.3s ease;
+}
+
+.city-header__station-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
 }
 
 .city-info {
@@ -424,6 +443,14 @@
 @media (max-width: 768px) {
     .city-header__title {
         font-size: 2rem;
+    }
+    
+    .city-header__stations {
+        gap: 0.75rem 1.5rem;
+    }
+    
+    .city-header__station-link {
+        font-size: 0.9rem;
     }
     
     .location-groups-section__title {
