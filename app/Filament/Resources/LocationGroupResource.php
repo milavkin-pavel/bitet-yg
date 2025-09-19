@@ -33,99 +33,122 @@ class LocationGroupResource extends Resource
     public static function form(Form $form): Form
     {
         return $form
-            ->columns(1)
             ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->label('Название')
-                    ->required()
-                    ->maxLength(255)
-                    ->placeholder('Введите название справочника автовокзалов'),
-
-                Forms\Components\Select::make('cities')
-                    ->label('Города')
-                    ->relationship('cities', 'name')
-                    ->multiple()
-                    ->searchable()
-                    ->preload()
-                    ->createOptionForm([
+                // Основная информация
+                Forms\Components\Section::make('Основная информация')
+                    ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label('Название города')
+                            ->label('Название')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->placeholder('Введите название справочника автовокзалов')
+                            ->columnSpanFull(),
                     ])
-                    ->createOptionUsing(function (array $data): int {
-                        return City::create($data)->getKey();
-                    })
-                    ->helperText('Выберите города, которые будут связаны с этой группой автовокзалов'),
+                    ->columns(1),
 
-                Forms\Components\Select::make('location_ids')
-                    ->label('Автовокзалы')
-                    ->options(Location::all()->pluck('display_name', 'id'))
-                    ->multiple()
-                    ->searchable()
-                    ->preload()
-                    ->optionsLimit(10000)
-                    ->afterStateUpdated(function ($state, callable $set, $get, $record) {
-                        if ($record) {
-                            // Сначала убираем все связи
-                            Location::where('location_group_id', $record->id)->update(['location_group_id' => null]);
+                // Связи
+                Forms\Components\Section::make('Связи')
+                    ->schema([
+                        Forms\Components\Select::make('cities')
+                            ->label('Города')
+                            ->relationship('cities', 'name')
+                            ->multiple()
+                            ->searchable()
+                            ->preload()
+                            ->createOptionForm([
+                                Forms\Components\TextInput::make('name')
+                                    ->label('Название города')
+                                    ->required()
+                                    ->maxLength(255),
+                            ])
+                            ->createOptionUsing(function (array $data): int {
+                                return City::create($data)->getKey();
+                            })
+                            ->helperText('Выберите города, которые будут связаны с этой группой автовокзалов')
+                            ->columnSpan(1),
 
-                            // Затем устанавливаем новые связи
-                            if (!empty($state)) {
-                                Location::whereIn('id', $state)->update(['location_group_id' => $record->id]);
-                            }
-                        }
-                    })
-                    ->dehydrated(false)
-                    ->helperText('Выберите автовокзалы, которые будут принадлежать этой группе'),
+                        Forms\Components\Select::make('location_ids')
+                            ->label('Автовокзалы')
+                            ->options(Location::all()->pluck('display_name', 'id'))
+                            ->multiple()
+                            ->searchable()
+                            ->preload()
+                            ->optionsLimit(10000)
+                            ->afterStateUpdated(function ($state, callable $set, $get, $record) {
+                                if ($record) {
+                                    // Сначала убираем все связи
+                                    Location::where('location_group_id', $record->id)->update(['location_group_id' => null]);
 
+                                    // Затем устанавливаем новые связи
+                                    if (!empty($state)) {
+                                        Location::whereIn('id', $state)->update(['location_group_id' => $record->id]);
+                                    }
+                                }
+                            })
+                            ->dehydrated(false)
+                            ->helperText('Выберите автовокзалы, которые будут принадлежать этой группе')
+                            ->columnSpan(1),
+                    ])
+                    ->columns(2),
+
+                // SEO настройки
                 Forms\Components\Section::make('SEO настройки')
                     ->schema([
                         Forms\Components\TextInput::make('seo_title')
                             ->label('SEO заголовок')
                             ->maxLength(255)
-                            ->placeholder('Введите SEO заголовок'),
+                            ->placeholder('Введите SEO заголовок')
+                            ->columnSpan(1),
 
                         Forms\Components\Textarea::make('seo_description')
                             ->label('SEO описание')
                             ->rows(3)
-                            ->placeholder('Введите SEO описание'),
+                            ->placeholder('Введите SEO описание')
+                            ->columnSpan(1),
                     ])
+                    ->columns(2)
                     ->collapsible(),
 
+                // Контактная информация
                 Forms\Components\Section::make('Контактная информация')
                     ->schema([
                         Forms\Components\TextInput::make('address')
                             ->label('Адрес')
                             ->maxLength(255)
-                            ->placeholder('Введите адрес'),
+                            ->placeholder('Введите адрес')
+                            ->columnSpan(2),
 
                         Forms\Components\TextInput::make('phone')
                             ->label('Телефон')
                             ->maxLength(255)
-                            ->placeholder('Введите телефон'),
+                            ->placeholder('Введите телефон')
+                            ->columnSpan(1),
 
                         Forms\Components\Textarea::make('working_hours')
                             ->label('Режим работы')
                             ->rows(3)
-                            ->placeholder('Введите режим работы'),
+                            ->placeholder('Введите режим работы')
+                            ->columnSpan(1),
                     ])
+                    ->columns(2)
                     ->collapsible(),
 
+                // Дополнительная информация
                 Forms\Components\Section::make('Дополнительная информация')
                     ->schema([
                         Forms\Components\Textarea::make('how_to_get')
                             ->label('Как добраться')
                             ->rows(4)
-                            ->placeholder('Опишите, как добраться до автовокзала'),
+                            ->placeholder('Опишите, как добраться до автовокзала')
+                            ->columnSpan(1),
 
                         Forms\Components\RichEditor::make('description')
                             ->label('Детальное описание')
-                            ->placeholder('Введите детальное описание автовокзала'),
+                            ->placeholder('Введите детальное описание автовокзала')
+                            ->columnSpan(1),
                     ])
+                    ->columns(1)
                     ->collapsible(),
-
-
             ]);
     }
 
@@ -215,7 +238,7 @@ class LocationGroupResource extends Resource
                     ->modalHeading('Редактировать группу автовокзалов')
                     ->modalSubmitActionLabel('Сохранить изменения')
                     ->modalCancelActionLabel('Отмена')
-                    ->modalWidth('4xl')
+                    ->modalWidth('7xl')
                     ->successNotificationTitle('Группа автовокзалов обновлена')
                     ->after(function () {
                         // Очищаем весь кеш сайта после сохранения
@@ -237,7 +260,7 @@ class LocationGroupResource extends Resource
                     ->modalHeading('Создать группу автовокзалов')
                     ->modalSubmitActionLabel('Создать')
                     ->modalCancelActionLabel('Отмена')
-                    ->modalWidth('4xl')
+                    ->modalWidth('7xl')
                     ->successNotificationTitle('Группа автовокзалов создана')
                     ->after(function () {
                         // Очищаем весь кеш сайта после создания
