@@ -6,7 +6,7 @@
     <main class="page">
         <div class="page__container">
 
-            <livewire:modules.search-trip :title="'Автовокзал ' . $locationGroup->name" />
+            <livewire:modules.search-trip :title="'Автовокзал ' . $locationGroup->name" :fromSelected="'location_group-' . $locationGroup->id" />
             <livewire:modules.trip-list />
 
             <!-- Хлебные крошки -->

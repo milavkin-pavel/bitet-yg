@@ -29,11 +29,17 @@ class SearchTrip extends Component
         return view('livewire.modules.search-trip');
     }
 
-    public function mount(TicketBookingAggregator $aggregator)
+    public function mount(TicketBookingAggregator $aggregator, $fromSelected = null)
     {
         $this->from = $aggregator->from();
         // Устанавливаем дату по умолчанию на завтра
         $this->tripDateSelected = now()->addDay()->format('Y-m-d');
+        
+        // Если передан fromSelected, устанавливаем его и обновляем список to
+        if ($fromSelected) {
+            $this->fromSelected = $fromSelected;
+            $this->updateToList($fromSelected);
+        }
     }
 
     public function rendered()
