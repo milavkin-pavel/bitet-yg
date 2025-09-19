@@ -25,6 +25,11 @@ class LocationGroupingPage extends Page implements HasTable
     protected static ?string $title = 'Группировка локаций по схожим названиям';
     protected static ?string $navigationGroup = 'Автовокзалы';
 
+    public function getMaxContentWidth(): ?string
+    {
+        return 'full';
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -45,11 +50,30 @@ class LocationGroupingPage extends Page implements HasTable
                             return '<span class="text-gray-400">Нет схожих локаций</span>';
                         }
                         
-                        return $similar->map(function ($location) {
-                            return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mr-1 mb-1">' . 
-                                   e($location->display_name) . 
-                                   '</span>';
-                        })->join('');
+                        $totalCount = $similar->count();
+                        
+                        if ($totalCount <= 4) {
+                            return $similar->map(function ($location) {
+                                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mr-1 mb-1">' . 
+                                       e($location->display_name) . 
+                                       '</span>';
+                            })->join('');
+                        } else {
+                            $firstFour = $similar->take(4);
+                            $remainingCount = $totalCount - 4;
+                            
+                            $displayed = $firstFour->map(function ($location) {
+                                return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mr-1 mb-1">' . 
+                                       e($location->display_name) . 
+                                       '</span>';
+                            })->join('');
+                            
+                            $countBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mr-1 mb-1">' . 
+                                         '+ еще ' . $remainingCount . 
+                                         '</span>';
+                            
+                            return $displayed . $countBadge;
+                        }
                     })
                     ->html(),
 
