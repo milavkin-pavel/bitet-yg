@@ -26,7 +26,7 @@
                 <section class="city-header">
                     <div class="city-header__wrapper">
                         <h1 class="city-header__title">Автовокзалы и автостанции {{ $city->name }}</h1>
-                        <p class="city-header__subtitle">Всего {{ $locationGroups->count() }} {{ $locationGroups->count() == 1 ? 'точка отправления' : 'точки отправления' }}</p>
+                        <p class="city-header__subtitle">Всего {{ $locationGroups->count() }} {{ $locationGroups->count() == 1 ? 'точка' : 'точки' }}</p>
 
                         <div class="city-header__stations">
                             @foreach($locationGroups as $locationGroup)
