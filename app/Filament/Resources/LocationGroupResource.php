@@ -177,7 +177,37 @@ class LocationGroupResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('cities')
+                    ->label('Город')
+                    ->relationship('cities', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->multiple(),
+
+                Tables\Filters\Filter::make('has_locations')
+                    ->label('С автовокзалами')
+                    ->query(fn ($query) => $query->has('locations')),
+
+                Tables\Filters\Filter::make('no_locations')
+                    ->label('Без автовокзалов')
+                    ->query(fn ($query) => $query->doesntHave('locations')),
+
+                Tables\Filters\Filter::make('has_address')
+                    ->label('С адресом')
+                    ->query(fn ($query) => $query->whereNotNull('address')->where('address', '!=', '')),
+
+                Tables\Filters\Filter::make('has_phone')
+                    ->label('С телефоном')
+                    ->query(fn ($query) => $query->whereNotNull('phone')->where('phone', '!=', '')),
+
+                Tables\Filters\Filter::make('has_seo')
+                    ->label('С SEO данными')
+                    ->query(fn ($query) => $query->where(function ($q) {
+                        $q->whereNotNull('seo_title')->where('seo_title', '!=', '')
+                          ->orWhere(function ($q2) {
+                              $q2->whereNotNull('seo_description')->where('seo_description', '!=', '');
+                          });
+                    })),
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
