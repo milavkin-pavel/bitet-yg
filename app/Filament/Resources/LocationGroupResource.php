@@ -65,9 +65,18 @@ class LocationGroupResource extends Resource
                     ->searchable()
                     ->preload()
                     ->optionsLimit(10000)
-                    ->afterStateUpdated(function ($state, callable $set, $get) {
-                        // Этот коллбек будет вызван при изменении состояния
+                    ->afterStateUpdated(function ($state, callable $set, $get, $record) {
+                        if ($record) {
+                            // Сначала убираем все связи
+                            Location::where('location_group_id', $record->id)->update(['location_group_id' => null]);
+
+                            // Затем устанавливаем новые связи
+                            if (!empty($state)) {
+                                Location::whereIn('id', $state)->update(['location_group_id' => $record->id]);
+                            }
+                        }
                     })
+                    ->dehydrated(false)
                     ->helperText('Выберите автовокзалы, которые будут принадлежать этой группе'),
 
                 Forms\Components\Section::make('SEO настройки')
@@ -141,11 +150,6 @@ class LocationGroupResource extends Resource
                     ->separator(', ')
                     ->limit(50)
                     ->searchable(),
-
-                Tables\Columns\TextColumn::make('cities_count')
-                    ->label('Количество городов')
-                    ->counts('cities')
-                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('address')
                     ->label('Адрес')
