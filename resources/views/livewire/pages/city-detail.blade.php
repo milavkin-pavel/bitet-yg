@@ -47,7 +47,7 @@
                             @foreach($locationGroups as $locationGroup)
                             <div class="location-group-card">
                                 <h3 class="location-group-card__title">{{ $locationGroup->name }}</h3>
-                                
+
                                 <div class="location-group-card__contact">
                                     @if($locationGroup->address)
                                     <div class="location-group-card__info-item">
@@ -86,7 +86,7 @@
                                 </div>
                                 @endif
 
-                                
+
                             </div>
                             @endforeach
                         </div>
@@ -99,6 +99,12 @@
                             В городе {{ $city->name }} пока нет доступных автовокзалов.
                         </p>
                     </div>
+                </section>
+                @endif
+
+                @if(!empty($city->description))
+                <section class="city-info">
+                    {!! $city->description !!}
                 </section>
                 @endif
 
@@ -178,29 +184,6 @@
 
         .city-info {
             margin-bottom: 3rem;
-        }
-
-        .city-info__content h2 {
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
-            color: #212529;
-        }
-
-        .city-info__details {
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 0.5rem;
-            border: 1px solid #dee2e6;
-        }
-
-        .city-info__item {
-            margin-bottom: 0.5rem;
-            font-size: 1rem;
-            line-height: 1.5;
-        }
-
-        .city-info__item strong {
-            color: #495057;
         }
 
         .location-groups-section {
