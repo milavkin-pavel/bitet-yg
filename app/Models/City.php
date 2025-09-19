@@ -15,6 +15,9 @@ class City extends Model
         'latitude',
         'longitude',
         'is_active',
+        'description',
+        'seo_title',
+        'seo_description',
     ];
 
     protected $casts = [

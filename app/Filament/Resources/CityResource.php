@@ -6,7 +6,9 @@ use App\Filament\Resources\CityResource\Pages;
 use App\Models\City;
 use Filament\Forms;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
@@ -98,6 +100,45 @@ class CityResource extends Resource
                     ->label('Активный город')
                     ->default(true)
                     ->helperText('Отметьте, если город активен и должен отображаться в списках'),
+
+                // Новые поля для контента
+                RichEditor::make('description')
+                    ->label('Детальное описание города')
+                    ->required()
+                    ->toolbarButtons([
+                        'blockquote',
+                        'bold',
+                        'bulletList',
+                        'codeBlock',
+                        'h1',
+                        'h2',
+                        'h3',
+                        'h4',
+                        'h5',
+                        'h6',
+                        'italic',
+                        'link',
+                        'orderedList',
+                        'redo',
+                        'strike',
+                        'underline',
+                        'undo',
+                    ])
+                    ->columnSpanFull()
+                    ->helperText('Подробное описание города для отображения на странице'),
+
+                TextInput::make('seo_title')
+                    ->label('SEO заголовок')
+                    ->maxLength(255)
+                    ->placeholder('SEO заголовок для поисковых систем')
+                    ->helperText('Заголовок для SEO (рекомендуется до 60 символов)'),
+
+                Textarea::make('seo_description')
+                    ->label('SEO описание')
+                    ->rows(3)
+                    ->maxLength(160)
+                    ->placeholder('Краткое описание для поисковых систем')
+                    ->helperText('Описание для SEO (рекомендуется до 160 символов)'),
             ]);
     }
 
@@ -110,60 +151,6 @@ class CityResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
-
-                TextColumn::make('region')
-                    ->label('Регион')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('Не указан'),
-
-                TextColumn::make('country')
-                    ->label('Страна')
-                    ->searchable()
-                    ->sortable()
-                    ->badge()
-                    ->color('info'),
-
-                TextColumn::make('timezone')
-                    ->label('Часовой пояс')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('Не указан'),
-
-                TextColumn::make('coordinates')
-                    ->label('Координаты')
-                    ->formatStateUsing(function ($record) {
-                        if ($record->latitude && $record->longitude) {
-                            return "{$record->latitude}, {$record->longitude}";
-                        }
-                        return 'Не указаны';
-                    })
-                    ->searchable(false)
-                    ->sortable(false)
-                    ->placeholder('Не указаны'),
-
-                ToggleColumn::make('is_active')
-                    ->label('Активен')
-                    ->sortable(),
-
-                TextColumn::make('location_groups_count')
-                    ->label('Групп автовокзалов')
-                    ->counts('locationGroups')
-                    ->sortable()
-                    ->badge()
-                    ->color('success'),
-
-                TextColumn::make('created_at')
-                    ->label('Создано')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                TextColumn::make('updated_at')
-                    ->label('Обновлено')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 // Фильтр по активности
@@ -172,100 +159,6 @@ class CityResource extends Resource
                     ->placeholder('Все города')
                     ->trueLabel('Только активные')
                     ->falseLabel('Только неактивные'),
-
-                // Фильтр по стране
-                SelectFilter::make('country')
-                    ->label('Страна')
-                    ->options(function () {
-                        return City::distinct()
-                            ->pluck('country', 'country')
-                            ->filter()
-                            ->toArray();
-                    })
-                    ->searchable()
-                    ->placeholder('Все страны'),
-
-                // Фильтр по региону
-                SelectFilter::make('region')
-                    ->label('Регион')
-                    ->options(function () {
-                        return City::distinct()
-                            ->pluck('region', 'region')
-                            ->filter()
-                            ->toArray();
-                    })
-                    ->searchable()
-                    ->placeholder('Все регионы'),
-
-                // Фильтр по часовому поясу
-                SelectFilter::make('timezone')
-                    ->label('Часовой пояс')
-                    ->options(function () {
-                        return City::distinct()
-                            ->pluck('timezone', 'timezone')
-                            ->filter()
-                            ->toArray();
-                    })
-                    ->searchable()
-                    ->placeholder('Все часовые пояса'),
-
-                // Фильтр по наличию координат
-                TernaryFilter::make('has_coordinates')
-                    ->label('Есть координаты')
-                    ->queries(
-                        true: fn (Builder $query) => $query->whereNotNull('latitude')->whereNotNull('longitude'),
-                        false: fn (Builder $query) => $query->where(function ($q) {
-                            $q->whereNull('latitude')->orWhereNull('longitude');
-                        }),
-                    ),
-
-                // Фильтр по количеству групп автовокзалов
-                Filter::make('location_groups_count')
-                    ->form([
-                        TextInput::make('min_groups')
-                            ->label('Минимум групп')
-                            ->numeric()
-                            ->minValue(0),
-                        TextInput::make('max_groups')
-                            ->label('Максимум групп')
-                            ->numeric()
-                            ->minValue(0),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['min_groups'],
-                                fn (Builder $query, $count): Builder => $query->has('locationGroups', '>=', $count),
-                            )
-                            ->when(
-                                $data['max_groups'],
-                                fn (Builder $query, $count): Builder => $query->has('locationGroups', '<=', $count),
-                            );
-                    }),
-
-                // Фильтр по длине названия города
-                Filter::make('name_length')
-                    ->form([
-                        TextInput::make('name_min_length')
-                            ->label('Минимальная длина названия')
-                            ->numeric()
-                            ->minValue(1),
-                        TextInput::make('name_max_length')
-                            ->label('Максимальная длина названия')
-                            ->numeric()
-                            ->minValue(1),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['name_min_length'],
-                                fn (Builder $query, $length): Builder => $query->whereRaw('LENGTH(name) >= ?', [$length]),
-                            )
-                            ->when(
-                                $data['name_max_length'],
-                                fn (Builder $query, $length): Builder => $query->whereRaw('LENGTH(name) <= ?', [$length]),
-                            );
-                    }),
             ])
             ->actions([
                 Tables\Actions\EditAction::make()

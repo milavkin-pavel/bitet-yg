@@ -40,7 +40,6 @@
                                         @if($city->region)
                                             <span class="cities-section__region">({{ $city->region }})</span>
                                         @endif
-                                        <span class="cities-section__count">({{ $city->location_groups_count }} групп)</span>
                                     </a>
                                 </div>
                             @endforeach
