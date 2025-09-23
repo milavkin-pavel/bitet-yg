@@ -29,7 +29,7 @@
                         @input="filterOptions()"
                         @click.stop
                         x-ref="searchInput"
-                        placeholder="Поиск..."
+                        placeholder="Поиск городов..."
                         class="custom-select__search-input"
                     >
                     <!-- Выбранное значение или плейсхолдер при закрытом селекте -->
@@ -77,7 +77,7 @@
                         @input="filterOptions()"
                         @click.stop
                         x-ref="searchInput"
-                        placeholder="Поиск..."
+                        placeholder="Поиск городов..."
                         class="custom-select__search-input"
                     >
                     <!-- Выбранное значение или плейсхолдер при закрытом селекте -->
@@ -259,6 +259,29 @@
         background: #e9ecef !important;
         border-color: #dee2e6 !important;
         transition: all 0.2s ease !important;
+    }
+
+    /* Увеличение размеров dropdown */
+    .custom-select__dropdown {
+        width: 150% !important;
+        min-height: 150% !important;
+        max-height: 300px !important;
+    }
+
+    .custom-select__options {
+        max-height: 250px !important;
+        overflow-y: auto !important;
+    }
+
+    /* Убираем эффекты hover, focus и blur для поля поиска */
+    .custom-select__search-input:hover,
+    .custom-select__search-input:focus,
+    .custom-select__search-input:blur,
+    .custom-select__search-input {
+        outline: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
     }
     </style>
 </section>
