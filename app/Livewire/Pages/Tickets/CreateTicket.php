@@ -7,6 +7,7 @@ use App\Models\Settings;
 use App\Models\Ticket;
 use App\Models\TicketPassenger;
 use App\Models\User;
+use App\Models\UserEvent;
 use App\Services\TicketBooking\TicketBookingServiceFactory;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
@@ -329,6 +330,24 @@ class CreateTicket extends Component
             return;
         }
 
+        // Создаем событие начала бронирования
+        UserEvent::create([
+            'user_id' => Auth::id(),
+            'event_type' => 'book_ticket',
+            'event_data' => [
+                'status' => 'started',
+                'trip_id' => $this->trip['idTrip'] ?? 0,
+                'from_location' => session('trip-from-selected'),
+                'to_location' => session('trip-to-selected'),
+                'depart_date' => $this->trip['departDate'] ?? '',
+                'depart_time' => $this->trip['departTime'] ?? '',
+                'passengers_count' => count($this->passengers),
+                'total_price' => $this->totalTicketPrice,
+            ],
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
         $bookingService = $bookingFactory->create(session('booking-service-provider-id'));
 
         $this->calculateTotalPrice();
@@ -381,6 +400,25 @@ class CreateTicket extends Component
             ]);
             
         } catch (\App\Services\BiletAPI\BiletAPIException $e) {
+            // Создаем событие неудачного бронирования
+            UserEvent::create([
+                'user_id' => Auth::id(),
+                'event_type' => 'book_ticket',
+                'event_data' => [
+                    'status' => 'failed',
+                    'error_message' => $e->getMessage(),
+                    'trip_id' => $this->trip['idTrip'] ?? 0,
+                    'from_location' => session('trip-from-selected'),
+                    'to_location' => session('trip-to-selected'),
+                    'depart_date' => $this->trip['departDate'] ?? '',
+                    'depart_time' => $this->trip['departTime'] ?? '',
+                    'passengers_count' => count($this->passengers),
+                    'total_price' => $this->totalTicketPrice,
+                ],
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+            ]);
+
             $this->addError('err', $e->getMessage());
             return;
         }
@@ -414,6 +452,29 @@ class CreateTicket extends Component
             "arrivalAddress" => $toLocation['address'],
             "extra_charge_ticket" => $settings->extra_charge_ticket,
             "bus_station_id" => $bus_station_id,
+        ]);
+
+        // Создаем событие успешного бронирования
+        UserEvent::create([
+            'user_id' => Auth::id(),
+            'event_type' => 'book_ticket',
+            'event_data' => [
+                'status' => 'success',
+                'ticket_id' => $ticket->id,
+                'trip_id' => $this->trip['idTrip'] ?? 0,
+                'from_location' => session('trip-from-selected'),
+                'to_location' => session('trip-to-selected'),
+                'depart_name' => $fromLocation['name'],
+                'arrival_name' => $toLocation['name'],
+                'depart_date' => $this->trip['departDate'] ?? '',
+                'depart_time' => $this->trip['departTime'] ?? '',
+                'passengers_count' => count($this->passengers),
+                'total_price' => $this->totalTicketPrice,
+                'reservation_id' => $bookingResponse['idReservation'] ?? '',
+                'reservation_uid' => $bookingResponse['uidReservation'] ?? '',
+            ],
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
         ]);
 
         foreach ($this->passengers as $passenger) {
