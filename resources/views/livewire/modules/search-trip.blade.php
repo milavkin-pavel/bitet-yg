@@ -223,6 +223,10 @@
             <div class="animate-spin rounded-full h-9 w-9 border-2 border-blue-500 border-t-transparent"></div>
         </div>
 
+        <!-- Красная анимированная полоска лоадера -->
+        <div @class(['search-loader-stripe', 'hidden'=> !$inSearchState])>
+            <div class="search-loader-stripe__bar"></div>
+        </div>
 
     </form>
 
