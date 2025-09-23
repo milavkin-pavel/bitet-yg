@@ -21,23 +21,28 @@
                  x-init="init()"
                  x-ref="fromSelect">
                 <div class="custom-select__trigger" @click="toggle()" :class="{ 'open': isOpen }">
-                    <div class="custom-select__placeholder" x-show="!selectedText">Откуда</div>
-                    <div class="custom-select__selected" x-show="selectedText">
-                        <div class="custom-select__selected-name" x-text="selectedText"></div>
-                        <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                    <!-- Поле поиска отображается при открытом селекте -->
+                    <input 
+                        x-show="isOpen"
+                        type="text" 
+                        x-model="searchQuery" 
+                        @input="filterOptions()"
+                        @click.stop
+                        x-ref="searchInput"
+                        placeholder="Поиск..."
+                        class="custom-select__search-input"
+                    >
+                    <!-- Выбранное значение или плейсхолдер при закрытом селекте -->
+                    <div x-show="!isOpen">
+                        <div class="custom-select__placeholder" x-show="!selectedText">Откуда</div>
+                        <div class="custom-select__selected" x-show="selectedText">
+                            <div class="custom-select__selected-name" x-text="selectedText"></div>
+                            <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                        </div>
                     </div>
                     <i class="custom-select__arrow" :class="{ 'open': isOpen }"></i>
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
-                    <div class="custom-select__search">
-                        <input 
-                            type="text" 
-                            x-model="searchQuery" 
-                            @input="filterOptions()"
-                            placeholder="Поиск..."
-                            class="custom-select__search-input"
-                        >
-                    </div>
                     <div class="custom-select__options" x-ref="options">
                         <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
@@ -64,28 +69,43 @@
                  x-ref="toSelect"
                  wire:key="to-selector-{{ md5(json_encode($to)) }}">
                 <div class="custom-select__trigger" @click="toggle()" :class="{ 'open': isOpen }">
-                    <div class="custom-select__placeholder" x-show="!selectedText">Куда</div>
-                    <div class="custom-select__selected" x-show="selectedText">
-                        <div class="custom-select__selected-name" x-text="selectedText"></div>
-                        <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                    <!-- Поле поиска отображается при открытом селекте -->
+                    <input 
+                        x-show="isOpen"
+                        type="text" 
+                        x-model="searchQuery" 
+                        @input="filterOptions()"
+                        @click.stop
+                        x-ref="searchInput"
+                        placeholder="Поиск..."
+                        class="custom-select__search-input"
+                    >
+                    <!-- Выбранное значение или плейсхолдер при закрытом селекте -->
+                    <div x-show="!isOpen">
+                        <div class="custom-select__placeholder" x-show="!selectedText">Куда</div>
+                        <div class="custom-select__selected" x-show="selectedText">
+                            <div class="custom-select__selected-name" x-text="selectedText"></div>
+                            <div class="custom-select__selected-region" x-show="selectedRegion" x-text="selectedRegion"></div>
+                        </div>
                     </div>
                     <i class="custom-select__arrow" :class="{ 'open': isOpen }"></i>
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
-                    <div class="custom-select__search">
-                        <input 
-                            type="text" 
-                            x-model="searchQuery" 
-                            @input="filterOptions()"
-                            placeholder="Поиск..."
-                            class="custom-select__search-input"
-                        >
-                    </div>
                     <div class="custom-select__options" x-ref="options">
                         <template x-if="filteredOptions.length === 0">
-                            <div class="custom-select__option custom-select__option--empty">
+                            <div class="custom-select__option custom-select__option--empty custom-select__option--highlight">
                                 <div class="custom-select__option-content">
-                                    <span>Сначала выберите пункт отправления</span>
+                                    <div class="custom-select__empty-message">
+                                        <div class="custom-select__empty-icon">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2L13.09 8.26L18 7L16.74 12.74L22 14L16.74 16.26L18 22L13.09 20.74L12 27L10.91 20.74L6 22L7.26 16.26L2 14L7.26 12.74L6 7L10.91 8.26L12 2Z" fill="currentColor"/>
+                                            </svg>
+                                        </div>
+                                        <div class="custom-select__empty-text">
+                                            <span class="custom-select__empty-title">Выберите пункт отправления</span>
+                                            <span class="custom-select__empty-subtitle">Сначала укажите откуда едете</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </template>
@@ -178,6 +198,69 @@
 
 
     </form>
+
+    <style>
+    /* Простая стилизация для сообщения "Выберите пункт отправления" */
+    .custom-select__option--highlight {
+        background: #f8f9fa !important;
+        border: 2px solid #e9ecef !important;
+        margin: 8px !important;
+        border-radius: 8px !important;
+        position: relative;
+    }
+
+    .custom-select__empty-message {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        color: #6c757d;
+    }
+
+    .custom-select__empty-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: #e9ecef;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .custom-select__empty-icon svg {
+        width: 14px;
+        height: 14px;
+        color: #6c757d;
+    }
+
+    .custom-select__empty-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .custom-select__empty-title {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 1.3;
+        color: #495057;
+    }
+
+    .custom-select__empty-subtitle {
+        font-size: 12px;
+        line-height: 1.3;
+        color: #6c757d;
+        font-weight: 400;
+    }
+
+    /* Простой hover эффект */
+    .custom-select__option--highlight:hover {
+        background: #e9ecef !important;
+        border-color: #dee2e6 !important;
+        transition: all 0.2s ease !important;
+    }
+    </style>
 </section>
 
 <script>
@@ -235,6 +318,10 @@ document.addEventListener('livewire:init', () => {
                 this.searchQuery = '';
                 this.filterOptions();
                 this.$nextTick(() => {
+                    // Фокусируемся на поле поиска при открытии
+                    if (this.$refs.searchInput) {
+                        this.$refs.searchInput.focus();
+                    }
                     this.$refs.options.scrollTop = 0;
                 });
             }
@@ -310,6 +397,7 @@ document.addEventListener('livewire:init', () => {
         },
         
         setupKeyboardNavigation() {
+            // Обработка клавиатуры для поля поиска
             this.$el.addEventListener('keydown', (e) => {
                 if (!this.isOpen) return;
                 
@@ -337,6 +425,10 @@ document.addEventListener('livewire:init', () => {
                         break;
                     case 'Escape':
                         this.isOpen = false;
+                        // Снимаем фокус с поля поиска при закрытии
+                        if (this.$refs.searchInput) {
+                            this.$refs.searchInput.blur();
+                        }
                         break;
                 }
             });
