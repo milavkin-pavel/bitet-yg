@@ -1670,7 +1670,7 @@ ol li {
   margin: 1.8125rem 0px 0px 0px;
   border-radius: 1.75rem;
   padding: 2.8125rem 2.5rem;
-  width: 95.6%;
+  width: 98%;
   background-color: #fff;
   display: -webkit-box;
   display: -ms-flexbox;
@@ -1720,7 +1720,7 @@ ol li {
 /* Кастомные селекторы */
 .custom-select {
   position: relative;
-  width: 17.625rem;
+  width: 22rem;
   font-family: inherit;
 }
 
@@ -5940,7 +5940,7 @@ span.flatpickr-weekday {
 
 /* Расширенные размеры dropdown для лучшего UX */
 .search-trip .custom-select__dropdown {
-  width: 150% !important;
+  width: 100% !important;
   min-height: 150% !important;
   max-height: 300px !important;
 }
