@@ -5,6 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\UserEventResource\Pages;
 use App\Models\UserEvent;
 use App\Models\User;
+use App\Models\Location;
+use App\Models\LocationGroup;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -88,14 +90,55 @@ class UserEventResource extends Resource
                 Tables\Columns\TextColumn::make('event_data')
                     ->label('Данные поиска')
                     ->formatStateUsing(function ($state) {
-                        if (!$state) {
+                        // Обрабатываем NULL значения
+                        if (is_null($state) || $state === '') {
                             return 'Нет данных';
+                        }
+                        
+                        // Если $state приходит как строка, пытаемся декодировать
+                        if (is_string($state)) {
+                            // Сначала пытаемся декодировать как JSON
+                            $decoded = json_decode($state, true);
+                            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                                $state = $decoded;
+                            } else {
+                                // Если не JSON, возможно это CSV формат
+                                if (strpos($state, ',') !== false && strpos($state, '{') === false) {
+                                    // Пытаемся парсить как CSV
+                                    $parts = explode(',', $state);
+                                    if (count($parts) >= 6) {
+                                        $state = [
+                                            'to' => trim($parts[0]),
+                                            'date' => trim($parts[1]),
+                                            'from' => trim($parts[2]),
+                                            'to_id' => trim($parts[3]),
+                                            'from_id' => trim($parts[4]),
+                                            'results_count' => (int)trim($parts[5])
+                                        ];
+                                    } else {
+                                        return "Некорректный CSV формат: {$state}";
+                                    }
+                                } else {
+                                    // Если не удалось декодировать JSON, возвращаем ошибку с деталями
+                                    $error = json_last_error_msg();
+                                    $preview = substr($state, 0, 100);
+                                    return "Ошибка JSON: {$error} ({$preview}...)";
+                                }
+                            }
+                        }
+                        
+                        if (!is_array($state)) {
+                            return 'Некорректные данные: ' . gettype($state) . ' (' . (is_string($state) ? substr($state, 0, 50) . '...' : '') . ')';
                         }
                         
                         $parts = [];
                         
-                        if (isset($state['from']) && isset($state['to'])) {
-                            $parts[] = "{$state['from']} → {$state['to']}";
+                        // Получаем названия городов
+                        $fromName = static::getLocationDisplayName($state['from'] ?? '');
+                        $toName = static::getLocationDisplayName($state['to'] ?? '');
+                        
+                        if ($fromName && $toName) {
+                            $parts[] = "{$fromName} → {$toName}";
                         }
                         
                         if (isset($state['date'])) {
@@ -106,6 +149,11 @@ class UserEventResource extends Resource
                             $count = $state['results_count'];
                             $icon = $count > 0 ? '✅' : '❌';
                             $parts[] = "{$icon} {$count} результатов";
+                        }
+                        
+                        // Если нет данных для отображения, показываем отладочную информацию
+                        if (empty($parts)) {
+                            return 'Отладка: ' . json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
                         }
                         
                         return implode(' | ', $parts);
@@ -194,5 +242,41 @@ class UserEventResource extends Resource
     {
         return parent::getEloquentQuery()
             ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Получить отображаемое название локации
+     */
+    public static function getLocationDisplayName(string $locationId): string
+    {
+        if (empty($locationId)) {
+            return '';
+        }
+
+        // Если это уже название (не ID), возвращаем как есть
+        if (!str_starts_with($locationId, 'location') && !str_starts_with($locationId, 'location_group')) {
+            return $locationId;
+        }
+
+        // Проверяем, является ли это группой локаций
+        if (str_starts_with($locationId, 'location_group-')) {
+            $groupId = (int) str_replace('location_group-', '', $locationId);
+            $locationGroup = LocationGroup::find($groupId);
+            if ($locationGroup) {
+                return $locationGroup->name . ($locationGroup->region ? ', ' . $locationGroup->region : '');
+            }
+        }
+        
+        // Проверяем, является ли это отдельной локацией
+        if (str_starts_with($locationId, 'location-')) {
+            $locationId = (int) str_replace('location-', '', $locationId);
+            $location = Location::find($locationId);
+            if ($location) {
+                return $location->display_name;
+            }
+        }
+        
+        // Если не удалось найти, возвращаем оригинальный ID
+        return $locationId;
     }
 }
