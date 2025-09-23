@@ -44,6 +44,23 @@
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
                     <div class="custom-select__options" x-ref="options">
+                        <template x-if="filteredOptions.length === 0 && searchQuery.length > 0">
+                            <div class="custom-select__option custom-select__option--empty custom-select__option--no-results">
+                                <div class="custom-select__option-content">
+                                    <div class="custom-select__empty-message">
+                                        <div class="custom-select__empty-icon">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" fill="currentColor"/>
+                                            </svg>
+                                        </div>
+                                        <div class="custom-select__empty-text">
+                                            <span class="custom-select__empty-title">Ничего не найдено</span>
+                                            <span class="custom-select__empty-subtitle">Попробуйте изменить запрос</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
                         <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
                                 class="custom-select__option" 
@@ -92,7 +109,7 @@
                 </div>
                 <div class="custom-select__dropdown" x-show="isOpen" x-transition>
                     <div class="custom-select__options" x-ref="options">
-                        <template x-if="filteredOptions.length === 0">
+                        <template x-if="filteredOptions.length === 0 && searchQuery.length === 0">
                             <div class="custom-select__option custom-select__option--empty custom-select__option--highlight">
                                 <div class="custom-select__option-content">
                                     <div class="custom-select__empty-message">
@@ -104,6 +121,23 @@
                                         <div class="custom-select__empty-text">
                                             <span class="custom-select__empty-title">Выберите пункт отправления</span>
                                             <span class="custom-select__empty-subtitle">Сначала укажите откуда едете</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="filteredOptions.length === 0 && searchQuery.length > 0">
+                            <div class="custom-select__option custom-select__option--empty custom-select__option--no-results">
+                                <div class="custom-select__option-content">
+                                    <div class="custom-select__empty-message">
+                                        <div class="custom-select__empty-icon">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" fill="currentColor"/>
+                                            </svg>
+                                        </div>
+                                        <div class="custom-select__empty-text">
+                                            <span class="custom-select__empty-title">Ничего не найдено</span>
+                                            <span class="custom-select__empty-subtitle">Попробуйте изменить запрос</span>
                                         </div>
                                     </div>
                                 </div>
@@ -282,6 +316,45 @@
         border: none !important;
         box-shadow: none !important;
         background: transparent !important;
+    }
+
+    /* Ограничиваем высоту региона одной строкой */
+    .custom-select__selected-region {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-height: 1.2em !important;
+        line-height: 1.2 !important;
+        width: 100% !important;
+    }
+
+    /* Стили для сообщения "Ничего не найдено" */
+    .custom-select__option--no-results {
+        background: #fff3cd !important;
+        border: 2px solid #ffeaa7 !important;
+        margin: 8px !important;
+        border-radius: 8px !important;
+        position: relative;
+    }
+
+    .custom-select__option--no-results .custom-select__empty-message {
+        color: #856404;
+    }
+
+    .custom-select__option--no-results .custom-select__empty-icon {
+        background: #ffeaa7;
+    }
+
+    .custom-select__option--no-results .custom-select__empty-icon svg {
+        color: #856404;
+    }
+
+    .custom-select__option--no-results .custom-select__empty-title {
+        color: #856404;
+    }
+
+    .custom-select__option--no-results .custom-select__empty-subtitle {
+        color: #6c5f3f;
     }
     </style>
 </section>
