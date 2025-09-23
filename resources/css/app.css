@@ -6006,15 +6006,15 @@ span.flatpickr-weekday {
   color: #6c5f3f;
 }
 
-/* Красная анимированная полоска лоадера */
+/* Крутая анимированная полоска лоадера без градиентов */
 .search-loader-stripe {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background-color: rgba(221, 42, 27, 0.1);
-  border-radius: 0 0 1.75rem 1.75rem;
+  height: 8px;
+  background: rgba(221, 42, 27, 0.15);
+  border-radius: 1.75rem;
   margin: 0 1.75rem;
   overflow: hidden;
 }
@@ -6025,25 +6025,82 @@ span.flatpickr-weekday {
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, 
-    transparent 0%, 
-    #dd2a1b 25%, 
-    #ff3d2e 50%, 
-    #dd2a1b 75%, 
-    transparent 100%
+  background: #dd2a1b;
+  animation: search-loader-progress 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.search-loader-stripe::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    rgba(255, 255, 255, 0.3) 8px,
+    rgba(255, 255, 255, 0.3) 12px
   );
-  animation: search-loader-progress 2s ease-in-out infinite;
+  animation: search-loader-stripes 0.8s linear infinite;
+}
+
+.search-loader-stripe::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: rgba(221, 42, 27, 0.2);
+  border-radius: 50%;
+  animation: search-loader-wave 1.2s ease-in-out infinite alternate;
+  filter: blur(2px);
 }
 
 
 @keyframes search-loader-progress {
   0% {
     left: -100%;
+    transform: scaleX(1) scaleY(1);
+  }
+  25% {
+    transform: scaleX(1.1) scaleY(1.3);
   }
   50% {
     left: 0%;
+    transform: scaleX(1) scaleY(1);
+  }
+  75% {
+    transform: scaleX(1.1) scaleY(1.3);
   }
   100% {
     left: 100%;
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes search-loader-stripes {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(20px);
+  }
+}
+
+@keyframes search-loader-wave {
+  0% {
+    opacity: 0.2;
+    transform: scaleY(0.5) scaleX(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scaleY(1) scaleX(1.1);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scaleY(1.5) scaleX(1);
   }
 }
