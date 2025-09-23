@@ -1855,16 +1855,12 @@ ol li {
 .custom-select__search-input {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  border-bottom: 1px solid #d1d5db;
+  border-radius: 0;
   font-size: 0.875rem;
   outline: none;
   transition: border-color 0.2s ease;
-}
-
-.custom-select__search-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .custom-select__options {
@@ -5875,4 +5871,137 @@ span.flatpickr-weekday {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
+}
+
+/* ========================================
+   ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ SEARCH TRIP
+   ======================================== */
+
+/* Стилизация для сообщения "Выберите пункт отправления" */
+.search-trip .custom-select__option--highlight {
+  background: #f8f9fa !important;
+  border: 2px solid #e9ecef !important;
+  margin: 8px !important;
+  border-radius: 8px !important;
+  position: relative;
+}
+
+.search-trip .custom-select__empty-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  color: #6c757d;
+}
+
+.search-trip .custom-select__empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: #e9ecef;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.search-trip .custom-select__empty-icon svg {
+  width: 14px;
+  height: 14px;
+  color: #6c757d;
+}
+
+.search-trip .custom-select__empty-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-trip .custom-select__empty-title {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #495057;
+}
+
+.search-trip .custom-select__empty-subtitle {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #6c757d;
+  font-weight: 400;
+}
+
+/* Hover эффект для highlight сообщения */
+.search-trip .custom-select__option--highlight:hover {
+  background: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Расширенные размеры dropdown для лучшего UX */
+.search-trip .custom-select__dropdown {
+  width: 150% !important;
+  min-height: 150% !important;
+  max-height: 300px !important;
+}
+
+.search-trip .custom-select__options {
+  max-height: 250px !important;
+  overflow-y: auto !important;
+}
+
+/* Убираем эффекты для поля поиска в селекторах */
+.search-trip .custom-select__search-input:hover,
+.search-trip .custom-select__search-input:focus,
+.search-trip .custom-select__search-input:blur,
+.search-trip .custom-select__search-input {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Обеспечиваем видимость плейсхолдера для поля поиска */
+.search-trip .custom-select__search-input::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+/* Ограничиваем высоту региона одной строкой для лучшего отображения */
+.search-trip .custom-select__selected-region {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-height: 1.2em !important;
+  line-height: 1.2 !important;
+  width: 100% !important;
+}
+
+/* Стили для сообщения "Ничего не найдено" */
+.search-trip .custom-select__option--no-results {
+  background: #fff3cd !important;
+  border: 2px solid #ffeaa7 !important;
+  margin: 8px !important;
+  border-radius: 8px !important;
+  position: relative;
+}
+
+.search-trip .custom-select__option--no-results .custom-select__empty-message {
+  color: #856404;
+}
+
+.search-trip .custom-select__option--no-results .custom-select__empty-icon {
+  background: #ffeaa7;
+}
+
+.search-trip .custom-select__option--no-results .custom-select__empty-icon svg {
+  color: #856404;
+}
+
+.search-trip .custom-select__option--no-results .custom-select__empty-title {
+  color: #856404;
+}
+
+.search-trip .custom-select__option--no-results .custom-select__empty-subtitle {
+  color: #6c5f3f;
 }
