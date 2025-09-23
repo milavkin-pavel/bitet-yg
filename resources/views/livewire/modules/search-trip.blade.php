@@ -39,13 +39,6 @@
                         >
                     </div>
                     <div class="custom-select__options" x-ref="options">
-                        <div 
-                            class="custom-select__option" 
-                            :class="{ 'selected': selectedValue === '' }"
-                            @click="selectOption('', 'Откуда')"
-                        >
-                            Откуда
-                        </div>
                         <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
                                 class="custom-select__option" 
@@ -89,13 +82,13 @@
                         >
                     </div>
                     <div class="custom-select__options" x-ref="options">
-                        <div 
-                            class="custom-select__option" 
-                            :class="{ 'selected': selectedValue === '' }"
-                            @click="selectOption('', 'Куда')"
-                        >
-                            Куда
-                        </div>
+                        <template x-if="filteredOptions.length === 0">
+                            <div class="custom-select__option custom-select__option--empty">
+                                <div class="custom-select__option-content">
+                                    <span>Сначала выберите пункт отправления</span>
+                                </div>
+                            </div>
+                        </template>
                         <template x-for="option in filteredOptions" :key="option._uniqueKey || option._selector">
                             <div 
                                 class="custom-select__option" 
