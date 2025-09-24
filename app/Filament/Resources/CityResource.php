@@ -105,7 +105,7 @@ class CityResource extends Resource
                 // Новые поля для контента
                 RichEditor::make('description')
                     ->label('Детальное описание города')
-                    ->required()
+                    ->default('')
                     ->toolbarButtons([
                         'blockquote',
                         'bold',
@@ -126,7 +126,7 @@ class CityResource extends Resource
                         'undo',
                     ])
                     ->columnSpanFull()
-                    ->helperText('Подробное описание города для отображения на странице'),
+                    ->helperText('Подробное описание города для отображения на странице (необязательно)'),
 
                 TextInput::make('seo_title')
                     ->label('SEO заголовок')
