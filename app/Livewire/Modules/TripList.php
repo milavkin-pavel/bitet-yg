@@ -211,6 +211,7 @@ class TripList extends Component
                 'to_id' => $toId,
                 'date' => $tripDate,
                 'results_count' => count($this->trips),
+                'no_tickets' => count($this->trips) === 0,
             ], Auth::id());
         } catch (\Exception $e) {
             // Логируем ошибку, но не прерываем основной процесс
