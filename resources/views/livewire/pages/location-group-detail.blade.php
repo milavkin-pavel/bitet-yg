@@ -27,7 +27,7 @@
                 <div class="article__wrapper">
                     <div class="article__content">
                         <h2>Информация об автовокзале</h2>
-                        
+
                         <div class="station-info">
                             @if($locationGroup->address)
                             <div class="station-info__item">
@@ -70,23 +70,36 @@
             </section>
 
             <!-- Дополнительная информация -->
-            @if($locationGroup->how_to_get || $locationGroup->description)
+            @if(
+            !empty($locationGroup->how_to_get) ||
+            !empty($locationGroup->description) ||
+            !empty($locationGroup->yandex_map_script)
+            )
             <section class="article">
                 <div class="article__wrapper">
                     <div class="article__content">
-                        @if($locationGroup->how_to_get)
+                        @if(!empty($locationGroup->how_to_get))
                         <h3>Как добраться</h3>
                         <div class="station-details">
                             {!! nl2br(e($locationGroup->how_to_get)) !!}
                         </div>
                         @endif
 
-                        @if($locationGroup->description)
+                        @if(!empty($locationGroup->description))
                         <h3>О автовокзале</h3>
                         <div class="station-details">
                             {!! $locationGroup->description !!}
                         </div>
                         @endif
+
+                        @if(!empty($locationGroup->yandex_map_script))
+                        <section class="city-yandex-map">
+                            <div class="city-yandex-map__wrapper">
+                                {!! $locationGroup->yandex_map_script !!}
+                            </div>
+                        </section>
+                        @endif
+
                     </div>
                 </div>
             </section>

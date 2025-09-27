@@ -146,11 +146,20 @@
                 </section>
                 @endif
 
-                @if(!empty($city->description))
+                @if(!empty($city->description) || !empty($city->yandex_map_script))
                 <section class="article">
                     <div class="article__wrapper">
                         <div class="article__content">
-                            {!! $city->description !!}
+                            @if(!empty($city->description))
+                                {!! $city->description !!}
+                            @endif
+                            @if(!empty($city->yandex_map_script))
+                            <section class="city-yandex-map">
+                                <div class="city-yandex-map__wrapper">
+                                    {!! $city->yandex_map_script !!}
+                                </div>
+                            </section>
+                            @endif
                         </div>
                     </div>
                 </section>
@@ -480,6 +489,7 @@
                 width: 2.5rem;
                 height: 2.5rem;
                 font-size: 1rem;
+                yandex_map_script
             }
         }
 
