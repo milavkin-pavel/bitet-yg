@@ -93,6 +93,12 @@ class OrdersItem extends Component
 
     public function returnTicket(): void
     {
+        // Проверка авторизации пользователя
+        if (!Auth::check()) {
+            $this->addError('err', 'Пользователь не авторизован');
+            return;
+        }
+
         // Try return
         if($this->returnTicketAPIRequst(1) === false){
             return;
@@ -100,7 +106,7 @@ class OrdersItem extends Component
 
         // Real return
         $totalReturnArr = $this->returnTicketAPIRequst(0);
-        if($totalReturnArr !== false){
+        if($totalReturnArr !== false && is_array($totalReturnArr)){
 
             $this->ticket->status = 'Возвращен';
             $this->ticket->totalReturn = array_sum($totalReturnArr);
@@ -118,14 +124,15 @@ class OrdersItem extends Component
             $client = new \YooKassa\Client();
             $client->setAuth($settings->yk_shop_id, $settings->yk_secret_key);
 
-            $yooKassaReturnAmount = $this->ticket->price;
+            // Используем сумму возврата, рассчитанную из API
+            $yooKassaReturnAmount = $this->ticket->totalReturn;
 
             try{
                 $response = $client->createRefund(
                     array(
                         'payment_id' => $this->ticket->yoo_payment_id,
                         'amount' => array(
-                            'value' => $this->yooKassaReturnAmount,
+                            'value' => $yooKassaReturnAmount,
                             'currency' => \YooKassa\Model\CurrencyCode::RUB,
                         ),
                         'receipt' => array(
@@ -138,7 +145,7 @@ class OrdersItem extends Component
                                     'description' => 'Билет на автобус №' . $this->ticket->id,
                                     'quantity' => '1.00',
                                     'amount' => array(
-                                        'value' => $this->yooKassaReturnAmount,
+                                        'value' => $yooKassaReturnAmount,
                                         'currency' => 'RUB'
                                     ),
                                     'vat_code' => '2',
@@ -152,9 +159,13 @@ class OrdersItem extends Component
                 );
                 
                 
+            } catch (\YooKassa\Common\Exceptions\ApiException $e) {
+                $this->addError('err', 'Ошибка кассы');
+                Log::error('YooKassa API Error: ' . $e->getMessage());
+                return;
             } catch (\Exception $e) {
                 $this->addError('err', 'Невозможно вернуть билет. Ошибка кассы');
-                Log::debug($e->getMessage());
+                Log::error('YooKassa General Error: ' . $e->getMessage());
                 return;
             }
 
