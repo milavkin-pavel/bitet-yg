@@ -14,7 +14,6 @@ use App\Livewire\Pages\Orders;
 use App\Livewire\Pages\Logout;
 use App\Livewire\Pages\Tickets\CreateTicket;
 use App\Livewire\Pages\Tickets\PayTicket;
-use App\Livewire\Pages\YooReturn;
 use App\Livewire\PageNotFound;
 use Illuminate\Support\Facades\Route;
 
@@ -48,7 +47,6 @@ Route::get('/article/{id}-{slug?}', ArticlesItem::class)
 
 Route::get('/buy-ticket', CreateTicket::class)->name('buy-ticket');
 Route::get('/pay-ticket/{id}', PayTicket::class)->name('pay-ticket');
-Route::get('/yoo-return', YooReturn::class)->name('yoo-return');
 Route::get('/404', PageNotFound::class)
 	->name('not.found');
 
