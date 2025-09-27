@@ -18,6 +18,7 @@ class City extends Model
         'description',
         'seo_title',
         'seo_description',
+        'yandex_map_script',
     ];
 
     protected $casts = [

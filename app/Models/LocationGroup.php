@@ -20,6 +20,7 @@ class LocationGroup extends Model
         'working_hours',
         'how_to_get',
         'description',
+        'yandex_map_script',
     ];
 
     protected $casts = [
