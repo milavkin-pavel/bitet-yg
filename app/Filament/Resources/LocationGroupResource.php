@@ -174,6 +174,13 @@ class LocationGroupResource extends Resource
                             ->label('Детальное описание')
                             ->placeholder('Введите детальное описание автовокзала')
                             ->columnSpan(1),
+
+                        Forms\Components\Textarea::make('yandex_map_script')
+                            ->label('Yandex Map Script')
+                            ->rows(8)
+                            ->placeholder('Вставьте HTML код для встраивания Яндекс.Карты')
+                            ->helperText('HTML код для отображения Яндекс.Карты на странице группы автовокзалов')
+                            ->columnSpanFull(),
                     ])
                     ->columns(1)
                     ->collapsible(),

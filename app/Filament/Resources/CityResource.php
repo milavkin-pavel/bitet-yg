@@ -140,6 +140,13 @@ class CityResource extends Resource
                     ->maxLength(160)
                     ->placeholder('Краткое описание для поисковых систем')
                     ->helperText('Описание для SEO (рекомендуется до 160 символов)'),
+
+                Textarea::make('yandex_map_script')
+                    ->label('Yandex Map Script')
+                    ->rows(8)
+                    ->placeholder('Вставьте HTML код для встраивания Яндекс.Карты')
+                    ->helperText('HTML код для отображения Яндекс.Карты на странице города')
+                    ->columnSpanFull(),
             ]);
     }
 
