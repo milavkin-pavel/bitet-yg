@@ -6,7 +6,7 @@
     <main class="page">
         <div class="page__container">
 
-            <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" :fromSelected="$this->getFirstLocationGroupSelector()" />
+            <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" :fromSelected="$this->getCitySearchSelector()" />
             <livewire:modules.trip-list />
 
             <!-- Хлебные крошки -->

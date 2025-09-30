@@ -27,13 +27,12 @@ class CityDetail extends Component
     }
     
     /**
-     * Получить селектор первого location group для передачи в search-trip
+     * Получить селектор города для поиска поездок
      */
-    public function getFirstLocationGroupSelector(): ?string
+    public function getCitySearchSelector(): ?string
     {
         if ($this->locationGroups->isNotEmpty()) {
-            $firstLocationGroup = $this->locationGroups->first();
-            return "location_group-{$firstLocationGroup->id}";
+            return "city-{$this->city->id}";
         }
         
         return null;
