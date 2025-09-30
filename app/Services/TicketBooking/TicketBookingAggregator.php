@@ -254,6 +254,100 @@ class TicketBookingAggregator
     }
 
     /**
+     * Получить города, у которых есть группы локаций с активными провайдерами
+     */
+    private function getCitiesWithActiveLocationGroups(): Collection
+    {
+        return City::query()
+            ->whereHas('locationGroups.locations', function ($query) {
+                $query->where('is_from', true)
+                      ->whereIn('provider_id', $this->getActiveProviderIds());
+            })
+            ->get();
+    }
+
+    /**
+     * Получить группы локаций, у которых есть локации с активными провайдерами
+     */
+    private function getLocationGroupsWithActiveLocations(): Collection
+    {
+        return LocationGroup::query()
+            ->whereHas('locations', function ($query) {
+                $query->where('is_from', true)
+                      ->whereIn('provider_id', $this->getActiveProviderIds());
+            })
+            ->whereDoesntHave('cities') // Исключаем группы, связанные с городами
+            ->get();
+    }
+
+    /**
+     * Получить отдельные локации без связанных городов и групп
+     */
+    private function getStandaloneLocations(): Collection
+    {
+        return Location::query()
+            ->where('is_from', true)
+            ->whereNull('location_group_id')
+            ->whereIn('provider_id', $this->getActiveProviderIds())
+            ->get();
+    }
+
+    /**
+     * Получить ID активных провайдеров
+     */
+    private function getActiveProviderIds(): array
+    {
+        $activeProviderIds = [];
+        
+        foreach ($this->providerIdToNameMapping as $providerId => $providerName) {
+            if (in_array($providerName, $this->enabledProviders, true)) {
+                $activeProviderIds[] = $providerId;
+            }
+        }
+        
+        return $activeProviderIds;
+    }
+
+    /**
+     * Получить города назначения, у которых есть группы локаций с активными провайдерами
+     */
+    private function getCitiesWithActiveLocationGroupsForProviders(array $providerIds): Collection
+    {
+        return City::query()
+            ->whereHas('locationGroups.locations', function ($query) use ($providerIds) {
+                $query->where('is_from', false)
+                      ->whereIn('provider_id', $providerIds);
+            })
+            ->get();
+    }
+
+    /**
+     * Получить группы локаций назначения, у которых есть локации с активными провайдерами
+     */
+    private function getLocationGroupsWithActiveLocationsForProviders(array $providerIds): Collection
+    {
+        return LocationGroup::query()
+            ->whereHas('locations', function ($query) use ($providerIds) {
+                $query->where('is_from', false)
+                      ->whereIn('provider_id', $providerIds);
+            })
+            ->whereDoesntHave('cities') // Исключаем группы, связанные с городами
+            ->get();
+    }
+
+    /**
+     * Получить отдельные локации назначения без связанных городов и групп
+     */
+    private function getStandaloneLocationsForProviders(array $providerIds): Collection
+    {
+        return Location::query()
+            ->where('is_from', false)
+            ->whereNull('location_group_id')
+            ->whereIn('provider_id', $providerIds)
+            ->get();
+    }
+
+    /**
      * Обработать и отсортировать результаты
      */
     private function processResults(array $results): array
@@ -295,42 +389,22 @@ class TicketBookingAggregator
             function () {
                 $results = [];
 
-                // Получаем все локации отправления
-                $locations = Location::query()
-                    ->where('is_from', true)
-                    ->get()
-                    ->filter(fn(Location $location) => $this->isProviderEnabledById($location->provider_id));
-
-                // Добавляем отдельные локации (не входящие в группы)
-                foreach ($locations as $location) {
-                    if ($location->location_group_id) {
-                        continue; // Группы будут добавлены отдельно
-                    }
-                    $results[] = $this->createLocationResult($location);
+                // 1. Получаем города, у которых есть группы локаций с активными провайдерами
+                $cities = $this->getCitiesWithActiveLocationGroups();
+                foreach ($cities as $city) {
+                    $results[] = $this->createCityResult($city);
                 }
 
-                // Получаем ID групп локаций
-                $groupIds = $this->getLocationGroupIdsFromLocations($locations);
+                // 2. Получаем группы локаций, у которых есть локации с активными провайдерами
+                $locationGroups = $this->getLocationGroupsWithActiveLocations();
+                foreach ($locationGroups as $locationGroup) {
+                    $results[] = $this->createLocationGroupResult($locationGroup);
+                }
 
-                // Добавляем группы локаций
-                $locationGroups = $this->getLocationGroups($groupIds);
-                
-                // Загружаем связи с городами для групп локаций
-                $locationGroups->load('cities');
-                
-                // Получаем города из групп локаций
-                $cities = $this->getCitiesFromLocationGroups($locationGroups);
-                
-                // Если у групп есть связанные города, показываем города вместо групп
-                if ($cities->isNotEmpty()) {
-                    foreach ($cities as $city) {
-                        $results[] = $this->createCityResult($city);
-                    }
-                } else {
-                    // Если городов нет, показываем группы локаций
-                    foreach ($locationGroups as $locationGroup) {
-                        $results[] = $this->createLocationGroupResult($locationGroup);
-                    }
+                // 3. Получаем отдельные локации без связанных городов и групп
+                $standaloneLocations = $this->getStandaloneLocations();
+                foreach ($standaloneLocations as $location) {
+                    $results[] = $this->createLocationResult($location);
                 }
 
                 return $this->processResults($results);
@@ -354,15 +428,11 @@ class TicketBookingAggregator
             function () use ($from) {
                 $results = [];
 
-                Log::info($from);
-
                 // Получаем ID локаций отправления из селектора
                 $fromLocationIds = $this->getLocationIdsFromSelector($from);
                 if (empty($fromLocationIds)) {
                     return [];
                 }
-
-                Log::info($fromLocationIds);
 
                 // Получаем локации отправления с фильтрацией по активным провайдерам
                 $fromLocations = $this->getFilteredLocations($fromLocationIds);
@@ -370,49 +440,22 @@ class TicketBookingAggregator
                 // Получаем все уникальные провайдеры из локаций отправления
                 $providerIds = $fromLocations->pluck('provider_id')->unique()->toArray();
 
-                // Для каждого провайдера получаем локации назначения
-                foreach ($providerIds as $providerId) {
-                    $toLocations = Location::query()
-                        ->where('provider_id', $providerId)
-                        ->where('is_from', false)
-                        ->get();
-
-                    // Добавляем отдельные локации назначения
-                    foreach ($toLocations as $toLocation) {
-                        if ($toLocation->location_group_id) {
-                            continue; // Группы будут добавлены отдельно
-                        }
-                        $results[] = $this->createLocationResult($toLocation);
-                    }
+                // 1. Получаем города назначения, у которых есть группы локаций с активными провайдерами
+                $cities = $this->getCitiesWithActiveLocationGroupsForProviders($providerIds);
+                foreach ($cities as $city) {
+                    $results[] = $this->createCityResult($city);
                 }
 
-                // Получаем ID групп локаций назначения
-                $groupIds = $this->getLocationGroupIdsFromLocations(
-                    Location::query()
-                        ->whereIn('provider_id', $providerIds)
-                        ->where('is_from', false)
-                        ->get()
-                );
+                // 2. Получаем группы локаций назначения, у которых есть локации с активными провайдерами
+                $locationGroups = $this->getLocationGroupsWithActiveLocationsForProviders($providerIds);
+                foreach ($locationGroups as $locationGroup) {
+                    $results[] = $this->createLocationGroupResult($locationGroup);
+                }
 
-                // Добавляем группы локаций назначения
-                $locationGroups = $this->getLocationGroups($groupIds);
-                
-                // Загружаем связи с городами для групп локаций
-                $locationGroups->load('cities');
-                
-                // Получаем города из групп локаций
-                $cities = $this->getCitiesFromLocationGroups($locationGroups);
-                
-                // Если у групп есть связанные города, показываем города вместо групп
-                if ($cities->isNotEmpty()) {
-                    foreach ($cities as $city) {
-                        $results[] = $this->createCityResult($city);
-                    }
-                } else {
-                    // Если городов нет, показываем группы локаций
-                    foreach ($locationGroups as $locationGroup) {
-                        $results[] = $this->createLocationGroupResult($locationGroup);
-                    }
+                // 3. Получаем отдельные локации назначения без связанных городов и групп
+                $standaloneLocations = $this->getStandaloneLocationsForProviders($providerIds);
+                foreach ($standaloneLocations as $location) {
+                    $results[] = $this->createLocationResult($location);
                 }
 
                 return $this->processResults($results);
