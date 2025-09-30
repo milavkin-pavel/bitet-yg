@@ -6,7 +6,6 @@
     <main class="page">
         <div class="page__container">
 
-
             <livewire:modules.search-trip :title="'Автовокзалы ' . $city->name" :fromSelected="$this->getFirstLocationGroupSelector()" />
             <livewire:modules.trip-list />
 
@@ -25,30 +24,7 @@
 
 
             <div class="city-content">
-                <!-- Заголовок города -->
-                <section class="article">
-
-                    @if($locationGroups->count() > 0)
-                    <div class="city-stations">
-                        <h3>Доступные автовокзалы:</h3>
-                        <div class="city-stations__grid">
-                            @foreach($locationGroups as $locationGroup)
-                            <a href="{{ $locationGroup->url }}" class="city-station-card">
-                                <div class="city-station-card__icon">
-                                    <i class="fas fa-bus"></i>
-                                </div>
-                                <div class="city-station-card__content">
-                                    <h4>{{ $locationGroup->name }}</h4>
-                                    @if($locationGroup->address)
-                                    <p class="city-station-card__address">{{ $locationGroup->address }}</p>
-                                    @endif
-                                </div>
-                            </a>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
-                </section>
+                
 
                 <!-- Детальная информация об автовокзалах -->
                 @if($locationGroups->count() > 0)
