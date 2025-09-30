@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\DB;
 
 class City extends Model
 {
@@ -47,8 +48,10 @@ class City extends Model
             'location_group_id', // Foreign key on locations table
             'id', // Local key on cities table
             'id' // Local key on location_groups table
-        )->whereHas('locationGroups', function ($query) {
-            $query->where('cities.id', $this->id);
+        )->whereHas('locationGroup', function ($query) {
+            $query->whereHas('cities', function ($cityQuery) {
+                $cityQuery->where('cities.id', $this->id);
+            });
         });
     }
 

@@ -2,12 +2,14 @@
 
 namespace App\Services\TicketBooking;
 
+use App\Models\City;
 use App\Models\Location;
 use App\Models\LocationGroup;
 use App\Services\SettingsService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Collection;
+use Barryvdh\Debugbar\Facades\Debugbar;
 
 class TicketBookingAggregator
 {
@@ -22,6 +24,7 @@ class TicketBookingAggregator
     // Константы для селекторов
     private const SELECTOR_LOCATION = 'location';
     private const SELECTOR_LOCATION_GROUP = 'location_group';
+    private const SELECTOR_CITY = 'city';
 
     public function __construct(TicketBookingServiceFactory $factory, SettingsService $settingsService)
     {
@@ -97,6 +100,9 @@ class TicketBookingAggregator
             case self::SELECTOR_LOCATION_GROUP:
                 return $this->getLocationIdsFromGroup($id);
 
+            case self::SELECTOR_CITY:
+                return $this->getLocationIdsFromCity($id);
+
             default:
                 Log::warning("Unknown selector type: {$type}");
                 return [];
@@ -116,6 +122,28 @@ class TicketBookingAggregator
         }
 
         return $locationGroup->locations->pluck('id')->toArray();
+    }
+
+    /**
+     * Получить ID локаций из города
+     */
+    private function getLocationIdsFromCity(int $cityId): array
+    {
+        $city = City::query()->find($cityId, ['id', 'name']);
+
+        if (!$city) {
+            Log::warning("City not found: {$cityId}");
+            return [];
+        }
+
+        $locationGroupIds = $city->locationGroups()->pluck('location_groups.id');
+
+        if ($locationGroupIds->isNotEmpty()) {
+            $locations = Location::query()->whereIn('location_group_id', $locationGroupIds)->get();
+            return $locations->pluck('id')->toArray();
+        }
+
+        return [];
     }
 
     /**
@@ -161,6 +189,24 @@ class TicketBookingAggregator
     }
 
     /**
+     * Создать результат для города
+     */
+    private function createCityResult(City $city): array
+    {
+        $result = [
+            '_selector' => self::SELECTOR_CITY . "-{$city->id}",
+            '_name' => $city->name,
+        ];
+
+        if (!empty($city->region)) {
+            $result['_region'] = $city->region . 
+                ($city->country ? ', ' . $city->country : '');
+        }
+
+        return $result;
+    }
+
+    /**
      * Получить все группы локаций из списка локаций
      */
     private function getLocationGroupIdsFromLocations(Collection $locations): array
@@ -184,6 +230,26 @@ class TicketBookingAggregator
 
         return LocationGroup::query()
             ->whereIn('id', $groupIds)
+            ->get();
+    }
+
+    /**
+     * Получить города из групп локаций
+     */
+    private function getCitiesFromLocationGroups(Collection $locationGroups): Collection
+    {
+        $cityIds = collect();
+        
+        foreach ($locationGroups as $locationGroup) {
+            $cityIds = $cityIds->merge($locationGroup->cities->pluck('id'));
+        }
+        
+        if ($cityIds->isEmpty()) {
+            return collect();
+        }
+
+        return City::query()
+            ->whereIn('id', $cityIds->unique()->values())
             ->get();
     }
 
@@ -248,8 +314,23 @@ class TicketBookingAggregator
 
                 // Добавляем группы локаций
                 $locationGroups = $this->getLocationGroups($groupIds);
-                foreach ($locationGroups as $locationGroup) {
-                    $results[] = $this->createLocationGroupResult($locationGroup);
+                
+                // Загружаем связи с городами для групп локаций
+                $locationGroups->load('cities');
+                
+                // Получаем города из групп локаций
+                $cities = $this->getCitiesFromLocationGroups($locationGroups);
+                
+                // Если у групп есть связанные города, показываем города вместо групп
+                if ($cities->isNotEmpty()) {
+                    foreach ($cities as $city) {
+                        $results[] = $this->createCityResult($city);
+                    }
+                } else {
+                    // Если городов нет, показываем группы локаций
+                    foreach ($locationGroups as $locationGroup) {
+                        $results[] = $this->createLocationGroupResult($locationGroup);
+                    }
                 }
 
                 return $this->processResults($results);
@@ -273,11 +354,15 @@ class TicketBookingAggregator
             function () use ($from) {
                 $results = [];
 
+                Log::info($from);
+
                 // Получаем ID локаций отправления из селектора
                 $fromLocationIds = $this->getLocationIdsFromSelector($from);
                 if (empty($fromLocationIds)) {
                     return [];
                 }
+
+                Log::info($fromLocationIds);
 
                 // Получаем локации отправления с фильтрацией по активным провайдерам
                 $fromLocations = $this->getFilteredLocations($fromLocationIds);
@@ -311,8 +396,23 @@ class TicketBookingAggregator
 
                 // Добавляем группы локаций назначения
                 $locationGroups = $this->getLocationGroups($groupIds);
-                foreach ($locationGroups as $locationGroup) {
-                    $results[] = $this->createLocationGroupResult($locationGroup);
+                
+                // Загружаем связи с городами для групп локаций
+                $locationGroups->load('cities');
+                
+                // Получаем города из групп локаций
+                $cities = $this->getCitiesFromLocationGroups($locationGroups);
+                
+                // Если у групп есть связанные города, показываем города вместо групп
+                if ($cities->isNotEmpty()) {
+                    foreach ($cities as $city) {
+                        $results[] = $this->createCityResult($city);
+                    }
+                } else {
+                    // Если городов нет, показываем группы локаций
+                    foreach ($locationGroups as $locationGroup) {
+                        $results[] = $this->createLocationGroupResult($locationGroup);
+                    }
                 }
 
                 return $this->processResults($results);

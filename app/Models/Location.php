@@ -82,6 +82,14 @@ class Location extends Model
     }
 
     /**
+     * Получить группы автовокзалов (алиас для locationGroup для совместимости)
+     */
+    public function locationGroups(): BelongsTo
+    {
+        return $this->locationGroup();
+    }
+
+    /**
      * Получить схожие локации на основе ключевых слов
      */
     public function similarLocations()
