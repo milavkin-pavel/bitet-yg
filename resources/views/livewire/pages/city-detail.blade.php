@@ -106,6 +106,18 @@
                             </div>
                             @endif
 
+                            @if($locationGroup->yandex_map_script)
+                            <div class="location-group-detail-card__map">
+                                <h4 class="location-group-detail-card__section-title">
+                                    <i class="fas fa-map-marked-alt"></i>
+                                    Расположение на карте
+                                </h4>
+                                <div class="location-group-detail-card__map-container">
+                                    {!! $locationGroup->yandex_map_script !!}
+                                </div>
+                            </div>
+                            @endif
+
                         </div>
                         @endforeach
                     </div>
@@ -367,6 +379,28 @@
             color: #4b5563;
         }
 
+        .location-group-detail-card__map {
+            margin-top: 1.5rem;
+        }
+
+        .location-group-detail-card__map-container {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 0.75rem;
+        }
+
+        .location-group-detail-card__map-container iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            display: block;
+        }
+
+        .location-group-detail-card__map-container ymaps {
+            border-radius: 0.75rem;
+        }
+
         .location-group-detail-card__actions {
             text-align: center;
             padding-top: 1rem;
@@ -465,7 +499,6 @@
                 width: 2.5rem;
                 height: 2.5rem;
                 font-size: 1rem;
-                yandex_map_script
             }
         }
 
@@ -481,6 +514,10 @@
 
             .location-group-detail-card__title {
                 font-size: 1.25rem;
+            }
+
+            .location-group-detail-card__map-container iframe {
+                height: 300px;
             }
         }
     </style>
