@@ -146,9 +146,9 @@ class LocationGroupResource extends Resource
                             ->placeholder('Введите адрес')
                             ->columnSpan(2),
 
-                        Forms\Components\TextInput::make('phone')
+                        Forms\Components\Textarea::make('phone')
                             ->label('Телефон')
-                            ->maxLength(255)
+                            ->rows(3)
                             ->placeholder('Введите телефон')
                             ->columnSpan(1),
 
