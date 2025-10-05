@@ -15,9 +15,12 @@ use App\Livewire\Pages\Logout;
 use App\Livewire\Pages\Tickets\CreateTicket;
 use App\Livewire\Pages\Tickets\PayTicket;
 use App\Livewire\PageNotFound;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('', Home::class)->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/cities', Cities::class)->name('cities');
 Route::get('/city/{id}-{slug}', CityDetail::class)
     ->whereNumber('id')

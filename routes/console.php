@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::job(new BiletAPIUpdateLocation())->daily();
+
+// Генерация sitemap.xml каждый день в 2:00
+Schedule::command('sitemap:generate')->dailyAt('02:00');
