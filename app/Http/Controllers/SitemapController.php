@@ -41,12 +41,6 @@ class SitemapController extends Controller
             $sitemap .= $this->generateUrlEntry($url, '0.8', 'weekly', $city->updated_at);
         }
 
-        // Группы локаций
-        $locationGroups = LocationGroup::all();
-        foreach ($locationGroups as $locationGroup) {
-            $sitemap .= $this->generateUrlEntry($locationGroup->url, '0.7', 'weekly', $locationGroup->updated_at);
-        }
-
         // Страницы (статические страницы)
         $pages = Page::all();
         foreach ($pages as $page) {
