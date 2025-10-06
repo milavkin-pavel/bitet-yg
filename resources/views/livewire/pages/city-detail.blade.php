@@ -50,7 +50,7 @@
                                 <div class="location-group-detail-card__icon">
                                     <i class="fas fa-building"></i>
                                 </div>
-                                <h3 class="location-group-detail-card__title">{{ $locationGroup->name }}</h3>
+                                <div class="location-group-detail-card__title">{{ $locationGroup->name }}</div>
                             </div>
 
                             <div class="location-group-detail-card__content">
@@ -95,10 +95,10 @@
                             <div class="location-group-detail-card__additional">
                                 @if($locationGroup->how_to_get)
                                 <div class="location-group-detail-card__section">
-                                    <h4 class="location-group-detail-card__section-title">
+                                    <div class="location-group-detail-card__section-title">
                                         <i class="fas fa-route"></i>
                                         Как добраться
-                                    </h4>
+                                    </div>
                                     <div class="location-group-detail-card__section-content">
                                         {!! nl2br(e($locationGroup->how_to_get)) !!}
                                     </div>
@@ -107,10 +107,10 @@
 
                                 @if($locationGroup->description)
                                 <div class="location-group-detail-card__section">
-                                    <h4 class="location-group-detail-card__section-title">
+                                    <div class="location-group-detail-card__section-title">
                                         <i class="fas fa-info-circle"></i>
                                         Описание
-                                    </h4>
+                                    </div>
                                     <div class="location-group-detail-card__section-content">
                                         {!! $locationGroup->description !!}
                                     </div>
@@ -121,10 +121,10 @@
 
                             @if($locationGroup->yandex_map_script)
                             <div class="location-group-detail-card__map">
-                                <h4 class="location-group-detail-card__section-title">
+                                <div class="location-group-detail-card__section-title">
                                     <i class="fas fa-map-marked-alt"></i>
                                     Расположение на карте
-                                </h4>
+                                </div>
                                 <div class="location-group-detail-card__map-container">
                                     {!! $locationGroup->yandex_map_script !!}
                                 </div>
@@ -141,7 +141,7 @@
                         <div class="no-location-groups__icon">
                             <i class="fas fa-exclamation-circle"></i>
                         </div>
-                        <h3>Автовокзалы не найдены</h3>
+                        <div class="no-location-groups__title">Автовокзалы не найдены</div>
                         <p>В городе {{ $city->name }} пока нет доступных автовокзалов.</p>
                     </div>
                 </section>
@@ -488,7 +488,7 @@
             font-size: 1.5rem;
         }
 
-        .no-location-groups h3 {
+        .no-location-groups__title {
             font-size: 1.5rem;
             font-weight: 600;
             color: #1e293b;
