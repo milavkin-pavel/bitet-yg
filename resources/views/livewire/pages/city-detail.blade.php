@@ -24,15 +24,28 @@
 
 
             <div class="city-content">
-                
+
+                <!-- Навигация по автовокзалам -->
+                @if($locationGroups->count() > 0)
+                <section class="location-groups-nav">
+                    <div class="title-section">Автовокзалы {{ $city->name }}</div>
+                    <div class="location-groups-nav__grid">
+                        @foreach($locationGroups as $index => $locationGroup)
+                        <a href="#location-group-{{ $index }}" class="location-group-nav-link">
+                            {{ $locationGroup->name }}
+                        </a>
+                        @endforeach
+                    </div>
+                </section>
+                @endif
 
                 <!-- Детальная информация об автовокзалах -->
                 @if($locationGroups->count() > 0)
                 <section class="location-groups-detail">
                     <div class="title-section">Подробная информация об автовокзалах</div>
                     <div class="location-groups-detail__grid">
-                        @foreach($locationGroups as $locationGroup)
-                        <div class="location-group-detail-card">
+                        @foreach($locationGroups as $index => $locationGroup)
+                        <div id="location-group-{{ $index }}" class="location-group-detail-card">
                             <div class="location-group-detail-card__header">
                                 <div class="location-group-detail-card__icon">
                                     <i class="fas fa-building"></i>
@@ -139,7 +152,7 @@
                     <div class="article__wrapper">
                         <div class="article__content">
                             @if(!empty($city->description))
-                                {!! $city->description !!}
+                            {!! $city->description !!}
                             @endif
                             @if(!empty($city->yandex_map_script))
                             <section class="city-yandex-map">
@@ -173,6 +186,29 @@
             color: #64748b;
             margin-top: 0.5rem;
             font-weight: 500;
+        }
+
+        /* Стили для навигации по автовокзалам */
+        .location-groups-nav {
+            margin-bottom: 3rem;
+        }
+
+        .location-groups-nav__grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .location-group-nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
         }
 
         /* Стили для станций в заголовке */
@@ -472,6 +508,16 @@
                 margin-top: 1rem;
             }
 
+            .location-groups-nav__grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .location-group-nav-link {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
             .city-stations__grid {
                 grid-template-columns: 1fr;
             }
@@ -508,6 +554,15 @@
                 border-radius: 1rem;
             }
 
+            .location-groups-nav__grid {
+                gap: 0.5rem;
+            }
+
+            .location-group-nav-link {
+                padding: 0.875rem;
+                font-size: 0.95rem;
+            }
+
             .location-group-detail-card {
                 padding: 1rem;
             }
@@ -521,4 +576,27 @@
             }
         }
     </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Плавный скролл для навигационных ссылок
+            const navLinks = document.querySelectorAll('.location-group-nav-link[href^="#"]');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 </div>
