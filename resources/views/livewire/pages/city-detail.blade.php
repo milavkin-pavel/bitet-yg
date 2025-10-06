@@ -202,7 +202,7 @@
 
         .location-group-nav-link {
             display: block;
-            padding: 0.75rem 1rem;
+            padding: 0.75rem 0.1rem;
             color: #3b82f6;
             text-decoration: none;
             font-weight: 500;
