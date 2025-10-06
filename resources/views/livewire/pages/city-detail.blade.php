@@ -73,7 +73,13 @@
                                     </div>
                                     <div class="location-group-detail-card__info-content">
                                         <strong>Телефон:</strong>
-                                        <a href="tel:{{ $locationGroup->phone }}" class="location-group-detail-card__phone">{{ $locationGroup->phone }}</a>
+                                        <div class="location-group-detail-card__phones">
+                                            @foreach(explode("\n", trim($locationGroup->phone)) as $phone)
+                                                @if(trim($phone))
+                                                <a href="tel:{{ trim($phone) }}" class="location-group-detail-card__phone">{{ trim($phone) }}</a>
+                                                @endif
+                                            @endforeach
+                                        </div>
                                     </div>
                                 </div>
                                 @endif
@@ -374,14 +380,24 @@
             margin-bottom: 0.25rem;
         }
 
+        .location-group-detail-card__phones {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
         .location-group-detail-card__phone {
             color: #3b82f6;
             text-decoration: none;
             font-weight: 500;
+            display: block;
+            padding: 0.25rem 0;
+            transition: color 0.2s ease;
         }
 
         .location-group-detail-card__phone:hover {
             text-decoration: underline;
+            color: #1d4ed8;
         }
 
         .location-group-detail-card__additional {
