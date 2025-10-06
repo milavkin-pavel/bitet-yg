@@ -765,11 +765,16 @@ body::after {
 }
 
 h1,
-h2,
 .title-section {
   font-weight: 600;
   font-size: 3rem;
   line-height: 1.2083333333;
+}
+
+h2 {
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.2;
 }
 
 h3,
@@ -784,6 +789,18 @@ h4,
   font-weight: 600;
   font-size: 1.75rem;
   line-height: 1.2142857143;
+}
+
+h5 {
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+h6 {
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
 p,
@@ -4301,9 +4318,12 @@ span.flatpickr-weekday {
   }
 
   h1,
-  h2,
   .title-section {
     font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.75rem;
   }
 
   h3,
@@ -4314,6 +4334,14 @@ span.flatpickr-weekday {
   h4,
   .title-small {
     font-size: 1.5rem;
+  }
+
+  h5 {
+    font-size: 1.25rem;
+  }
+
+  h6 {
+    font-size: 1.125rem;
   }
 
   p,
@@ -4885,9 +4913,12 @@ span.flatpickr-weekday {
   }
 
   h1,
-  h2,
   .title-section {
     font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
   }
 
   h3,
@@ -4898,6 +4929,14 @@ span.flatpickr-weekday {
   h4,
   .title-small {
     font-size: 1.25rem;
+  }
+
+  h5 {
+    font-size: 1.125rem;
+  }
+
+  h6 {
+    font-size: 1rem;
   }
 
   p,
@@ -5519,9 +5558,12 @@ span.flatpickr-weekday {
   }
 
   h1,
-  h2,
   .title-section {
     font-size: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1.375rem;
   }
 
   h3,
@@ -5532,6 +5574,14 @@ span.flatpickr-weekday {
   h4,
   .title-small {
     font-size: 1.125rem;
+  }
+
+  h5 {
+    font-size: 1rem;
+  }
+
+  h6 {
+    font-size: 0.875rem;
   }
 
   .slide-block__block-title {
